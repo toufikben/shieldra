@@ -152,7 +152,7 @@ fun ShieldraNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute in BottomTab.entries.map { it.route }
+    val showBottomBar = BottomBarPolicy.isVisible(currentRoute)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     // P1-4: one sentence for one honest refusal. A single "not available yet" line used to answer
