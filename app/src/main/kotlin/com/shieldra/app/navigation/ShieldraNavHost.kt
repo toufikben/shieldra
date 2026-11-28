@@ -24,6 +24,7 @@ import com.shieldra.delivery.DeliverySettingsStore
 import com.shieldra.delivery.EmailChannel
 import com.shieldra.delivery.TelegramChannel
 import com.shieldra.app.presentation.screen.settings.AlertChannelsScreen
+import com.shieldra.app.presentation.screen.settings.NotificationSetupScreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
