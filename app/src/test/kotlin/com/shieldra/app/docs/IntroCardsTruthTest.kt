@@ -233,13 +233,23 @@ class IntroCardsTruthTest {
 
     @Test
     fun p4_22_the_guards_page_names_the_lock_threshold() {
-        for ((locale, marker) in listOf("values" to "2 attempts", "values-ar" to "مرتين")) {
+        // The page states the threshold the code enforces. The Arabic wording is "محاولتين" (two
+        // attempts) rather than the numeral, because that is how the sentence reads naturally; the
+        // assertion is on the number being stated, not on one particular spelling of it.
+        for ((locale, marker) in listOf("values" to "2 attempts", "values-ar" to "محاولتين")) {
             val body = stringValue("intro_guards_body", locale).orEmpty()
             assertTrue(
                 body.contains(marker),
                 "$locale: the guards page does not name the failed-attempt threshold the code enforces: $body",
             )
         }
+        // And the number itself is the constant, not a copy of it that can drift: the counter the lock
+        // guard reads must still say two, or the page is describing a threshold the app no longer has.
+        val counter = source("com/shieldra/protection/FailedUnlockCounter.kt")
+        assertTrue(
+            Regex("""const val DEFAULT_THRESHOLD\s*=\s*2\b""").containsMatchIn(counter),
+            "the lock threshold is no longer 2, so the guards page states a number the code does not enforce",
+        )
     }
 
     @Test
