@@ -2,6 +2,7 @@ package com.shieldra.app.docs
 
 import com.shieldra.app.navigation.IntroCards
 import java.io.File
+
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -78,8 +79,7 @@ class FirstRunClarityTest {
                 "screen would leave the owner with no way to grant it",
         )
         assertTrue(
-            settingsContent.contains("SettingsContent.ALERT_CHANNELS_ROW_ID")
-                    || settingsContent.contains("ALERT_CHANNELS_ROW_ID"),
+            settingsContent.contains("ALERT_CHANNELS_ROW_ID"),
             "the alerts row is gone from Settings, so the permission has no entry point",
         )
         assertTrue(
@@ -133,9 +133,10 @@ class FirstRunClarityTest {
             mapScreen.contains("R.string.safe_zones_enable"),
             "the Map tab no longer names the safe-zone switch, so there is no single home for it",
         )
-        assertTrue(
+        assertFalse(
             settingsContent.contains("SAFE_ZONES_ROW_ID"),
-            "the Settings shortcut to safe zones is gone",
+            "the Settings row sends the owner to the Map tab for a setting that lives there; the " +
+                "duplicate row has no control of its own and only confuses where the switch lives",
         )
         // One sentence inside the snatch page is explanation, not a second feature: the page says what
         // a safe zone does, but does not send the owner to a second list of the same controls.

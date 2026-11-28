@@ -134,7 +134,6 @@ class SettingsContentTest {
                 "alert_channels",
                 "health",
                 "panic_guide",
-                "safe_zones",
                 "storage",
                 "retention",
                 "erase_data",

@@ -58,9 +58,14 @@ class IntroCardsTruthTest {
     private val navHost: String by lazy { source("com/shieldra/app/navigation/ShieldraNavHost.kt") }
     private val mainActivity: String by lazy { source("com/shieldra/app/MainActivity.kt") }
 
-    /** The owner's list, in his order (2026-11-26). No page may add to it or drop from it. */
+    /**
+     * The owner's list, in his order (2026-11-26), revised 2026-11-28: safe zones are no longer a
+     * separate tour feature. The Map tab owns the switch and the count, and the Settings row only
+     * links there; the snatch page explains the idea in one sentence instead of pointing to a second
+     * list of the same controls. No page may add to this list or drop from it.
+     */
     private val ownerFeatures = listOf(
-        "lock", "motion", "sim", "battery", "snatch", "safe_zones",
+        "lock", "motion", "sim", "battery", "snatch",
         "evidence", "delivery", "remote", "siren", "tracking", "wipe",
     )
 

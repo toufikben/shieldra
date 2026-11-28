@@ -41,8 +41,9 @@ object IntroCards {
     val pages: List<Page> = listOf(
         // The four guards are one idea: what watches the phone while it is armed.
         Page("guards", listOf("lock", "motion", "sim", "battery")),
-        // A snatch is the event; a safe zone is where it is deliberately not treated as one.
-        Page("snatch", listOf("snatch", "safe_zones")),
+        // A snatch is the event. A safe zone is explained in this paragraph, not listed as a separate
+        // feature: the Map tab owns its switch and count, and the Settings row only links there.
+        Page("snatch", listOf("snatch")),
         // What is recorded, and how it reaches the owner.
         Page("evidence", listOf("evidence", "delivery")),
         // What the owner can do from a distance: command, siren, and the position trail.

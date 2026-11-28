@@ -11,16 +11,16 @@
     <string name="action_skip">تخطّي</string>
     <string name="intro_action_next">التالي</string>
     <string name="intro_action_done">ابدأ استخدام Shieldra</string>
-    <string name="intro_guards_title">أربعة حرّاس يسهرون عنك</string>
-    <string name="intro_guards_body" formatted="false">ما دامت الحماية مفعّلة، تعمل أربعة حرّاس بلا أن تتدخّل. حارس القفل يسجّل محاولتين خاطئتين للفتح، ولا يقرأ كلمة مرورك أبداً. وحارس الحركة يلاحظ رفع الهاتف أو المشي به. وحارس الشريحة يلاحظ تبديل البطاقة. وحارس البطارية يسجّل آخر 10% قبل انطفاء الهاتف. وأنت تختار: يسجّل الحارس فقط، أم يُشغّل الصفّارة أيضاً.</string>
-    <string name="intro_snatch_title">حين يُؤخذ الهاتف</string>
-    <string name="intro_snatch_body" formatted="false">الخطف المؤكَّد يقفل الشاشة فوراً، ويمنحك 10 دقائق تُثبت فيها أن الهاتف لك بفتحه. فإن لم تفعل، يبدأ Shieldra بإرسال الأدلة والموقع من نفسه. والمنطقة الآمنة وعدٌ معاكس: في البيت أو العمل تصمت الحرّاس الصاخبة، ويستمر التسجيل.</string>
+    <string name="intro_guards_title">أربعة حرّاس يسهرون حين تغيب</string>
+    <string name="intro_guards_body" formatted="false">الحماية مفتاح واحد. ما دام مفعّلة، يعمل أربعة حرّاس بلا أن تتدخّل. حارس القفل يسجّل محاولتين خاطئتين للفتح، ولا يقرأ كلمة مرورك أبداً. وحارس الحركة يلاحظ رفع الهاتف أو المشي به. وحارس الشريحة يلاحظ تبديل البطاقة. وحارس البطارية يسجّل آخر 10% قبل انطفاء الهاتف. ولكل حارس تختار: يسجّل فقط، أم يُشغّل الصفّارة أيضاً. وكل ما يُسجَّل يبقى على هذا الهاتف.</string>
+    <string name="intro_snatch_title">حين يُنتزع الهاتف من يدك</string>
+    <string name="intro_snatch_body" formatted="false">الخطف المؤكَّد يقفل الشاشة فوراً، ويمنحك عشر دقائق تُثبت فيها أن الهاتف لك بفتحه بوسيلتك الخاصة. فإن لم تفعل، يبدأ Shieldra بإرسال الأدلة والموقع من نفسه. والمنطقة الآمنة وعدٌ معاكس: في البيت أو العمل تصمت الحرّاس الصاخبة ويستمر التسجيل، والخروج من المنطقة لا يُشعل أي تنبيه.</string>
     <string name="intro_evidence_title">ما يُسجَّل، وإلى أين يذهب</string>
-    <string name="intro_evidence_body" formatted="false">الصور والصوت والموقع تُشفَّر على هذا الهاتف بمفتاح لا يمكن نسخه عنه. ولا يُرفع شيء إلى خادم نملكه، ولا يوجد حساب تُنشئه. وتُحذف الأدلة بعد 30 يوماً افتراضياً، وأنت من يختار المدة. أما التنبيهات فتصلك بالبريد، أو بتلغرام في خطة Pro؛ وإن فشل الإرسال ينتظر ويُعاد بدل أن يُفقد الحدث.</string>
+    <string name="intro_evidence_body" formatted="false">الصور والصوت والموقع تُشفَّر على هذا الهاتف بمفتاح لا يمكن نسخه خارجه. ولا شيء يُرفع إلى خادم نملكه، ولا حساب تُنشئه. وتُحذف الأدلة بعد 30 يوماً افتراضياً، وأنت من يختار المدة. والتنبيهات تصلك بالبريد الإلكتروني، أو عبر تلغرام في نسخة Pro. والإرسال الفاشل ينتظر ويُعيد المحاولة بدل أن يضيع الحدث، وتبويب السجل يعرض كل حدث سُجِّل.</string>
     <string name="intro_control_title">ما تستطيع فعله من بعيد</string>
-    <string name="intro_control_body" formatted="false">من محادثتك أنت على تلغرام، في خطة Pro: /locate لدبّوس على الخريطة، /photo لصورة بالكاميرا الأمامية، /status للبطارية والشبكة، /alarm لصفّارة مدّتها دقيقتان، و/track on لبثّ الموقع. ولا يُطاع أمر إلا من معرّف محادثتك. والصفّارة تُوقف نفسها عند دقيقتين، والتتبّع يوسّع فواصله كلما هبطت البطارية.</string>
+    <string name="intro_control_body" formatted="false">من محادثتك الخاصة على تلغرام، في نسخة Pro: الأمر /locate لموقع على الخريطة، و/photo لصورة بالكاميرا الأمامية، و/status للبطارية والشبكة، و/alarm لصفّارة مدتها دقيقتان، و/track on لبثّ الموقع. ولا يُطاع إلا معرّف محادثتك، فمن يجد الهاتف لا يستطيع إصدار أمر. والصفّارة تتوقف وحدها عند دقيقتين، والتتبّع يوسّع فاصله كلما انخفضت البطارية.</string>
     <string name="intro_wipe_title">المحو عن بُعد، ولماذا ينتظر</string>
-    <string name="intro_wipe_body" formatted="false">المحو مطفأ افتراضياً، ومنفصل عن كل مفتاح آخر، لأنه لا رجعة فيه. و/wipe لا يمحو من نفسه: يفتح نافذة عشر دقائق ويخبرك بما يجب إرساله. ولا يمحو إلا /wipe confirm داخل تلك النافذة. وفتح الهاتف بمعرّفك، أو /wipe cancel، يوقفه.</string>
+    <string name="intro_wipe_body" formatted="false">المحو مُعطَّل افتراضياً ومنفصل عن كل مفتاح آخر، لأنه لا رجعة فيه. والأمر /wipe لا يمحو وحده أبداً: يفتح نافذة عشر دقائق ويخبرك بما ترسله. ولا يمحو إلا /wipe confirm داخل تلك النافذة. وفتح الهاتف بوسيلتك الخاصة، أو /wipe cancel، يوقفه. وإن أُغلقت النافذة لم يحدث شيء، وبقي المفتاح كما تركته.</string>
     <string name="tab_dashboard">الرئيسية</string>
     <string name="tab_history">السجل</string>
     <string name="tab_settings">الإعدادات</string>
@@ -108,7 +108,6 @@
     <string name="settings_section_about">حول</string>
 
     <string name="action_retry">إعادة المحاولة</string>
-    <string name="action_not_now">ليس الآن</string>
     <string name="action_continue">متابعة</string>
     <string name="action_delete">حذف</string>
     <string name="action_export">تصدير</string>
@@ -121,7 +120,6 @@
     <string name="step_of">الخطوة %1$d من %2$d</string>
     <string name="notifications">الإشعارات</string>
     <string name="permission_notification_reason">يسجّل SHIELDRA الأحداث الأمنية على هذا الهاتف. ولإظهار إشعار عند حدوث أحدها، يحتاج أندرويد إلى إذنك. يطلبه SHIELDRA هنا فقط، وتُسجَّل أحداثك الأمنية في الحالتين.</string>
-    <string name="onboarding_notification_reason">يسجّل SHIELDRA الأحداث الأمنية على هذا الهاتف. ولإظهار إشعار عند حدوث أحدها، يحتاج أندرويد إلى إذنك. يطلب SHIELDRA هذا الإذن في الشاشة التالية، وتُسجَّل أحداثك الأمنية في الحالتين.</string>
     <string name="notification_channel_security_events">الأحداث الأمنية</string>
     <string name="notification_channel_security_events_description">إشعارات محلية للأحداث التي سجّلها SHIELDRA على هذا الهاتف.</string>
     <string name="notification_event_title">تم تسجيل حدث أمني</string>

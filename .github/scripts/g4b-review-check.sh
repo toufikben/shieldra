@@ -1219,22 +1219,25 @@ MAIN_G4A="$(grep -RIn 'MotionBackgroundMeasurement' app/src/main --include='*.kt
 [ -z "$MAIN_G4A" ] || fail "the G4-A measurement vehicle is wired into production code: $MAIN_G4A"
 pass "the G4-A vehicle stays a measurement: four owner phases, fixed evidence rule, no wake lock, no FGS, no production path"
 
-# 17. Onboarding copy must say what the onboarding screens actually do. Found on the device
-#     pass over `adf68cc`: the permission step reused the A-6 Settings sentence that claims
-#     SHIELDRA asks for the notification permission "only here", while that step's Continue is
-#     `defer()` (ShieldraNavHost.kt) and never asks; and the protection step printed the same
-#     sentence twice, because lock_guard_window already contains attempt_recording_note.
+# 17. Onboarding copy must say what the onboarding screens actually do. Owner order 2026-11-28:
+#     the notification permission screens were deleted from first launch. The switch now lives only
+#     in Alerts & notifications in Settings (the alerts screen carries the permission card). The old
+#     step's sentence is gone, because a claim about a screen the owner never sees is a claim about
+#     nothing. The protection step must also print each sentence once.
 for locale in values values-ar; do
   STRINGS="app/src/main/res/$locale/strings.xml"
-  onboarding_reason="$(grep -o 'name="onboarding_notification_reason">[^<]*' "$STRINGS" | sed 's/^[^>]*>//' || true)"
-  [ -n "$onboarding_reason" ] || fail "$locale has no onboarding_notification_reason for the deferred onboarding step"
-  if printf '%s' "$onboarding_reason" | grep -qE 'only here|هنا فقط'; then
-    fail "$locale onboarding copy claims the permission is asked on a screen whose Continue is deferred"
+  if grep -q 'name="onboarding_notification_reason"' "$STRINGS"; then
+    fail "$locale still ships onboarding_notification_reason, a claim about the deleted first-run notification step"
   fi
 done
-grep -q 'reason = stringResource(R.string.onboarding_notification_reason)' \
+if grep -q 'ONBOARDING_PERMISSIONS\|ONBOARDING_NOTIFICATIONS' app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt app/src/main/kotlin/com/shieldra/app/navigation/ShieldraRoutes.kt; then
+  fail "a deleted first-run notification screen is still composed or routed"
+fi
+grep -q 'navController.navigate(ShieldraRoutes.ONBOARDING_PROTECTION)' \
   app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt \
-  || fail "the onboarding permission step still borrows the A-6 Settings claim"
+  || fail "the welcome step no longer leads straight to protection setup"
+grep -q 'NotificationPermissionCard(' app/src/main/kotlin/com/shieldra/app/presentation/screen/settings/AlertChannelsScreen.kt \
+  || fail "the notification switch has no home in Settings after the first-run screens were deleted"
 PROTECTION_STEP=app/src/main/kotlin/com/shieldra/app/presentation/screen/onboarding/ProtectionSetupScreen.kt
 if grep -q 'R.string.lock_guard_window' "$PROTECTION_STEP" && grep -q 'R.string.attempt_recording_note' "$PROTECTION_STEP"; then
   fail "the protection step prints one sentence twice (lock_guard_window already contains attempt_recording_note)"

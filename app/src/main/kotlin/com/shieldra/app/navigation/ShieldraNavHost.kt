@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import android.content.Context
@@ -101,7 +100,6 @@ import com.shieldra.app.presentation.settings.SettingsRowTarget
 import com.shieldra.app.presentation.settings.honestSettingsRows
 import com.shieldra.app.presentation.screen.settings.SettingsCallbacks
 import com.shieldra.app.presentation.screen.settings.SettingsScreen
-import com.shieldra.app.presentation.screen.settings.NotificationSetupScreen
 import com.shieldra.app.presentation.screen.settings.AboutScreen
 import com.shieldra.app.presentation.screen.settings.HelpScreen
 import com.shieldra.app.presentation.screen.settings.PrivacyScreen
@@ -498,7 +496,7 @@ fun ShieldraNavHost(
             composable(ShieldraRoutes.ONBOARDING_WELCOME) {
                 WelcomeScreen(
                     onGetStarted = {
-                        navController.navigate(ShieldraRoutes.ONBOARDING_PERMISSIONS)
+                        navController.navigate(ShieldraRoutes.ONBOARDING_PROTECTION)
                     },
                     onSkip = {
                         // P4-22: skipping setup is also declining the tour. Recording both keeps a
@@ -510,33 +508,6 @@ fun ShieldraNavHost(
                             popUpTo(ShieldraRoutes.ONBOARDING_WELCOME) { inclusive = true }
                         }
                     },
-                )
-            }
-            composable(ShieldraRoutes.ONBOARDING_PERMISSIONS) {
-                // Continue opens the notification setup screen, which stays the one place the
-                // permission is requested (A-6); this step used to answer Continue with a deferral.
-                com.shieldra.app.presentation.screen.onboarding.PermissionsScreen(
-                    step = 1,
-                    totalSteps = 2,
-                    icon = Icons.Filled.Notifications,
-                    title = stringResource(R.string.notifications),
-                    reason = stringResource(R.string.onboarding_notification_reason),
-                    onAllow = {
-                        navController.navigate(ShieldraRoutes.ONBOARDING_NOTIFICATIONS)
-                    },
-                    onNotNow = {
-                        navController.navigate(ShieldraRoutes.ONBOARDING_PROTECTION)
-                    },
-                )
-            }
-            composable(ShieldraRoutes.ONBOARDING_NOTIFICATIONS) {
-                NotificationSetupScreen(
-                    permissionState = remember(permissionRequests) { notifier.permissionState() },
-                    lastResult = null,
-                    onRequest = { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                    onBack = { navController.navigate(ShieldraRoutes.ONBOARDING_PROTECTION) },
-                    onOpenSystemSettings = openNotificationSettings,
-                    doneLabel = R.string.action_continue,
                 )
             }
             composable(ShieldraRoutes.ONBOARDING_PROTECTION) {
@@ -951,13 +922,6 @@ fun ShieldraNavHost(
                                 navController.navigate(ShieldraRoutes.PROTECTION_SETUP)
 
                             SettingsRowTarget.Health -> navController.navigate(ShieldraRoutes.HEALTH_CHECK)
-
-                            // Safe zones live on the Map tab: go there like any bottom-bar destination.
-                            SettingsRowTarget.SafeZones -> navController.navigate(ShieldraRoutes.MAP) {
-                                popUpTo(ShieldraRoutes.DASHBOARD) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
 
                             SettingsRowTarget.Theme -> settingsDialog = SettingsDialog.Theme
                             SettingsRowTarget.Language -> settingsDialog = SettingsDialog.Language

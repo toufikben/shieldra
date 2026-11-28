@@ -35,7 +35,6 @@ class OnboardingPersistenceTest {
     fun qk7_a_completed_onboarding_never_starts_inside_the_onboarding_flow() {
         val onboardingRoutes = setOf(
             ShieldraRoutes.ONBOARDING_WELCOME,
-            ShieldraRoutes.ONBOARDING_PERMISSIONS,
             ShieldraRoutes.ONBOARDING_PROTECTION,
         )
         val start = OnboardingState.startDestination(onboardingCompleted = true, introCardsSeen = true)

@@ -50,7 +50,6 @@ enum class SettingsRowTarget {
     AlertChannels,
     ProtectionSetup,
     Health,
-    SafeZones,
     AppLock,
     Theme,
     Language,
@@ -126,7 +125,8 @@ object SettingsContent {
      */
     val rows: List<SettingsRowSpec> = listOf(
         // Protection & alerts: arm the guards, set where alerts leave (with the notification
-        // permission in the same place), read what is really protecting the phone, mark safe zones.
+        // permission in the same place), and read what is really protecting the phone. Safe zones
+        // are not a row here: the Map tab owns the switch and the count, and one home is enough.
         SettingsRowSpec(
             PROTECTION_ROW_ID,
             R.string.protection_title,
@@ -148,7 +148,6 @@ object SettingsContent {
             SettingsIcon.Info,
             SettingsSection.Notifications,
         ),
-        SettingsRowSpec(SAFE_ZONES_ROW_ID, R.string.safe_zones_title, SettingsIcon.Zones, SettingsSection.Notifications),
         // Data & privacy: what is stored, for how long.
         SettingsRowSpec(
             STORAGE_ROW_ID,
@@ -202,7 +201,6 @@ object SettingsContent {
 
     const val HEALTH_ROW_ID: String = "health"
     const val PANIC_GUIDE_ROW_ID: String = "panic_guide"
-    const val SAFE_ZONES_ROW_ID: String = "safe_zones"
     const val STORAGE_ROW_ID: String = "storage"
     const val RETENTION_ROW_ID: String = "retention"
     const val ERASE_ROW_ID: String = "erase_data"
@@ -221,7 +219,6 @@ object SettingsContent {
         ALERT_CHANNELS_ROW_ID -> SettingsRowTarget.AlertChannels
         PROTECTION_ROW_ID -> SettingsRowTarget.ProtectionSetup
         HEALTH_ROW_ID -> SettingsRowTarget.Health
-        SAFE_ZONES_ROW_ID -> SettingsRowTarget.SafeZones
         APP_LOCK_ROW_ID -> SettingsRowTarget.AppLock
         THEME_ROW_ID -> SettingsRowTarget.Theme
         LANGUAGE_ROW_ID -> SettingsRowTarget.Language
