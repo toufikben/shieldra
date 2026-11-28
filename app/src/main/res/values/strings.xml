@@ -34,7 +34,8 @@
     <string name="intro_control_title">What you can do from a distance</string>
     <string name="intro_control_body" formatted="false">From your own Telegram chat, on Pro: /locate for a map pin, /photo for a front-camera photo, /status for battery and network, /alarm for a siren of 2 min, and /track on to stream the position. Only your chat id is obeyed. The siren stops itself at 2 min, and tracking widens its interval as the battery drops.</string>
     <string name="intro_wipe_title">Remote erase, and why it waits</string>
-    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it.</string>    <string name="tab_dashboard">Home</string>
+    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it.</string>
+    <string name="tab_dashboard">Home</string>
     <string name="tab_history">History</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_map">Location</string>
