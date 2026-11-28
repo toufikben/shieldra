@@ -3,6 +3,7 @@ package com.shieldra.app.docs
 import com.shieldra.app.navigation.IntroCards
 import com.shieldra.app.navigation.OnboardingState
 import com.shieldra.app.navigation.ShieldraRoutes
+import com.shieldra.protection.CountdownDeadline
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,19 +11,28 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * P4-22 (owner order 2026-11-26): short explanation cards at the start of the app, one per feature,
- * after setup and never before it.
+ * P4-22 (owner order 2026-11-26), revised by the owner on 2026-11-28: explanation **pages** at the start
+ * of the app, not one card per feature.
+ *
+ * The owner's revision: the pages must explain the essential functions clearly and simply, and two
+ * short features may share a page when they are short or belong together. Twelve one-feature cards made
+ * a tour an owner would skip, which defeats the purpose of explaining anything.
  *
  * Two things are being pinned here, and they are different in kind:
  *
- * 1. **The flow.** The cards come after the owner has finished setup, one tap skips them, and a
- *    completed set is recorded so a phone that already holds real evidence is not shown the tour again
- *    on every cold start. That is the same lesson A-27 taught about onboarding itself.
- * 2. **The claims.** A card that describes the app is a promise printed on the screen the owner opens
+ * 1. **The flow and the coverage.** The pages come after the owner has finished setup, one tap skips
+ *    them, and a completed set is recorded so a phone that already holds real evidence is not shown the
+ *    tour again on every cold start. Coverage is asserted twice over: the pages must name exactly the
+ *    features the owner named, in his order, and no feature may be dropped by grouping.
+ * 2. **The claims.** A page that describes the app is a promise printed on the screen the owner opens
  *    first, so every number in it is read out of the code that enforces it: the siren's two-minute cap,
  *    the wipe's ten-minute window, the thirty-day evidence retention, the two-attempt lock threshold.
- *    A card that says "rings until you stop it" when the siren stops by itself is the class of defect
+ *    A page that says "rings until you stop it" when the siren stops by itself is the class of defect
  *    the audit rounds keep finding.
+ *
+ * The countdown is pinned here too, because the owner asked for it by name and by its list of
+ * intervals: every interval he listed must be one the screen offers, and the list must stay ordered and
+ * within the floor the deadline enforces.
  */
 class IntroCardsTruthTest {
 
@@ -48,29 +58,62 @@ class IntroCardsTruthTest {
     private val navHost: String by lazy { source("com/shieldra/app/navigation/ShieldraNavHost.kt") }
     private val mainActivity: String by lazy { source("com/shieldra/app/MainActivity.kt") }
 
+    /** The owner's list, in his order (2026-11-26). No page may add to it or drop from it. */
+    private val ownerFeatures = listOf(
+        "lock", "motion", "sim", "battery", "snatch", "safe_zones",
+        "evidence", "delivery", "remote", "siren", "tracking", "wipe",
+    )
+
     @Test
-    fun p4_22_every_named_feature_has_a_card() {
-        val keys = IntroCards.cards.map { it.key }
+    fun p4_22_every_named_feature_is_explained_once_in_the_owner_order() {
         assertEquals(
-            listOf(
-                "lock", "motion", "sim", "battery", "snatch", "safe_zones",
-                "evidence", "delivery", "remote", "siren", "tracking", "wipe",
-            ),
-            keys,
-            "the tour must cover every feature the owner named, in the order he named them",
+            ownerFeatures,
+            IntroCards.features,
+            "the pages must explain every feature the owner named, once each, in the order he named them; " +
+                "grouping two features into a page must not drop a third",
         )
     }
 
     @Test
-    fun p4_22_each_card_has_a_title_and_a_body_in_both_locales() {
-        for (card in IntroCards.cards) {
+    fun p4_22_a_short_page_explains_two_related_features_together() {
+        // The owner's revision, made checkable: the tour is pages, not one card per feature, so at least
+        // one page must carry two features — otherwise the revision was applied in name only and the
+        // owner is still paging through twelve screens.
+        assertTrue(
+            IntroCards.pages.size < IntroCards.features.size,
+            "every feature still has its own page (${IntroCards.pages.size} pages for " +
+                "${IntroCards.features.size} features), so the owner's revision to grouped pages was not applied",
+        )
+        assertTrue(
+            IntroCards.pages.any { it.covers.size >= 2 },
+            "no page explains two features together, so short features were not merged as the owner asked",
+        )
+    }
+
+    @Test
+    fun p4_22_the_irreversible_action_stands_on_its_own_page() {
+        // The wipe is the one action that cannot be undone. It may share a page with nothing, because a
+        // page is what an owner reads before he decides whether to keep the switch on.
+        val wipe = IntroCards.pages.firstOrNull { "wipe" in it.covers }
+            ?: error("no page explains the remote wipe")
+        assertEquals(
+            listOf("wipe"),
+            wipe.covers,
+            "the remote wipe shares a page with ${wipe.covers - "wipe"}, so the one irreversible action is " +
+                "explained beside something harmless",
+        )
+    }
+
+    @Test
+    fun p4_22_each_page_has_a_title_and_a_body_in_both_locales() {
+        for (page in IntroCards.pages) {
             for (locale in listOf("values", "values-ar")) {
                 for (suffix in listOf("title", "body")) {
-                    val name = "intro_${card.key}_$suffix"
+                    val name = "intro_${page.key}_$suffix"
                     val value = stringValue(name, locale)
                     assertTrue(
                         !value.isNullOrBlank(),
-                        "$locale has no $name, so the card renders a blank line for an owner reading that language",
+                        "$locale has no $name, so the page renders a blank line for an owner reading that language",
                     )
                 }
             }
@@ -78,22 +121,22 @@ class IntroCardsTruthTest {
     }
 
     @Test
-    fun p4_22_the_screen_references_the_resources_the_cards_name() {
-        // The card list holds resource ids, so a key and its strings can drift apart without a compile
+    fun p4_22_the_screen_references_the_resources_the_pages_name() {
+        // The page list holds resource ids, so a key and its strings can drift apart without a compile
         // error. This is the join: every key the model names must be the resource the screen reads.
-        for (card in IntroCards.cards) {
+        for (page in IntroCards.pages) {
             for (suffix in listOf("title", "body")) {
-                val name = "intro_${card.key}_$suffix"
+                val name = "intro_${page.key}_$suffix"
                 assertTrue(
                     introScreen.contains("R.string.$name"),
-                    "IntroScreen does not read $name, so that card's $suffix is never shown",
+                    "IntroScreen does not read $name, so that page's $suffix is never shown",
                 )
             }
         }
     }
 
     @Test
-    fun p4_22_the_cards_come_after_setup_and_never_before_it() {
+    fun p4_22_the_pages_come_after_setup_and_never_before_it() {
         assertEquals(
             ShieldraRoutes.ONBOARDING_WELCOME,
             OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = false),
@@ -112,7 +155,7 @@ class IntroCardsTruthTest {
     }
 
     @Test
-    fun p4_22_the_setup_screen_leads_to_the_cards_not_to_the_dashboard() {
+    fun p4_22_the_setup_screen_leads_to_the_pages_not_to_the_dashboard() {
         val protection = navHost.indexOf("composable(ShieldraRoutes.ONBOARDING_PROTECTION)")
         assertTrue(protection > 0, "the setup step is gone, so this finding must be re-measured")
         val next = navHost.indexOf("composable(ShieldraRoutes.ONBOARDING_INTRO)")
@@ -126,8 +169,8 @@ class IntroCardsTruthTest {
 
     @Test
     fun p4_22_one_tap_skips_the_tour() {
-        // The tour has exactly one exit — the same one the last card uses — and it is offered as a
-        // labelled control from the first card on. Asserting on the label and its variant rather than on
+        // The tour has exactly one exit — the same one the last page uses — and it is offered as a
+        // labelled control from the first page on. Asserting on the label and its variant rather than on
         // a parameter name keeps the claim about what the owner sees: a Skip button beside Next.
         assertTrue(
             introScreen.contains("R.string.action_skip"),
@@ -155,57 +198,57 @@ class IntroCardsTruthTest {
     }
 
     @Test
-    fun p4_22_the_siren_card_names_its_cap() {
+    fun p4_22_the_siren_is_described_with_its_cap() {
         for ((locale, marker) in listOf("values" to "2 min", "values-ar" to "دقيقت")) {
-            val body = stringValue("intro_siren_body", locale).orEmpty()
+            val body = stringValue("intro_control_body", locale).orEmpty()
             assertTrue(
                 body.contains(marker),
-                "$locale: the siren card does not name the two-minute cap the code enforces, so it " +
+                "$locale: the control page does not name the two-minute siren cap the code enforces, so it " +
                     "promises a siren that never stops: $body",
             )
         }
     }
 
     @Test
-    fun p4_22_the_wipe_card_names_its_window() {
+    fun p4_22_the_wipe_page_names_its_window() {
         for ((locale, marker) in listOf("values" to "10 min", "values-ar" to "عشر دقائق")) {
             val body = stringValue("intro_wipe_body", locale).orEmpty()
             assertTrue(
                 body.contains(marker),
-                "$locale: the wipe card does not name the ten-minute confirmation window: $body",
+                "$locale: the wipe page does not name the ten-minute confirmation window: $body",
             )
         }
     }
 
     @Test
-    fun p4_22_the_evidence_card_names_the_retention() {
+    fun p4_22_the_evidence_page_names_the_retention() {
         for ((locale, marker) in listOf("values" to "30 days", "values-ar" to "30 يوماً")) {
             val body = stringValue("intro_evidence_body", locale).orEmpty()
             assertTrue(
                 body.contains(marker),
-                "$locale: the evidence card does not name the default retention: $body",
+                "$locale: the evidence page does not name the default retention: $body",
             )
         }
     }
 
     @Test
-    fun p4_22_the_lock_card_names_the_threshold() {
+    fun p4_22_the_guards_page_names_the_lock_threshold() {
         for ((locale, marker) in listOf("values" to "2 attempts", "values-ar" to "مرتين")) {
-            val body = stringValue("intro_lock_body", locale).orEmpty()
+            val body = stringValue("intro_guards_body", locale).orEmpty()
             assertTrue(
                 body.contains(marker),
-                "$locale: the lock card does not name the failed-attempt threshold the code enforces: $body",
+                "$locale: the guards page does not name the failed-attempt threshold the code enforces: $body",
             )
         }
     }
 
     @Test
-    fun p4_22_the_remote_card_names_the_commands_that_exist() {
-        val body = stringValue("intro_remote_body", "values").orEmpty()
+    fun p4_22_the_control_page_names_the_commands_that_exist() {
+        val body = stringValue("intro_control_body", "values").orEmpty()
         val poller = source("com/shieldra/protection/RemoteCommandPoller.kt")
         for (command in listOf("/locate", "/status", "/photo", "/alarm")) {
-            assertTrue(body.contains(command), "the remote card omits $command")
-            assertTrue(poller.contains("\"$command\""), "the remote card promises $command, which no command handles")
+            assertTrue(body.contains(command), "the control page omits $command")
+            assertTrue(poller.contains("\"$command\""), "the control page promises $command, which no command handles")
         }
     }
 
@@ -216,6 +259,47 @@ class IntroCardsTruthTest {
         assertNotEquals(
             ShieldraRoutes.ONBOARDING_WELCOME,
             OnboardingState.startDestination(onboardingCompleted = true, introCardsSeen = false),
+        )
+    }
+
+    /**
+     * The owner's list of periodic-signal intervals, in his own words (2026-11-28): thirty minutes, one
+     * hour, two, four, six, twelve hours, one day, two days, three days. Every one of them must be a
+     * choice the screen offers, or the feature he asked for is only partly there.
+     */
+    @Test
+    fun p4_28_every_interval_the_owner_listed_is_offered() {
+        val minute = 60_000L
+        val hour = 60 * minute
+        val day = 24 * hour
+        val wanted = listOf(
+            30 * minute to "30 minutes",
+            hour to "1 hour",
+            2 * hour to "2 hours",
+            4 * hour to "4 hours",
+            6 * hour to "6 hours",
+            12 * hour to "12 hours",
+            day to "1 day",
+            2 * day to "2 days",
+            3 * day to "3 days",
+        )
+        for ((ms, name) in wanted) {
+            assertTrue(
+                ms in CountdownDeadline.PRESETS_MS,
+                "the periodic signal cannot be set to $name, which the owner listed: ${CountdownDeadline.PRESETS_MS}",
+            )
+        }
+    }
+
+    @Test
+    fun p4_28_the_intervals_stay_ordered_and_above_the_floor() {
+        val presets = CountdownDeadline.PRESETS_MS
+        assertEquals(presets.sorted(), presets, "the offered intervals are not in ascending order")
+        assertEquals(presets.distinct(), presets, "an interval is offered twice")
+        assertTrue(
+            presets.all { it >= CountdownDeadline.MIN_DURATION_MS },
+            "an offered interval is below the floor the deadline enforces, so the screen would show a " +
+                "choice that silently becomes something else",
         )
     }
 }

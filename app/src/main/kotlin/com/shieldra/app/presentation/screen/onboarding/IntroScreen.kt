@@ -74,7 +74,7 @@ fun IntroScreen(
     modifier: Modifier = Modifier,
 ) {
     val spacing = ShieldraTheme.spacing
-    val cards = IntroCards.cards
+    val cards = IntroCards.pages
     // The current card, held across recompositions but not across process death: an interrupted tour
     // starts again from the first card rather than resuming at an arbitrary place.
     var index by remember { mutableIntStateOf(0) }
