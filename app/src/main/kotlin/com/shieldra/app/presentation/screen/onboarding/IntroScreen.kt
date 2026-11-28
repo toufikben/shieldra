@@ -16,19 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PhonelinkErase
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SimCard
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,17 +48,23 @@ import com.shieldra.app.design.theme.ShieldraTheme
 import com.shieldra.app.navigation.IntroCards
 
 /**
- * P4-22 (owner order 2026-11-26): the short tour that says what this app does, shown once, after setup.
+ * P4-22 (owner order 2026-11-26), revised by the owner on 2026-11-28: the short tour that says what this
+ * app does, shown once, after setup.
  *
- * It is a single screen with a pager of cards rather than a chain of routes, because the tour is not a
- * decision the owner has to make — it is something to read or skip. One route means the back button
+ * It is a single screen with a pager of **pages** rather than a chain of routes, because the tour is not
+ * a decision the owner has to make — it is something to read or skip. One route means the back button
  * cannot strand him inside it, and finishing or skipping both land on the same place: the dashboard.
  *
- * Every card is one title and one paragraph. The paragraph names the number that the code enforces
- * (two minutes of siren, ten minutes of wipe window, thirty days of retention), because a tour that
- * overstates the product is a lie printed on the first screen the owner sees.
+ * The revision grouped the features: four guards share a page because they are one idea, and the erase
+ * stands alone because it cannot be undone. A twelve-screen tour was long enough that an owner would skip
+ * it, which defeats the purpose of explaining anything at all.
  *
- * [onDone] is called by the last card and by Skip, and it is the only exit: the caller records the
+ * Every page is one title and one paragraph. The paragraph names the number that the code enforces
+ * (two attempts for the lock guard, two minutes of siren, ten minutes of wipe window, thirty days of
+ * retention), because a tour that overstates the product is a lie printed on the first screen the owner
+ * sees.
+ *
+ * [onDone] is called by the last page and by Skip, and it is the only exit: the caller records the
  * completion and moves on.
  */
 @Composable
@@ -74,12 +73,12 @@ fun IntroScreen(
     modifier: Modifier = Modifier,
 ) {
     val spacing = ShieldraTheme.spacing
-    val cards = IntroCards.pages
-    // The current card, held across recompositions but not across process death: an interrupted tour
-    // starts again from the first card rather than resuming at an arbitrary place.
+    val pages = IntroCards.pages
+    // The current page, held across recompositions but not across process death: an interrupted tour
+    // starts again from the first page rather than resuming at an arbitrary place.
     var index by remember { mutableIntStateOf(0) }
-    val last = index == cards.lastIndex
-    val card = cards[index]
+    val last = index == pages.lastIndex
+    val page = pages[index]
 
     Column(
         modifier = modifier
@@ -90,20 +89,20 @@ fun IntroScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = stringResource(R.string.step_of, index + 1, cards.size),
+            text = stringResource(R.string.step_of, index + 1, pages.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(spacing.xxl))
         Icon(
-            imageVector = iconFor(card.key),
+            imageVector = iconFor(page.key),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(48.dp),
         )
         Spacer(Modifier.height(spacing.xl))
         Text(
-            text = stringResource(titleFor(card.key)),
+            text = stringResource(titleFor(page.key)),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
@@ -113,7 +112,7 @@ fun IntroScreen(
         // gradient instead of floating on it.
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(bodyFor(card.key)),
+                text = stringResource(bodyFor(page.key)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -121,7 +120,7 @@ fun IntroScreen(
             )
         }
         Spacer(Modifier.height(spacing.xxl))
-        Dots(count = cards.size, current = index)
+        Dots(count = pages.size, current = index)
         Spacer(Modifier.height(spacing.xxl))
         ShieldraFullWidthButton(
             text = stringResource(if (last) R.string.intro_action_done else R.string.intro_action_next),
@@ -136,7 +135,7 @@ fun IntroScreen(
     }
 }
 
-/** One dot per card, the current one filled: the owner can see how much is left before he commits. */
+/** One dot per page, the current one filled: the owner can see how much is left before he commits. */
 @Composable
 private fun Dots(count: Int, current: Int) {
     Row(
@@ -160,59 +159,38 @@ private fun Dots(count: Int, current: Int) {
 }
 
 /**
- * The card's icon, by key. Kept beside the screen rather than in the model because an `ImageVector` is
+ * The page's icon, by key. Kept beside the screen rather than in the model because an `ImageVector` is
  * a Compose type and the model is plain Kotlin that the truth test reads.
  */
 private fun iconFor(key: String): ImageVector = when (key) {
-    "lock" -> Icons.Filled.Lock
-    "motion" -> Icons.Filled.DirectionsRun
-    "sim" -> Icons.Filled.SimCard
-    "battery" -> Icons.Filled.BatteryChargingFull
-    "snatch" -> Icons.Filled.Security
-    "safe_zones" -> Icons.Filled.Place
+    "guards" -> Icons.Filled.Security
+    "snatch" -> Icons.Filled.DirectionsRun
     "evidence" -> Icons.Filled.CameraAlt
-    "delivery" -> Icons.Filled.CloudUpload
-    "remote" -> Icons.Filled.NotificationsActive
-    "siren" -> Icons.Filled.VolumeUp
-    "tracking" -> Icons.Filled.GpsFixed
+    "control" -> Icons.Filled.NotificationsActive
     "wipe" -> Icons.Filled.DeleteForever
     else -> Icons.Filled.PhonelinkErase
 }
 
 /**
  * The resource for each key. Written out, not computed with `getIdentifier`, so a missing string is a
- * compile error rather than a blank card at runtime — and so the truth test can read the join.
+ * compile error rather than a blank page at runtime — and so the truth test can read the join.
  */
 private fun titleFor(key: String): Int = when (key) {
-    "lock" -> R.string.intro_lock_title
-    "motion" -> R.string.intro_motion_title
-    "sim" -> R.string.intro_sim_title
-    "battery" -> R.string.intro_battery_title
+    "guards" -> R.string.intro_guards_title
     "snatch" -> R.string.intro_snatch_title
-    "safe_zones" -> R.string.intro_safe_zones_title
     "evidence" -> R.string.intro_evidence_title
-    "delivery" -> R.string.intro_delivery_title
-    "remote" -> R.string.intro_remote_title
-    "siren" -> R.string.intro_siren_title
-    "tracking" -> R.string.intro_tracking_title
+    "control" -> R.string.intro_control_title
     "wipe" -> R.string.intro_wipe_title
-    else -> R.string.intro_lock_title
+    else -> R.string.intro_guards_title
 }
 
 private fun bodyFor(key: String): Int = when (key) {
-    "lock" -> R.string.intro_lock_body
-    "motion" -> R.string.intro_motion_body
-    "sim" -> R.string.intro_sim_body
-    "battery" -> R.string.intro_battery_body
+    "guards" -> R.string.intro_guards_body
     "snatch" -> R.string.intro_snatch_body
-    "safe_zones" -> R.string.intro_safe_zones_body
     "evidence" -> R.string.intro_evidence_body
-    "delivery" -> R.string.intro_delivery_body
-    "remote" -> R.string.intro_remote_body
-    "siren" -> R.string.intro_siren_body
-    "tracking" -> R.string.intro_tracking_body
+    "control" -> R.string.intro_control_body
     "wipe" -> R.string.intro_wipe_body
-    else -> R.string.intro_lock_body
+    else -> R.string.intro_guards_body
 }
 
 @Preview(showBackground = true)

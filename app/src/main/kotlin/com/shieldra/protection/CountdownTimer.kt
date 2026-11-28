@@ -30,13 +30,16 @@ data class CountdownDeadline(
         /** Floor so a mis-set "every 0 ms" cannot busy-loop the capture path. */
         const val MIN_DURATION_MS = 60_000L
 
-        /** The durations the owner may pick (A-33): 1 min up to 7 days, plus a custom value. */
+        /** The durations the owner may pick (A-33, extended by the owner on 2026-11-28): 1 min up to
+         *  7 days, plus a custom value. The owner listed thirty minutes through three days; every one
+         *  of them is here, and four hours was the one his list named that the app did not offer. */
         val PRESETS_MS: List<Long> = listOf(
             60_000L, // 1 minute
             15 * 60_000L, // 15 minutes
             30 * 60_000L, // 30 minutes
             60 * 60_000L, // 1 hour
             2 * 60 * 60_000L, // 2 hours
+            4 * 60 * 60_000L, // 4 hours
             6 * 60 * 60_000L, // 6 hours
             12 * 60 * 60_000L, // 12 hours
             24 * 60 * 60_000L, // 1 day
