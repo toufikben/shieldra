@@ -16,10 +16,25 @@ import kotlin.test.assertNotEquals
 class OnboardingPersistenceTest {
 
     @Test
-    fun qk7_a_first_run_starts_at_the_welcome_screen() {
+    fun qk7_a_first_run_starts_at_the_explanation_pages() {
+        // Owner order 2026-11-29: the five short explanation pages moved to the very start, before
+        // setup. A phone that has never been configured meets the product before it meets a switch.
+        assertEquals(
+            ShieldraRoutes.ONBOARDING_INTRO,
+            OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = false),
+        )
         assertEquals(
             ShieldraRoutes.ONBOARDING_WELCOME,
             OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = true),
+            "an owner who already saw the pages must start at setup, not read them twice",
+        )
+    }
+
+    @Test
+    fun qk7_a_finished_setup_never_reopens_the_explanation_pages() {
+        assertEquals(
+            ShieldraRoutes.DASHBOARD,
+            OnboardingState.startDestination(onboardingCompleted = true, introCardsSeen = true),
         )
     }
 

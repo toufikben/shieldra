@@ -141,34 +141,41 @@ class IntroCardsTruthTest {
     }
 
     @Test
-    fun p4_22_the_pages_come_after_setup_and_never_before_it() {
-        assertEquals(
-            ShieldraRoutes.ONBOARDING_WELCOME,
-            OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = false),
-            "the tour must not appear in front of a phone that has not been set up",
-        )
+    fun p4_22_the_pages_come_before_setup_and_lead_into_it() {
+        // Owner order 2026-11-29: "صفحات بداية شرح مختصر" — the pages are the first thing the owner
+        // sees, and finishing or skipping them leads to setup, not the other way round.
         assertEquals(
             ShieldraRoutes.ONBOARDING_INTRO,
-            OnboardingState.startDestination(onboardingCompleted = true, introCardsSeen = false),
-            "a finished setup that has not seen the tour must open the tour",
+            OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = false),
+            "a first run must open the explanation pages before any switch is shown",
+        )
+        assertEquals(
+            ShieldraRoutes.ONBOARDING_WELCOME,
+            OnboardingState.startDestination(onboardingCompleted = false, introCardsSeen = true),
+            "an owner who already saw the pages must open setup directly",
         )
         assertEquals(
             ShieldraRoutes.DASHBOARD,
             OnboardingState.startDestination(onboardingCompleted = true, introCardsSeen = true),
-            "a seen tour must not come back",
+            "a finished setup and a seen tour must not reopen either",
         )
     }
 
     @Test
-    fun p4_22_the_setup_screen_leads_to_the_pages_not_to_the_dashboard() {
+    fun p4_22_finishing_setup_leads_to_the_app_not_to_the_pages() {
         val protection = navHost.indexOf("composable(ShieldraRoutes.ONBOARDING_PROTECTION)")
         assertTrue(protection > 0, "the setup step is gone, so this finding must be re-measured")
-        val next = navHost.indexOf("composable(ShieldraRoutes.ONBOARDING_INTRO)")
-        assertTrue(next > protection, "the tour is not a step after setup")
-        val step = navHost.substring(protection, if (next > 0) next else navHost.length)
+        val intro = navHost.indexOf("composable(ShieldraRoutes.ONBOARDING_INTRO)")
+        assertTrue(intro > 0, "the tour is gone, so there is nothing to put before setup")
+        val step = navHost.substring(protection, intro)
         assertTrue(
-            step.contains("ShieldraRoutes.ONBOARDING_INTRO"),
-            "finishing setup still jumps to the dashboard, so the owner never sees the tour",
+            step.contains("ShieldraRoutes.DASHBOARD"),
+            "finishing setup still jumps back to the pages instead of opening the app",
+        )
+        val tour = navHost.substring(intro)
+        assertTrue(
+            tour.contains("ShieldraRoutes.ONBOARDING_WELCOME"),
+            "the last page no longer leads to setup, so skipping the pages strands the owner",
         )
     }
 
