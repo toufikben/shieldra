@@ -56,8 +56,9 @@ class StoreLinkSettingsTest {
             "the card does not display the stored link, so a copy button could copy something else",
         )
         assertTrue(
-            settingsScreen.contains("ClipData.newPlainText"),
-            "the card has no clipboard write, so 'copy' would be a claim with no action behind it",
+            settingsScreen.contains("LocalClipboardManager") &&
+                settingsScreen.contains("clipboard.setText(AnnotatedString(StoreLink.URL))"),
+            "the card has no clipboard write of the stored link, so 'copy' is a claim with no action",
         )
         assertTrue(
             Regex("""SettingsSection\.About[\s\S]{0,1600}?StoreLinkCard\(""").containsMatchIn(settingsScreen),
