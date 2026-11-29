@@ -511,6 +511,35 @@
     <string name="help_email_body">استعمل حساب بريدك الخاص مع كلمة مرور تطبيق لا كلمة مرورك العادية. في التنبيهات والإشعارات اختر الخادم والمنفذ والأمان وأدخل عنوانك وكلمة مرور التطبيق ثم اضغط اختبار.</string>
     <string name="help_commands_title">الأوامر عن بُعد</string>
     <string name="help_commands_body">فعّل الأوامر عن بُعد في الحماية. من محادثة تلغرام الخاصة بك يمكنك إرسال:\n/locate — الموقع الحالي\n/photo — صورة بالكاميرا الأمامية\n/alarm و /stopalarm\n/track on و /track off — موقع متكرّر\n/lost و /found — رسالة المالك على شاشة القفل\n/status — البطارية والشبكة\n\nالأوامر عن بُعد جزء من Shieldra Pro.</string>
+
+    <!-- ما يردّ به التطبيق على محادثة المالك في تلغرام. %1$d دقائق نافذة المحو، و%1$s سبب أو اسم الشبكة. -->
+    <string name="telegram_reply_track_off">شيلدرا: التتبّع متوقف</string>
+    <string name="telegram_reply_track_on">شيلدرا: التتبّع يعمل — أرسل /track off للإيقاف</string>
+    <string name="telegram_reply_no_location">شيلدرا: لا يوجد موقع متاح</string>
+    <string name="telegram_reply_no_photo">شيلدرا: لم يمكن التقاط صورة</string>
+    <string name="telegram_reply_alarm_on">شيلدرا: الصفّارة تعمل — أرسل /stopalarm للإسكات</string>
+    <string name="telegram_reply_alarm_off">شيلدرا: الصفّارة متوقفة</string>
+    <string name="telegram_reply_lost_shown">شيلدرا: رسالة الفقد ظهرت على الهاتف — أرسل /found لإزالتها</string>
+    <string name="telegram_reply_lost_cleared">شيلدرا: أُزيلت رسالة الفقد</string>
+    <string name="telegram_reply_wipe_off">شيلدرا: المحو عن بُعد مطفأ. فعّله أولاً في إعدادات الحماية.</string>
+    <string name="telegram_reply_wipe_no_plan">شيلدرا: المحو عن بُعد غير مشمول في خطتك.</string>
+    <string name="telegram_reply_wipe_opened">شيلدرا: لم يُمحَ شيء. لمحو هذا الهاتف أرسل /wipe confirm خلال %1$d دقائق. وأرسل /wipe cancel للإلغاء. وفتح الهاتف بمعرّفك يوقفه أيضاً.</string>
+    <string name="telegram_reply_wipe_erasing">شيلدرا: جارٍ محو الهاتف الآن.</string>
+    <string name="telegram_reply_wipe_refused">شيلدرا: رُفض المحو (%1$s). لم يُمحَ شيء.</string>
+    <string name="telegram_reply_wipe_failed">شيلدرا: رفض النظام المحو (%1$s). لم يُمحَ شيء.</string>
+    <string name="telegram_reply_wipe_cancelled">شيلدرا: أُلغي طلب المحو. لم يُمحَ شيء.</string>
+    <string name="telegram_reply_wipe_expired">شيلدرا: انتهت نافذة التأكيد. لم يُمحَ شيء.</string>
+    <string name="telegram_reply_wipe_nothing_waiting">شيلدرا: لا يوجد طلب محو قيد الانتظار. أرسل /wipe أولاً.</string>
+    <string name="telegram_reply_wipe_gates_closed">شيلدرا: أحد شروط الحماية غير قائم، لذا رُفض المحو. لم يُمحَ شيء.</string>
+    <string name="telegram_status_header">حالة شيلدرا</string>
+    <string name="telegram_status_armed">الهاتف مُفعّل: نعم</string>
+    <string name="telegram_status_battery">البطارية: %1$d%%</string>
+    <string name="telegram_status_network">الشبكة: %1$s</string>
+    <string name="telegram_network_offline">غير متصل</string>
+    <string name="telegram_network_wifi">واي فاي</string>
+    <string name="telegram_network_mobile">بيانات الهاتف</string>
+    <string name="telegram_network_other">أخرى</string>
+    <string name="telegram_network_unknown">غير معروف</string>
     <string name="help_zones_title">المناطق الآمنة</string>
     <string name="help_zones_body">في تبويب الموقع قِف في مكان آمن كالمنزل أو العمل واضغط علّم هذا المكان كآمن. أثناء التفعيل يفحص Shieldra الموقع كل بضع دقائق؛ وداخل المنطقة تبقى الصفّارة وعدّاد الخطف صامتين وتُسجَّل الحركة دون رسالة. الخروج من المنطقة لا يبدأ أي تنبيه — خارجها يقوم كل حارس بعمله العادي فقط. أما تنبيهات كلمة السر الخاطئة وشريحة SIM فتصل دائمًا.</string>
     <string name="help_export_title">تصدير الأدلّة</string>

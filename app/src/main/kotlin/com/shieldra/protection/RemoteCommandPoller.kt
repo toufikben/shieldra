@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.util.Log
+import com.shieldra.app.R
 import com.shieldra.delivery.DeliverySettingsStore
 import com.shieldra.delivery.TelegramCommandClient
 import kotlinx.coroutines.runBlocking
@@ -120,39 +121,39 @@ class RemoteCommandPoller(context: Context) {
             "/track" -> {
                 if (command.argument == "off") {
                     stopTrack()
-                    client.replyText(chat, "SHIELDRA: tracking off")
+                    client.replyText(chat, TelegramReplies.trackOff(app))
                 } else {
                     startTrack(client, chat)
-                    client.replyText(chat, "SHIELDRA: tracking on — send /track off to stop")
+                    client.replyText(chat, TelegramReplies.trackOn(app))
                 }
             }
             "/locate" -> {
                 val fix = runBlocking { LocationFix(app).current() }
                 if (fix != null) client.replyLocation(chat, fix.latitude, fix.longitude, fix.accuracyMeters)
-                else client.replyText(chat, "SHIELDRA: no location available")
+                else client.replyText(chat, TelegramReplies.noLocation(app))
             }
             "/photo" -> {
                 val jpeg = runBlocking { CameraCapture(app).capture() }
-                if (jpeg != null) client.replyPhoto(chat, jpeg, "SHIELDRA")
-                else client.replyText(chat, "SHIELDRA: no photo could be taken")
+                if (jpeg != null) client.replyPhoto(chat, jpeg, TelegramReplies.text(app, R.string.telegram_status_header))
+                else client.replyText(chat, TelegramReplies.noPhoto(app))
             }
             "/alarm" -> {
                 Siren.start(app, REMOTE_ALARM_MAX_MS)
-                client.replyText(chat, "SHIELDRA: alarm on — send /stopalarm to silence")
+                client.replyText(chat, TelegramReplies.alarmOn(app))
             }
             "/stopalarm" -> {
                 Siren.stop(app)
-                client.replyText(chat, "SHIELDRA: alarm off")
+                client.replyText(chat, TelegramReplies.alarmOff(app))
             }
             "/status" -> client.replyText(chat, status())
             "/lost" -> {
                 val settings = ProtectionSettingsStore(app).load()
                 LostNotice.show(app, settings.ownerContact, settings.lostMessage)
-                client.replyText(chat, "SHIELDRA: lost notice shown on the phone — send /found to clear")
+                client.replyText(chat, TelegramReplies.lostShown(app))
             }
             "/found" -> {
                 LostNotice.hide(app)
-                client.replyText(chat, "SHIELDRA: lost notice cleared")
+                client.replyText(chat, TelegramReplies.lostCleared(app))
             }
             // P2-3 (owner decision 2026-11-27): the one command that cannot be undone. `/wipe` never
             // erases — it opens a window and answers with the one sentence that says so. Only
@@ -216,10 +217,10 @@ class RemoteCommandPoller(context: Context) {
     private fun wipe(argument: String): String {
         val settings = ProtectionSettingsStore(app).load()
         if (!settings.remoteWipeEnabled) {
-            return "SHIELDRA: remote wipe is off. Turn it on in Protection settings first."
+            return TelegramReplies.wipeOff(app)
         }
         if (!com.shieldra.billing.TierGate.allowsRemoteWipe(settings.tier)) {
-            return "SHIELDRA: remote wipe is not part of your plan."
+            return TelegramReplies.wipeNoPlan(app)
         }
         val store = RemoteWipeStore(app)
         val now = System.currentTimeMillis()
@@ -234,48 +235,46 @@ class RemoteCommandPoller(context: Context) {
             is RemoteWipeRequest.Decision.Open -> {
                 store.write(RemoteWipeRequest.Open(now, decision.expiresAtMs))
                 val minutes = RemoteWipeRequest.WINDOW_MS / 60_000L
-                "SHIELDRA: NOTHING was erased. To erase this phone, send /wipe confirm within " +
-                    "$minutes minutes. Send /wipe cancel to stop. Unlocking the phone also stops it."
+                TelegramReplies.wipeOpened(app, minutes)
             }
             RemoteWipeRequest.Decision.Erase -> when (val outcome = DeviceRemoteWipe.eraseIfConfirmed(app, now)) {
                 DeviceRemoteWipe.Outcome.Erased -> {
                     store.clear()
-                    "SHIELDRA: the phone is being erased now."
+                    TelegramReplies.wipeErasing(app)
                 }
                 is DeviceRemoteWipe.Outcome.Refused -> {
                     store.clear()
-                    "SHIELDRA: the erase was refused (${outcome.reason}). Nothing was erased."
+                    TelegramReplies.wipeRefused(app, outcome.reason)
                 }
                 is DeviceRemoteWipe.Outcome.Failed -> {
                     store.clear()
-                    "SHIELDRA: the platform refused the erase (${outcome.reason}). Nothing was erased."
+                    TelegramReplies.wipeFailed(app, outcome.reason)
                 }
             }
             RemoteWipeRequest.Decision.Cancel -> {
                 store.clear()
-                "SHIELDRA: the wipe request is cancelled. Nothing was erased."
+                TelegramReplies.wipeCancelled(app)
             }
             RemoteWipeRequest.Decision.Expired -> {
                 store.clear()
-                "SHIELDRA: the confirmation window has passed. Nothing was erased."
+                TelegramReplies.wipeExpired(app)
             }
-            RemoteWipeRequest.Decision.NothingWaiting ->
-                "SHIELDRA: no wipe request is waiting. Send /wipe first."
+            RemoteWipeRequest.Decision.NothingWaiting -> TelegramReplies.wipeNothingWaiting(app)
             RemoteWipeRequest.Decision.GatesClosed -> {
                 store.clear()
-                "SHIELDRA: a protection gate is not in place, so the erase was refused. Nothing was erased."
+                TelegramReplies.wipeGatesClosed(app)
             }
         }
     }
 
-    private fun status(): String {
-        val battery = batteryPercent()
-        return buildString {
-            append("SHIELDRA status\n")
-            append("Armed: yes\n")
-            battery?.let { append("Battery: ").append(it).append("%\n") }
-            append("Network: ").append(network())
-        }
+    private fun status(): String = TelegramReplies.status(app, batteryPercent(), networkText())
+
+    private fun networkText(): String = when (network()) {
+        "Wi-Fi" -> TelegramReplies.network(app, R.string.telegram_network_wifi)
+        "mobile data" -> TelegramReplies.network(app, R.string.telegram_network_mobile)
+        "other" -> TelegramReplies.network(app, R.string.telegram_network_other)
+        "unknown" -> TelegramReplies.network(app, R.string.telegram_network_unknown)
+        else -> TelegramReplies.network(app, R.string.telegram_network_offline)
     }
 
     /**

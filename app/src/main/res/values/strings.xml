@@ -541,6 +541,36 @@
     <string name="help_email_body">Use your own email account with an app password, not your normal password. In Alerts &amp; notifications choose the server, port and security, enter your address and the app password, then tap Test.</string>
     <string name="help_commands_title">Remote commands</string>
     <string name="help_commands_body">Turn on remote commands in Protection. From your own Telegram chat you can send:\n/locate — current position\n/photo — front-camera photo\n/alarm and /stopalarm\n/track on and /track off — repeating location\n/lost and /found — owner message on the lock screen\n/status — battery and network\n\nRemote commands are part of Shieldra Pro.</string>
+
+    <!-- Replies the app sends back to the owner's own Telegram chat. %1$d is the wipe window in
+         minutes; %1$s is a reason or the measured network name. Translated in values-ar. -->
+    <string name="telegram_reply_track_off">SHIELDRA: tracking off</string>
+    <string name="telegram_reply_track_on">SHIELDRA: tracking on — send /track off to stop</string>
+    <string name="telegram_reply_no_location">SHIELDRA: no location available</string>
+    <string name="telegram_reply_no_photo">SHIELDRA: no photo could be taken</string>
+    <string name="telegram_reply_alarm_on">SHIELDRA: alarm on — send /stopalarm to silence</string>
+    <string name="telegram_reply_alarm_off">SHIELDRA: alarm off</string>
+    <string name="telegram_reply_lost_shown">SHIELDRA: lost notice shown on the phone — send /found to clear</string>
+    <string name="telegram_reply_lost_cleared">SHIELDRA: lost notice cleared</string>
+    <string name="telegram_reply_wipe_off">SHIELDRA: remote wipe is off. Turn it on in Protection settings first.</string>
+    <string name="telegram_reply_wipe_no_plan">SHIELDRA: remote wipe is not part of your plan.</string>
+    <string name="telegram_reply_wipe_opened">SHIELDRA: NOTHING was erased. To erase this phone, send /wipe confirm within %1$d minutes. Send /wipe cancel to stop. Unlocking the phone also stops it.</string>
+    <string name="telegram_reply_wipe_erasing">SHIELDRA: the phone is being erased now.</string>
+    <string name="telegram_reply_wipe_refused">SHIELDRA: the erase was refused (%1$s). Nothing was erased.</string>
+    <string name="telegram_reply_wipe_failed">SHIELDRA: the platform refused the erase (%1$s). Nothing was erased.</string>
+    <string name="telegram_reply_wipe_cancelled">SHIELDRA: the wipe request is cancelled. Nothing was erased.</string>
+    <string name="telegram_reply_wipe_expired">SHIELDRA: the confirmation window has passed. Nothing was erased.</string>
+    <string name="telegram_reply_wipe_nothing_waiting">SHIELDRA: no wipe request is waiting. Send /wipe first.</string>
+    <string name="telegram_reply_wipe_gates_closed">SHIELDRA: a protection gate is not in place, so the erase was refused. Nothing was erased.</string>
+    <string name="telegram_status_header">SHIELDRA status</string>
+    <string name="telegram_status_armed">Armed: yes</string>
+    <string name="telegram_status_battery">Battery: %1$d%%</string>
+    <string name="telegram_status_network">Network: %1$s</string>
+    <string name="telegram_network_offline">offline</string>
+    <string name="telegram_network_wifi">Wi-Fi</string>
+    <string name="telegram_network_mobile">mobile data</string>
+    <string name="telegram_network_other">other</string>
+    <string name="telegram_network_unknown">unknown</string>
     <string name="help_zones_title">Safe zones</string>
     <string name="help_zones_body">On the Location tab, stand in a safe place such as home or work and tap Mark this place as safe. While armed, Shieldra checks the position every few minutes; inside a zone the siren and the snatch countdown stay quiet and Motion is recorded without a message. Leaving a zone never starts an alert — outside it every guard simply does its ordinary job. Wrong-PIN and SIM alerts always arrive.</string>
     <string name="help_export_title">Exporting evidence</string>
