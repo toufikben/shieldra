@@ -81,12 +81,13 @@ class TelegramReplyStringsTest {
 
     @Test
     fun the_poller_reads_every_reply_key_it_needs() {
+        // Some keys are read inside TelegramReplies, not in the poller itself. Together the two
+        // files must name every key; a resource named in neither is dead text.
+        val readers = poller + source("com/shieldra/protection/TelegramReplies.kt")
         for (key in keys) {
             assertTrue(
-                poller.contains("R.string.$key") ||
-                    poller.contains("TelegramReplies.${key.substringAfter("telegram_")}"),
-
-                "the poller never reads $key, so the resource would be dead text",
+                readers.contains("R.string.$key"),
+                "neither the poller nor TelegramReplies reads $key, so the resource is dead text",
             )
         }
     }
