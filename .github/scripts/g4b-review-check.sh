@@ -196,12 +196,18 @@ pass "evidence export is disabled by default (§5.5)"
 #       existing callback, or name the policy in the same file, so a real exporter can
 #       only arrive as a deliberate change that also changes this gate.
 EGRESS_PATTERN='ACTION_SEND|ACTION_CREATE_DOCUMENT|EXTRA_STREAM|FileProvider|ClipboardManager|CreateDocument|MediaStore|Retrofit|OkHttp|MultipartBody|UploadManager'
-#
-# A-37 (2026-10-26, owner-approved): a real exporter now exists. The egress primitives stay banned
-# everywhere EXCEPT in a file that names EvidenceExportPolicy (the one export flow), and that flow
-# is checked positively below to go through the exporter and the owner check.
+# Owner order 2026-11-29: Settings carries a copyable Play link. A clipboard write of that one
+# constant is not evidence egress, so this single file is admitted only while it copies StoreLink.URL
+# and no other egress primitive appears in it. Any other clipboard use still fails the gate.
+STORE_CARD_FILE=app/src/main/kotlin/com/shieldra/app/presentation/screen/settings/SettingsScreen.kt
 egress_hits=""
 for egress_file in $(grep -rEl "$EGRESS_PATTERN" app/src/main || true); do
+  if [ "$egress_file" = "$STORE_CARD_FILE" ]; then
+    grep -q 'StoreLink.URL' "$egress_file" || egress_hits="$egress_hits $egress_file (no store link)"
+    other_egress=$(grep -oE 'ACTION_SEND|ACTION_CREATE_DOCUMENT|EXTRA_STREAM|FileProvider|CreateDocument|MediaStore|Retrofit|OkHttp|MultipartBody|UploadManager' "$egress_file" || true)
+    [ -z "$other_egress" ] || egress_hits="$egress_hits $egress_file ($other_egress)"
+    continue
+  fi
   grep -q 'EvidenceExportPolicy' "$egress_file" || egress_hits="$egress_hits $egress_file"
 done
 [ -z "$egress_hits" ] || fail "F-K3: an evidence-egress path exists outside the export policy:$egress_hits"
@@ -1554,7 +1560,7 @@ grep -q 'R.string.protection_step_inert' "$PROTECTION_STEP" \
 for name in qk4_an_unmeasured_network_state_never_reaches_the_offline_wording \
   qk4_an_event_that_was_recorded_but_never_offered_for_delivery_is_not_called_skipped \
   qk4_the_three_network_states_are_the_only_thing_the_slot_can_report \
-  qk7_a_first_run_starts_at_the_welcome_screen \
+  qk7_a_first_run_starts_at_the_explanation_pages \
   qk7_a_cold_start_after_onboarding_starts_at_the_dashboard \
   a_press_after_the_window_starts_a_new_incident_even_while_the_old_one_is_still_active \
   the_window_is_measured_from_the_incident_start_not_from_the_last_press \
