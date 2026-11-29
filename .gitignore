@@ -9,6 +9,10 @@ local.properties
 # Locally downloaded CI build artifacts (device test APKs), never committed.
 .dev-artifacts/
 
+# Play graphics are generated (scripts/store/make_store_graphics.py) and uploaded,
+# never stored in git. 20 MB of PNG in the repo buys nothing but a slow clone.
+docs/store/graphics/
+
 # Release signing material — CI writes these into the workspace, never commits them.
 key.properties
 *.jks
