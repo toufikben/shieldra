@@ -54,14 +54,18 @@ object OnboardingState {
     /**
      * P4-22: the start destination depends on two recorded facts, in this order.
      *
-     * Setup comes first, always: a phone that has never been configured opens the welcome page, because
-     * the tour describes a product the owner has not turned on yet and would explain switches he cannot
-     * see. Once setup is done, a tour he has not seen opens once. After that, the dashboard.
+     * The explanation pages come first, always: the owner asked (2026-11-29) to move the five short
+     * pages to the start of the app, before setup. A phone that has never been configured therefore
+     * opens the pages, which lead straight into the welcome/setup step. Once both facts are recorded,
+     * the dashboard is the only start destination; nothing reopens either flow on a cold start.
      *
      * There is deliberately no one-argument overload: a caller that forgot the tour would silently skip
      * it on every install, and that is not a mistake worth making easy.
      */
     fun startDestination(onboardingCompleted: Boolean, introCardsSeen: Boolean): String = when {
+        // Owner order 2026-11-29: the five short explanation pages are now the first thing shown.
+        // An unconfigured phone meets what the app is before it meets a switch it cannot use yet.
+        !onboardingCompleted && !introCardsSeen -> ShieldraRoutes.ONBOARDING_INTRO
         !onboardingCompleted -> ShieldraRoutes.ONBOARDING_WELCOME
         !introCardsSeen -> ShieldraRoutes.ONBOARDING_INTRO
         else -> ShieldraRoutes.DASHBOARD

@@ -376,6 +376,10 @@
     <string name="settings_retention_windows">مطبَّقة: الأحداث %1$d يومًا والأدلة %2$d يومًا</string>
     <string name="settings_retention_no_data">لا توجد بيانات محفوظة على هذا الهاتف بعد</string>
     <string name="settings_about_shieldra">حول شيلدرا</string>
+    <string name="settings_store_title">شيلدرا على متجر Google Play</string>
+    <string name="settings_store_copy">نسخ الرابط</string>
+    <string name="settings_store_copied">تم نسخ الرابط</string>
+    <string name="settings_store_qr_alt">رمز QR لرابط شيلدرا على المتجر</string>
     <string name="settings_help">المساعدة</string>
     <string name="guard_premium_feature">ميزة بريميوم</string>
     <string name="guard_status_active">نشط</string>

@@ -1,5 +1,6 @@
 package com.shieldra.app.presentation.screen.settings
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -15,19 +16,30 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
+import android.content.ClipData
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.shieldra.app.R
 import com.shieldra.app.design.icons.icon
 import com.shieldra.app.design.theme.ShieldraTheme
@@ -35,6 +47,7 @@ import com.shieldra.app.design.tokens.ShieldraCardShape
 import com.shieldra.app.presentation.model.SettingsRowUiModel
 import com.shieldra.app.presentation.model.SettingsSection
 import com.shieldra.app.presentation.settings.honestSettingsRows
+import com.shieldra.app.presentation.settings.StoreLink
 import com.shieldra.notification.NotificationPermissionState
 
 @Composable
@@ -67,6 +80,11 @@ fun SettingsScreen(
                 SettingsGroup(sectionRows, callbacks)
                 Spacer(Modifier.height(spacing.xl))
             }
+        }
+        // Owner order 2026-11-29: the Play link and its QR sit with About, visible without a tap.
+        if (grouped[SettingsSection.About].orEmpty().isNotEmpty()) {
+            StoreLinkCard()
+            Spacer(Modifier.height(spacing.l))
         }
         Spacer(Modifier.height(spacing.l))
     }
@@ -115,6 +133,59 @@ private fun SettingsGroup(
                         .background(MaterialTheme.colorScheme.outline),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun StoreLinkCard(modifier: Modifier = Modifier) {
+    val spacing = ShieldraTheme.spacing
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var copied by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ShieldraCardShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(spacing.l),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.settings_store_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(spacing.m))
+        Image(
+            painter = painterResource(R.drawable.store_qr),
+            contentDescription = stringResource(R.string.settings_store_qr_alt),
+            modifier = Modifier
+                .size(180.dp)
+                .clip(ShieldraCardShape)
+                .background(Color.White),
+        )
+        Spacer(Modifier.height(spacing.m))
+        Text(
+            text = StoreLink.URL,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(spacing.m))
+        Button(onClick = {
+            clipboard.setText(ClipData.newPlainText("Shieldra Play Store link", StoreLink.URL))
+            copied = true
+            scope.launch {
+                delay(2_000)
+                copied = false
+            }
+        }) {
+            Text(
+                text = stringResource(
+                    if (copied) R.string.settings_store_copied else R.string.settings_store_copy,
+                ),
+            )
         }
     }
 }

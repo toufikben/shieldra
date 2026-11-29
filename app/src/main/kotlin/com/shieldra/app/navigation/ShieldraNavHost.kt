@@ -516,23 +516,23 @@ fun ShieldraNavHost(
                     onOpenSurvivalGuide = { navController.navigate(ShieldraRoutes.SURVIVAL_GUIDE) },
                     onContinue = {
                         onOnboardingCompleted()
-                        // P4-22: setup ends at the tour, not at the dashboard. The owner has just
-                        // configured the guards; this is the moment a sentence about each one is worth
-                        // reading, and the tour is skippable in one tap.
-                        navController.navigate(ShieldraRoutes.ONBOARDING_INTRO) {
+                        // Owner order 2026-11-29: the explanation pages now come before setup, so the
+                        // end of setup goes straight into the app. There is nothing left to explain.
+                        navController.navigate(ShieldraRoutes.DASHBOARD) {
                             popUpTo(ShieldraRoutes.ONBOARDING_WELCOME) { inclusive = true }
                         }
                     },
                 )
             }
-            // P4-22: the one-time tour. Its own route, after setup; finishing or skipping records it and
-            // lands on the dashboard, so no path through it can strand the owner inside onboarding.
+            // Owner order 2026-11-29: the one-time tour is now the first screen of a fresh install.
+            // Finishing or skipping it records it and leads into setup, the same path a returning
+            // owner takes when the pages were already seen.
             composable(ShieldraRoutes.ONBOARDING_INTRO) {
                 com.shieldra.app.presentation.screen.onboarding.IntroScreen(
                     onDone = {
                         onIntroCardsSeen()
-                        navController.navigate(ShieldraRoutes.DASHBOARD) {
-                            popUpTo(ShieldraRoutes.ONBOARDING_WELCOME) { inclusive = true }
+                        navController.navigate(ShieldraRoutes.ONBOARDING_WELCOME) {
+                            popUpTo(ShieldraRoutes.ONBOARDING_INTRO) { inclusive = true }
                         }
                     },
                 )
