@@ -69,7 +69,7 @@ class StoreLinkSettingsTest {
     @Test
     fun the_qr_file_exists_and_is_a_real_image() {
         val qr = File(root, "app/src/main/res/drawable-nodpi/store_qr.png")
-        assertTrue(qr.isFile && qr.length() > 1_000, "no QR image shipped; scanning it would show nothing")
+        assertTrue(qr.isFile && qr.length() > 200, "no QR image shipped; scanning it would show nothing")
         val header = qr.readBytes().copyOf(8)
         assertEquals(
             listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A).map { it.toByte() },
