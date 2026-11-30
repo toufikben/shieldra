@@ -24,22 +24,23 @@ enum class ThemeMode {
 }
 
 /**
- * The app's display language: the system's, or one the owner picked. The build ships two
- * translations — Arabic and English — and English is also the default resource set, so a system
- * language the app does not ship (French, Urdu, …) reads English. That is Android's own fallback,
- * and [shownFor] states the rule in code so a test can hold it instead of a device.
+ * The app's display language: the system's, or one the owner picked.
+ *
+ * English is the default resource set, so a system language this build does not ship still renders
+ * English — Android's own fallback. Every entry here has a complete `values-*` resource directory;
+ * LocaleCompletenessTest holds that contract so a picker cannot offer a language that falls back.
  */
 enum class AppLanguage(val tag: String?) {
-    SYSTEM(null), ENGLISH("en"), ARABIC("ar");
+    SYSTEM(null), ENGLISH("en"), ARABIC("ar"), GERMAN("de"), SPANISH("es"),
+    FRENCH_CANADA("fr-CA"), HINDI("hi");
 
     companion object {
-        /**
-         * The language this build actually renders for a system locale tag. Arabic for any `ar`
-         * variant; English for everything else, including a phone whose language has no
-         * translation here — the default resources are English, so the two agree by construction.
-         */
-        fun shownFor(systemTag: String?): AppLanguage =
-            if (systemTag?.substringBefore('-')?.lowercase() == "ar") ARABIC else ENGLISH
+        /** The shipped language for a system tag, or English when this build has no translation. */
+        fun shownFor(systemTag: String?): AppLanguage {
+            val prefix = systemTag?.substringBefore('-')?.lowercase() ?: return ENGLISH
+            return entries.firstOrNull { it.tag?.substringBefore('-')?.lowercase() == prefix }
+                ?: ENGLISH
+        }
 
         fun fromStored(value: String?): AppLanguage = entries.firstOrNull { it.name == value } ?: SYSTEM
     }

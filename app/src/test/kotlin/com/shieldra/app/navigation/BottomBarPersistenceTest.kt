@@ -113,4 +113,17 @@ class BottomBarPersistenceTest {
             "a new main-area screen drops the bar until someone remembers to list it",
         )
     }
+
+    @Test
+    fun pressing_the_active_tab_returns_to_that_tabs_top_screen() {
+        // Owner finding 2026-11-30: deep inside Settings, tapping Settings again did nothing. He had
+        // to tap another tab or the phone's back button. A tab that is already selected must still
+        // answer by returning to its own top screen.
+        assertTrue(
+            Regex(
+                """if \(currentRoute != tab\.route\)[\s\S]{0,600}?else[\s\S]{0,400}?popUpTo\(tab\.route\)""",
+            ).containsMatchIn(navHost),
+            "the active tab has no branch that pops its own branch back to the top screen",
+        )
+    }
 }

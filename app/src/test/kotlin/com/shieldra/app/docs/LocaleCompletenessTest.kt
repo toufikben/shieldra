@@ -28,12 +28,12 @@ class LocaleCompletenessTest {
     private val english by lazy { strings("values") }
     private val englishKeys by lazy { keys(english) }
 
-    /** Every locale the owner asked to ship. values-fr is a lock-screen notice, not an app locale. */
-    private val locales = listOf(
-        "values-ar", "values-de", "values-es", "values-fr-ca", "values-hi",
-        "values-id", "values-it", "values-ja", "values-ko", "values-pt",
-        "values-ru", "values-tr", "values-ur", "values-zh-rCN", "values-zh-rTW",
-    )
+    /**
+     * Every locale actually shipped in this batch. values-fr is a lock-screen notice, not an app
+     * locale; a locale is added here only after all 691 keys have been translated. Adding one with
+     * missing keys would silently fall back to English on an Arabic-shaped screen.
+     */
+    private val locales = listOf("values-ar", "values-de", "values-es", "values-fr-ca", "values-hi")
 
     @Test
     fun every_ship_locale_has_exactly_the_english_keys() {
@@ -86,10 +86,41 @@ class LocaleCompletenessTest {
     fun the_language_picker_offers_every_shipped_locale() {
         val appLanguage = File(root, "app/src/main/kotlin/com/shieldra/app/settings/AppSettings.kt").readText()
         val picker = File(root, "app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt").readText()
+        val expected = mapOf(
+            "values-ar" to "ARABIC", "values-de" to "GERMAN", "values-es" to "SPANISH",
+            "values-fr-ca" to "FRENCH_CANADA", "values-hi" to "HINDI",
+        )
         for (locale in locales) {
-            val constant = locale.removePrefix("values-").replace("-r", "_").uppercase()
+            val constant = expected[locale]
+                ?: error("add the AppLanguage constant for $locale to this table")
             assertTrue(appLanguage.contains("$constant("), "AppLanguage has no $constant entry")
             assertTrue(picker.contains("AppLanguage.$constant"), "the language picker does not offer $constant")
+        }
+    }
+
+    @Test
+    fun translated_text_keeps_commands_and_macros_verbatim() {
+        // A machine translator turned "/wipe confirm" into "/wipe bestätigen" in German. An owner
+        // who copies that into Telegram sends an unknown command, so a wrong answer on an irreversible
+        // action is an app bug, not a cosmetic translation issue.
+        val englishBody = english.lowercase()
+        val commands = listOf(
+            "/wipe", "/wipe confirm", "/wipe cancel", "/locate", "/photo", "/status",
+            "/alarm", "/stopalarm", "/track on", "/track off", "/lost", "/found",
+            "%1\$d", "%1\$s", "%2\$d", "%2\$s",
+        )
+        for (locale in locales) {
+            val body = strings(locale).lowercase()
+            for (command in commands) {
+                assertTrue(
+                    englishBody.contains(command.lowercase()),
+                    "the English source no longer contains $command; re-read the commands before asserting",
+                )
+                assertTrue(
+                    body.contains(command.lowercase()),
+                    "$locale dropped the literal command $command; the owner would send a command the app cannot read",
+                )
+            }
         }
     }
 

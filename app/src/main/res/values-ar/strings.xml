@@ -640,6 +640,10 @@
     <string name="theme_dark">داكن</string>
     <string name="language_english">English</string>
     <string name="language_arabic">العربية</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_french_canada">Français (Canada)</string>
+    <string name="language_hindi">हिन्दी</string>
     <string name="history_week_title">آخر 7 أيام</string>
     <string name="history_today">اليوم</string>
     <string name="history_yesterday">أمس</string>

@@ -304,6 +304,10 @@ internal fun settingsSubtitleRes(
         AppLanguage.SYSTEM -> R.string.settings_match_system
         AppLanguage.ENGLISH -> R.string.language_english
         AppLanguage.ARABIC -> R.string.language_arabic
+        AppLanguage.GERMAN -> R.string.language_german
+        AppLanguage.SPANISH -> R.string.language_spanish
+        AppLanguage.FRENCH_CANADA -> R.string.language_french_canada
+        AppLanguage.HINDI -> R.string.language_hindi
     }
     SettingsSubtitleKind.MatchSystem -> R.string.settings_match_system
     SettingsSubtitleKind.RetentionWindows -> retentionSubtitleRes(storageInstalled)

@@ -302,6 +302,10 @@ fun ShieldraNavHost(
                 AppLanguage.SYSTEM to stringResource(R.string.settings_match_system),
                 AppLanguage.ENGLISH to stringResource(R.string.language_english),
                 AppLanguage.ARABIC to stringResource(R.string.language_arabic),
+                AppLanguage.GERMAN to stringResource(R.string.language_german),
+                AppLanguage.SPANISH to stringResource(R.string.language_spanish),
+                AppLanguage.FRENCH_CANADA to stringResource(R.string.language_french_canada),
+                AppLanguage.HINDI to stringResource(R.string.language_hindi),
             ),
             selected = language,
             onSelect = {
@@ -1385,7 +1389,12 @@ private fun ShieldraBottomBar(
             NavigationBarItem(
                 selected = currentRoute == tab.route,
                 onClick = {
-                    if (currentRoute != tab.route) {
+                    // Owner finding 2026-11-30: tapping the tab you are already on must answer. Without
+                    // this branch an owner three screens deep in Settings saw nothing and had to use
+                    // Android's back button. The active tab now returns to its own top screen.
+                    if (currentRoute == tab.route) {
+                        navController.popBackStack(tab.route, inclusive = false)
+                    } else {
                         navController.navigate(tab.route) {
                             popUpTo(ShieldraRoutes.DASHBOARD) { saveState = true }
                             launchSingleTop = true
