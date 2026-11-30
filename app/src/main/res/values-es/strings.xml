@@ -11,8 +11,7 @@
   precisely, instead of by a rule that cannot tell "not translated yet" from "not meant to be".
 -->
 <resources
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="MissingTranslation">
+    xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">escudora</string>
 
     <string name="welcome_title">escudora</string>
