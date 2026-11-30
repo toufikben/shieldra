@@ -140,6 +140,22 @@ class LocaleCompletenessTest {
     }
 
     @Test
+    fun no_locale_leaves_an_unescaped_apostrophe_in_a_string_body() {
+        // AAPT rejects a raw apostrophe inside a string body as an invalid unicode escape; the
+        // English source escapes every one, so a locale that fails to do so fails the whole build.
+        for (locale in locales) {
+            val bodies = Regex("""<string\s+name="[^"]+"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+                .findAll(strings(locale)).map { it.groupValues[1] }
+            for (body in bodies) {
+                assertFalse(
+                    Regex("""(?<!\\)'""").containsMatchIn(body),
+                    "$locale has an unescaped apostrophe, which Android cannot compile",
+                )
+            }
+        }
+    }
+
+    @Test
     fun no_locale_declares_a_literal_english_fallback() {
         for (locale in locales) {
             val text = strings(locale)
