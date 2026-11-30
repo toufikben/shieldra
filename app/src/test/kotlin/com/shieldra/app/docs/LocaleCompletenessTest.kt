@@ -125,6 +125,21 @@ class LocaleCompletenessTest {
     }
 
     @Test
+    fun no_locale_contains_private_use_or_surrogate_characters() {
+        // A translation service left U+E000 from an internal placeholder in a French string, which
+        // makes AAPT fail the whole build with "Invalid unicode escape sequence".
+        for (locale in locales) {
+            for (character in strings(locale)) {
+                val code = character.code
+                assertTrue(
+                    code !in 0xD800..0xDFFF && code !in 0xE000..0xF8FF,
+                    "$locale contains U+${code.toString(16).uppercase()}, which Android cannot compile",
+                )
+            }
+        }
+    }
+
+    @Test
     fun no_locale_declares_a_literal_english_fallback() {
         for (locale in locales) {
             val text = strings(locale)
