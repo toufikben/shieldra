@@ -33,7 +33,7 @@ class LocaleCompletenessTest {
      * locale; a locale is added here only after all 691 keys have been translated. Adding one with
      * missing keys would silently fall back to English on an Arabic-shaped screen.
      */
-    private val locales = listOf("values-ar", "values-de", "values-es", "values-fr-ca", "values-hi")
+    private val locales = listOf("values-ar", "values-de", "values-es", "values-fr-rCA", "values-hi")
 
     @Test
     fun every_ship_locale_has_exactly_the_english_keys() {
@@ -88,7 +88,7 @@ class LocaleCompletenessTest {
         val picker = File(root, "app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt").readText()
         val expected = mapOf(
             "values-ar" to "ARABIC", "values-de" to "GERMAN", "values-es" to "SPANISH",
-            "values-fr-ca" to "FRENCH_CANADA", "values-hi" to "HINDI",
+            "values-fr-rCA" to "FRENCH_CANADA", "values-hi" to "HINDI",
         )
         for (locale in locales) {
             val constant = expected[locale]

@@ -21,7 +21,7 @@ STRING = re.compile(
     r'(?P<body>(?P<indent>\s*)<string(?P<attrs>\s[^>]*)?>(?P<value>.*?)</string>)', re.DOTALL
 )
 COMMAND = re.compile(r"/[A-Za-z][A-Za-z0-9_]*|@[A-Za-z][A-Za-z0-9_]*|%[0-9$]*[dsf]")
-LOCALES = ["values-de", "values-es", "values-fr-ca", "values-hi"]
+LOCALES = ["values-de", "values-es", "values-fr-rCA", "values-hi"]
 
 
 def english_values() -> dict[str, tuple[str, str]]:

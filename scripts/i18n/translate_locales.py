@@ -26,7 +26,7 @@ VALUES = ROOT / "app/src/main/res/values"
 LOCALES = {
     "values-de": "de",
     "values-es": "es",
-    "values-fr-ca": "fr-CA",
+    "values-fr-rCA": "fr-CA",
     "values-hi": "hi",
     "values-id": "id",
     "values-it": "it",
