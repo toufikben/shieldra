@@ -96,6 +96,10 @@ class LocaleParityTest {
             "alert_email_starttls",
             "privacy_billing_title",
             "language_english",
+            "language_german",
+            "language_spanish",
+            "language_french_canada",
+            "language_hindi",
         )
         for (file in listOf("strings.xml", "plurals.xml")) {
             val ar = entries("values-ar", file)

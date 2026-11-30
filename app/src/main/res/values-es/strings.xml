@@ -748,4 +748,12 @@
     <string name="compare_shieldra_body">Cada característica anterior tiene como objetivo detener el uso del teléfono. A todos les falta una cosa: un registro de lo sucedido, hecho por teléfono y enviado a usted. Cuando se retira la tarjeta SIM o se levanta el teléfono después de estar sentado, Shieldra escribe el evento, toma una foto con la cámara frontal y le envía un mensaje con la posición que midió y la batería que leyó, en su propio Telegram y su propio correo electrónico, no en un servicio que ejecuta. Y una patrulla fuera del servicio te avisa cuando los guardias se han quedado en silencio, que es el fallo que ningún teléfono avisa por sí solo.</string>
     <string name="compare_closing">Bloqueos de Android. Shieldra testifica.</string>
     <string name="compare_limits">Estos son los nombres que Google da a las funciones de Google1, y los fabricantes les cambian el nombre y las envían en diferentes versiones. No se verificó nada en esta pantalla en su teléfono: la pantalla Salud es la única vista en esta aplicación que informa lo que realmente se midió aquí.</string>
+
+    <string name="language_german">Deutsch</string>
+
+    <string name="language_spanish">Español</string>
+
+    <string name="language_french_canada">Français (Canada)</string>
+
+    <string name="language_hindi">हिन्दी</string>
 </resources>

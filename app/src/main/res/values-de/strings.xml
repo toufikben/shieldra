@@ -748,4 +748,12 @@
     <string name="compare_shieldra_body">Bei allen oben genannten Funktionen geht es darum, die Nutzung des Telefons zu verhindern. Bei allen fehlt eines: eine am Telefon erstellte und an Sie gesendete Aufzeichnung des Geschehens. Wenn die SIM-Karte herausgezogen oder das Telefon nach dem Sitzen abgehoben wird, schreibt Shieldra das Ereignis auf, macht ein Foto mit der Frontkamera und sendet Ihnen eine Nachricht mit der gemessenen Position und dem angezeigten Akku – in Ihr eigenes Telegram und Ihre eigene E-Mail, nicht in einen Dienst, den es betreibt. Und eine Streife außerhalb des Dienstes sagt Ihnen, wenn die Wachen verstummt sind, was der Fehler ist, den kein Telefon von selbst meldet.</string>
     <string name="compare_closing">Android-Sperren. Shieldra sagt aus.</string>
     <string name="compare_limits">Dies sind die Namen von Google für die Funktionen von Google. Die Hersteller benennen sie um und liefern sie in verschiedenen Versionen aus. Auf Ihrem Telefon wurde nichts auf diesem Bildschirm überprüft: Der Gesundheitsbildschirm ist die einzige Ansicht in dieser App, die anzeigt, was hier tatsächlich gemessen wurde.</string>
+
+    <string name="language_german">Deutsch</string>
+
+    <string name="language_spanish">Español</string>
+
+    <string name="language_french_canada">Français (Canada)</string>
+
+    <string name="language_hindi">हिन्दी</string>
 </resources>

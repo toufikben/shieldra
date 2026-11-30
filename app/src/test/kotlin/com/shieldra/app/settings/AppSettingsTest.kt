@@ -45,7 +45,12 @@ class AppSettingsTest {
         assertEquals(AppLanguage.ARABIC, AppLanguage.shownFor("ar-EG"))
         assertEquals(AppLanguage.ARABIC, AppLanguage.shownFor("AR-dz"))
         assertEquals(AppLanguage.ENGLISH, AppLanguage.shownFor("en-GB"))
-        assertEquals(AppLanguage.ENGLISH, AppLanguage.shownFor("fr-FR"))
+        assertEquals(AppLanguage.GERMAN, AppLanguage.shownFor("de-DE"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.shownFor("es-MX"))
+        assertEquals(AppLanguage.FRENCH_CANADA, AppLanguage.shownFor("fr-CA"))
+        assertEquals(AppLanguage.HINDI, AppLanguage.shownFor("hi-IN"))
+        // French falls back to the shipped Canadian French, not English, because this build has it.
+        assertEquals(AppLanguage.FRENCH_CANADA, AppLanguage.shownFor("fr-FR"))
         assertEquals(AppLanguage.ENGLISH, AppLanguage.shownFor("ur"))
         assertEquals(AppLanguage.ENGLISH, AppLanguage.shownFor(null))
     }

@@ -121,7 +121,7 @@ class BottomBarPersistenceTest {
         // answer by returning to its own top screen.
         assertTrue(
             Regex(
-                """if \(currentRoute != tab\.route\)[\s\S]{0,600}?else[\s\S]{0,400}?popUpTo\(tab\.route\)""",
+                """if \(currentRoute == tab\.route\)[\s\S]{0,200}?popBackStack\(tab\.route,\s*inclusive\s*=\s*false\)""",
             ).containsMatchIn(navHost),
             "the active tab has no branch that pops its own branch back to the top screen",
         )

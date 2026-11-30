@@ -748,4 +748,12 @@
     <string name="compare_shieldra_body">Chaque fonctionnalité ci-dessus vise à empêcher l’utilisation du téléphone. Une chose manque à chacun d\'eux : un enregistrement de ce qui s\'est passé, fait au téléphone et qui vous est envoyé. Lorsque la carte SIM est retirée ou que le téléphone est soulevé après être resté immobile, Shieldra écrit l\'événement, prend une photo de la caméra frontale et vous envoie un message avec la position mesurée et la batterie lue – dans votre propre télégramme et votre propre courriel, pas dans un service qu\'il exécute. Et une patrouille à l\'extérieur du service vous avertit lorsque les gardes se sont tus, ce qui constitue un échec qu\'aucun téléphone ne signale par lui-même.</string>
     <string name="compare_closing">Verrous Android. Shieldra témoigne.</string>
     <string name="compare_limits">Voici les noms donnés par Google aux fonctionnalités de Google. Les créateurs les renomment et les proposent en différentes versions. Rien sur cet écran n\'a été vérifié sur votre téléphone : l\'écran Santé est la seule vue de cette application qui rapporte ce qui a été réellement mesuré ici.</string>
+
+    <string name="language_german">Deutsch</string>
+
+    <string name="language_spanish">Español</string>
+
+    <string name="language_french_canada">Français (Canada)</string>
+
+    <string name="language_hindi">हिन्दी</string>
 </resources>
