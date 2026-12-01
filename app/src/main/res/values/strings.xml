@@ -28,7 +28,7 @@
     <string name="intro_guards_title">Four guards that watch while you are away</string>
     <string name="intro_guards_body" formatted="false">Protection is one switch. While it is on, four guards work without you. The lock guard counts 2 attempts of a wrong unlock and never reads your password. The motion guard notices the phone being lifted or carried. The SIM guard notices the card being swapped. The battery guard records the last 10% before the phone dies. For each guard you choose whether it only records or also sounds the siren. What is recorded stays on this phone.</string>
     <string name="intro_snatch_title">When the phone is taken from your hand</string>
-    <string name="intro_snatch_body" formatted="false">A confirmed snatch locks the screen at once and sends nothing, then gives you 5 or 10 minutes ? the cadence you chose ? to prove the phone is yours by unlocking it with your own credential. If you do not, Shieldra starts sending evidence and location on its own. A safe zone is the opposite promise: at home or at work the loud guards stay quiet while recording continues, and leaving a zone never starts an alert.</string>
+    <string name="intro_snatch_body" formatted="false">A confirmed snatch locks the screen at once and sends nothing, then gives you 5 or 10 minutes — the cadence you chose — to prove the phone is yours by unlocking it with your own credential. If you do not, Shieldra starts sending evidence and location on its own. A safe zone is the opposite promise: at home or at work the loud guards stay quiet while recording continues, and leaving a zone never starts an alert.</string>
     <string name="intro_evidence_title">What is recorded, and where it goes</string>
     <string name="intro_evidence_body" formatted="false">Photos, sound and location are encrypted on this phone with a key that cannot be copied off it. Nothing is uploaded to a server we run, and there is no account to create. Evidence is deleted after 30 days by default, and you choose the number. Alerts reach you by email, or by Telegram on Pro. A failed send waits and retries instead of losing the event, and the History tab shows every event that was recorded.</string>
     <string name="intro_control_title">What you can do from a distance</string>
@@ -203,7 +203,7 @@
     <string name="protection_dual_camera">Both cameras</string>
     <string name="protection_dual_camera_desc">Also take a back-camera photo of the surroundings.</string>
     <string name="protection_motion_with_arming">Motion guard</string>
-    <string name="protection_motion_with_arming_desc">On by default, like the SIM guard: arming starts it and disarming stops it. A confirmed lift or snatch runs the response below ? Shieldra records the event and, outside a safe zone, locks the screen at once and opens the snatch lock, which sends nothing and asks for your proof for 5 or 10 minutes before it escalates.</string>
+    <string name="protection_motion_with_arming_desc">On by default, like the SIM guard: arming starts it and disarming stops it. A confirmed lift or snatch runs the response below — Shieldra records the event and, outside a safe zone, locks the screen at once and opens the snatch lock, which sends nothing and asks for your proof for 5 or 10 minutes before it escalates.</string>
     <string name="protection_motion_active">Motion monitoring is active.</string>
     <string name="protection_motion_needs_notifications">Motion monitoring is not running: allow notifications for its ongoing notice, then start it.</string>
     <string name="protection_motion_not_started">Motion monitoring is not running yet.</string>
@@ -229,7 +229,7 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">Snatch lock</string>
-    <string name="protection_snatch_lock_desc">On by default: a confirmed lift outside a safe zone locks the screen at once and sends nothing, then asks for your proof for 5 or 10 minutes ? your evidence cadence ? with sound, vibration and a notice. No proof means the theft is taken as real and full evidence follows at that same cadence, until the phone enters a safe zone. Unlocking with your own credential, or the stop button here, ends it.</string>
+    <string name="protection_snatch_lock_desc">On by default: a confirmed lift outside a safe zone locks the screen at once and sends nothing, then asks for your proof for 5 or 10 minutes — your evidence cadence — with sound, vibration and a notice. No proof means the theft is taken as real and full evidence follows at that same cadence, until the phone enters a safe zone. Unlocking with your own credential, or the stop button here, ends it.</string>
     <string name="protection_snatch_interval">Evidence every</string>
     <string name="protection_snatch_interval_value">%1$d min</string>
     <string name="protection_snatch_active">A snatch is open on this phone: the screen is locked and the phone keeps asking for your proof until you give it.</string>
@@ -296,7 +296,7 @@
     <string name="motion_monitoring_stopped">Motion monitoring stopped.</string>
     <string name="motion_monitoring_no_storage">Monitoring was not started: local storage could not be opened. Restart the app and try again.</string>
     <string name="protection_intro_title">Protection that reports — and closes the screen</string>
-    <string name="protection_intro_body">While you are armed, Shieldra watches the SIM, the phone\'s motion and wrong unlock attempts. When one fires, it records the event and alerts your own channels ? with the position and a photo when the phone can produce them. A confirmed lift outside a safe zone is treated as a snatch: the screen closes at once, nothing leaves the phone while it asks for your proof for 5 or 10 minutes before it escalates. The device admin it asks for holds two powers only: notice a wrong unlock, and close the screen after that snatch. It can never reset your password or wipe the phone.</string>
+    <string name="protection_intro_body">While you are armed, Shieldra watches the SIM, the phone\'s motion and wrong unlock attempts. When one fires, it records the event and alerts your own channels — with the position and a photo when the phone can produce them. A confirmed lift outside a safe zone is treated as a snatch: the screen closes at once, nothing leaves the phone while it asks for your proof for 5 or 10 minutes before it escalates. The device admin it asks for holds two powers only: notice a wrong unlock, and close the screen after that snatch. It can never reset your password or wipe the phone.</string>
     <string name="protection_step_inert">Continuing from here changes no setting: arming and its permissions are done in Protection.</string>
     <string name="silent_panic">Silent Panic</string>
     <string name="details">DETAILS</string>
