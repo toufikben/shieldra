@@ -4,22 +4,23 @@ package com.shieldra.protection
  * The dry rules of a confirmed snatch (A-46, owner decision 2026-11-10; A-47 adds instant proof).
  *
  * A confirmed Motion while protection is armed is treated as a snatch until its owner proves
- * otherwise: the screen is locked at once, and for ten minutes the phone asks — visibly, audibly and
- * with vibration — for that proof. Unlocking with the owner's own credential (or pressing the stop
- * button inside the app) is the proof: it clears the whole incident and gives the periodic signal
- * back its chosen interval.
+ * otherwise: the screen is locked at once and nothing leaves the phone, and for the window the owner
+ * chose (five or ten minutes) the phone asks — visibly, audibly and with vibration, again at every
+ * check — for that proof. Unlocking with the owner's own credential (or pressing the stop button inside
+ * the app) is the proof: it clears the whole incident and gives the periodic signal back its chosen
+ * interval.
  *
- * A-47 makes that proof immediate rather than a ten-minute wait: the moment the keyguard goes away in
+ * A-47 makes that proof immediate rather than a window-long wait: the moment the keyguard goes away in
  * a live process the runtime receiver proves ownership, and early checkpoints (20 s, 60 s, 3 min and
  * 5 min after the lock) keep it reachable across process death. The moment is persisted as
  * [Incident.proofSeenAtMs], so a kill between the proof and the teardown cannot resurrect the incident
  * and send evidence the owner already cancelled.
  *
  * No proof inside the window is a theft, and waiting for a wrong PIN first would be waiting for the
- * thief's kindness. The ladder therefore escalates on its own at the tenth minute and then sends full
- * evidence (photo and fix) at the owner's chosen cadence, five or ten minutes, until the phone enters a
- * safe zone or proves ownership. A wrong PIN, when it happens, only accelerates the same ladder, and
- * only at the owner's own lock threshold (A-47).
+ * thief's kindness. The ladder therefore escalates when that window ends and then sends full evidence
+ * (photo and fix) at the owner's chosen cadence, five or ten minutes, until the phone enters a safe
+ * zone or proves ownership. A wrong PIN, when it happens, only accelerates the same ladder, and only at
+ * the owner's own lock threshold (A-47).
  *
  * At or below ten percent battery and unplugged the ladder deliberately slows to its longest step: the
  * last percent is worth more as a signal than as a stream of photos (the 10% agreement, A-33). Six
@@ -30,13 +31,29 @@ package com.shieldra.protection
  */
 object SnatchPolicy {
 
-    /** Ten minutes of visible, audible and vibrating proof before the ladder escalates (owner decision). */
+    /**
+     * The longest proof window, and the longest cadence an owner can choose. It is no longer the
+     * window itself: the owner's rule (2026-12-01) is "lock at once, then wait five or ten minutes —
+     * whichever I picked — before anything leaves", so [proofWindowMs] hands back the chosen cadence.
+     * The constant stays because an incident still needs a ceiling when nothing else is readable.
+     */
     const val PROOF_WINDOW_MS = 10 * 60_000L
 
     /**
-     * The early ownership checks after the lock (A-47). The 10-minute ladder tick is the ceiling; these
-     * make a killed process lose seconds instead of ten minutes, and every one of them runs the same
-     * [unlockedSince] rule, so none of them can invent a proof the phone did not give.
+     * How long the phone waits for proof before the theft is taken as real: exactly the cadence the
+     * owner chose for the escalating sends, never a second, longer figure. Five or ten minutes, and
+     * the ten-percent battery agreement still slows it to the longer step. This is the owner's fix
+     * for "it sent the alert the moment it was grabbed" (2026-12-01): the two halves of one incident
+     * now share one clock, so nothing leaves before the window the owner picked has run out.
+     */
+    fun proofWindowMs(configuredMinutes: Int, batteryPercent: Int?, charging: Boolean): Long =
+        intervalMs(configuredMinutes, batteryPercent, charging)
+
+    /**
+     * The early ownership checks after the lock (A-47). The ladder tick at the end of the incident's own
+     * window is the ceiling; these make a killed process lose seconds instead of the whole window, and
+     * every one of them runs the same [unlockedSince] rule, so none of them can invent a proof the phone
+     * did not give.
      */
     private val PROOF_CHECKPOINTS_MS = longArrayOf(20_000L, 60_000L, 3 * 60_000L, 5 * 60_000L)
 
@@ -72,6 +89,10 @@ object SnatchPolicy {
      * credential cannot prove ownership by unlocking, so it is never challenged (A-47). [proofSeenAtMs]
      * is the moment ownership was proven; writing it before the teardown is what makes the teardown
      * idempotent when the process dies in between.
+     *
+     * [proofWindowMs] is the window this incident must wait before the theft is taken as real. It is
+     * stored, not recomputed: the owner can change the cadence while a snatch is open, and the wait he
+     * chose when it began is the one that has to run out (owner decision 2026-12-01).
      */
     data class Incident(
         val phase: Phase = Phase.IDLE,
@@ -83,18 +104,26 @@ object SnatchPolicy {
         val nextDueAtMs: Long = 0L,
         val secureAtBegin: Boolean = false,
         val proofSeenAtMs: Long = 0L,
+        val proofWindowMs: Long = PROOF_WINDOW_MS,
     ) {
         val active: Boolean get() = phase != Phase.IDLE
     }
 
     /** A confirmed snatch begins waiting for proof — never capturing, because location at t=0 is noise. */
-    fun begin(eventId: String?, nowMs: Long, locked: Boolean, secureAtBegin: Boolean): Incident = Incident(
+    fun begin(
+        eventId: String?,
+        nowMs: Long,
+        locked: Boolean,
+        secureAtBegin: Boolean,
+        proofWindowMs: Long = PROOF_WINDOW_MS,
+    ): Incident = Incident(
         phase = Phase.AWAITING_PROOF,
         eventId = eventId,
         startedAtMs = nowMs,
         lockedAtMs = if (locked) nowMs else 0L,
-        nextDueAtMs = nowMs + PROOF_WINDOW_MS,
+        nextDueAtMs = nowMs + proofWindowMs,
         secureAtBegin = secureAtBegin,
+        proofWindowMs = proofWindowMs,
     )
 
     /** Moves the ladder to full evidence now and sets the next send. */
@@ -143,14 +172,14 @@ object SnatchPolicy {
         incident.active && lockThreshold > 0 && failedAttempts == lockThreshold
 
     /**
-     * The next early ownership check after [nowMs], or null when they are spent and the tenth-minute
-     * ladder tick is the only clock left. The checks are anchored to the moment the screen actually
-     * locked, and never run past the proof window: a late lock simply shifts its own chain.
+     * The next early ownership check after [nowMs], or null when they are spent and the ladder tick
+     * is the only clock left. The checks are anchored to the moment the screen actually locked, and
+     * never run past this incident's own proof window: a late lock simply shifts its own chain.
      */
     fun nextProofCheckMs(incident: Incident, nowMs: Long): Long? {
         if (!incident.active || incident.proofSeenAtMs != 0L) return null
         val anchorMs = if (incident.lockedAtMs > 0L) incident.lockedAtMs else incident.startedAtMs
-        val windowEndMs = incident.startedAtMs + PROOF_WINDOW_MS
+        val windowEndMs = incident.startedAtMs + incident.proofWindowMs
         return PROOF_CHECKPOINTS_MS
             .asSequence()
             .map { anchorMs + it }
@@ -160,6 +189,15 @@ object SnatchPolicy {
     /** The six-hour ceiling: the ladder stops renewing itself. */
     fun expired(incident: Incident, nowMs: Long): Boolean =
         incident.active && nowMs - incident.startedAtMs >= INCIDENT_CAP_MS
+
+    /**
+     * What is left of this incident's proof window at [nowMs], never negative. The demand notice, the
+     * alarm and the vibration are re-armed at every check (owner correction 2026-12-01), and each
+     * re-arm must stop where the window stops: a cancel posted for the whole window from a check at
+     * minute three of a five-minute incident would buzz two minutes past the escalation.
+     */
+    fun remainingProofMs(incident: Incident, nowMs: Long): Long =
+        (incident.startedAtMs + incident.proofWindowMs - nowMs).coerceAtLeast(0L)
 
     /**
      * How far apart the escalating sends are. The owner's choice is clamped to the two offered values;

@@ -35,6 +35,9 @@ class SnatchStore(context: Context) {
             nextDueAtMs = prefs.getLong(KEY_NEXT_DUE, 0L),
             secureAtBegin = prefs.getBoolean(KEY_SECURE_AT_BEGIN, false),
             proofSeenAtMs = prefs.getLong(KEY_PROOF_SEEN_AT, 0L),
+            // An incident written before this key existed carried the ceiling, which is what
+            // `PROOF_WINDOW_MS` still means when nothing else is readable during a locked boot.
+            proofWindowMs = prefs.getLong(KEY_PROOF_WINDOW, SnatchPolicy.PROOF_WINDOW_MS),
         )
     }
 
@@ -49,6 +52,7 @@ class SnatchStore(context: Context) {
             .putLong(KEY_NEXT_DUE, incident.nextDueAtMs)
             .putBoolean(KEY_SECURE_AT_BEGIN, incident.secureAtBegin)
             .putLong(KEY_PROOF_SEEN_AT, incident.proofSeenAtMs)
+            .putLong(KEY_PROOF_WINDOW, incident.proofWindowMs)
             .apply()
     }
 
@@ -67,5 +71,6 @@ class SnatchStore(context: Context) {
         const val KEY_NEXT_DUE = "next_due_at"
         const val KEY_SECURE_AT_BEGIN = "secure_at_begin"
         const val KEY_PROOF_SEEN_AT = "proof_seen_at"
+        const val KEY_PROOF_WINDOW = "proof_window_ms"
     }
 }

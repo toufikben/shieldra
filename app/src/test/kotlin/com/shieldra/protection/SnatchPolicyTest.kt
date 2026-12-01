@@ -7,14 +7,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The snatch ladder is decided without a device: ten minutes of proof, then full evidence at the
- * owner's cadence, a wrong PIN only as an accelerator, and a phone that slows down before its last
- * percent is spent. The battery case is the owner's 10% agreement, so it is stated here rather than
- * left to a comment in the coordinator.
+ * The snatch ladder is decided without a device: a proof window equal to the owner's cadence, then full
+ * evidence at that same cadence, a wrong PIN only as an accelerator, and a phone that slows down before
+ * its last percent is spent. The battery case is the owner's 10% agreement, so it is stated here rather
+ * than left to a comment in the coordinator.
  *
  * A-47 adds the two halves that make the challenge liveable: the unlock is proof the moment it
  * happens (early checks across process death, a persisted proof moment), and a wrong PIN accelerates
  * only at the owner's own lock threshold.
+ *
+ * Owner correction 2026-12-01: nothing leaves the phone while the proof window is open, and that
+ * window is the cadence the owner picked (five or ten minutes) rather than a fixed ten. The tests
+ * below state both, and the truth test in `app.docs` holds the two orderings in the coordinator.
  */
 class SnatchPolicyTest {
 
@@ -57,6 +61,58 @@ class SnatchPolicyTest {
         assertEquals(due, escalated.escalatedAtMs)
         assertEquals(due + 5 * 60_000L, escalated.nextDueAtMs)
         assertEquals(start, escalated.startedAtMs)
+    }
+
+    @Test
+    fun `the proof window is the cadence the owner chose`() {
+        // Owner decision 2026-12-01: "lock at once, then wait five or ten minutes - whichever I
+        // picked - before anything leaves". The window and the escalating cadence are one clock, so
+        // the two can never be told apart by the owner or drift apart in code.
+        assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 80, charging = false))
+        assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(10, 80, charging = false))
+        // The 10% agreement still slows it, exactly as it slows the escalating cadence.
+        assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = false))
+        assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = true))
+        // Clamped to the two offered values, like every other read of the cadence.
+        assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(1, null, charging = false))
+        assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(60, null, charging = false))
+    }
+
+    @Test
+    fun `a snatch at the owner's five minute cadence waits five minutes before anything leaves`() {
+        // The incident carries the window it began with, so the first send is due at the owner's
+        // chosen moment instead of a fixed ten minutes - and a later change to the setting cannot
+        // shorten a wait that already started.
+        val windowMs = SnatchPolicy.proofWindowMs(5, 80, charging = false)
+        val incident = SnatchPolicy.begin(
+            "event-1",
+            start,
+            locked = true,
+            secureAtBegin = true,
+            proofWindowMs = windowMs,
+        )
+
+        assertEquals(5 * 60_000L, incident.proofWindowMs)
+        assertEquals(start + 5 * 60_000L, incident.nextDueAtMs)
+        assertEquals(start + 5 * 60_000L, incident.proofWindowMs + incident.startedAtMs)
+    }
+
+    @Test
+    fun `the early checks never run past the incident's own window`() {
+        // At a five-minute window the five-minute checkpoint is the ladder tick itself, not a check
+        // after it: the checks must stop where this incident's window stops, not where the ceiling is.
+        val fiveMinutes = SnatchPolicy.begin(
+            "event-1",
+            start,
+            locked = true,
+            secureAtBegin = true,
+            proofWindowMs = 5 * 60_000L,
+        )
+
+        assertEquals(start + 20_000L, SnatchPolicy.nextProofCheckMs(fiveMinutes, start))
+        assertEquals(start + 60_000L, SnatchPolicy.nextProofCheckMs(fiveMinutes, start + 20_000L))
+        assertEquals(start + 180_000L, SnatchPolicy.nextProofCheckMs(fiveMinutes, start + 60_000L))
+        assertNull(SnatchPolicy.nextProofCheckMs(fiveMinutes, start + 180_000L))
     }
 
     @Test
@@ -163,6 +219,25 @@ class SnatchPolicyTest {
         assertFalse(SnatchPolicy.acceleratesOnFailedUnlock(incident, 0, 0))
         // A closed incident is never accelerated.
         assertFalse(SnatchPolicy.acceleratesOnFailedUnlock(SnatchPolicy.Incident(), 3, 3))
+    }
+
+    @Test
+    fun `the re-armed vibration is bounded by what is left of the window`() {
+        // Owner decision 2026-12-01 re-arms the demand and the vibration at every early check. The
+        // pattern must still stop where the window stops: a cancel posted for the full window from a
+        // check at minute three of a five-minute window would buzz two minutes past the escalation.
+        val incident = SnatchPolicy.begin(
+            "event-1",
+            start,
+            locked = true,
+            secureAtBegin = true,
+            proofWindowMs = 5 * 60_000L,
+        )
+
+        assertEquals(5 * 60_000L, SnatchPolicy.remainingProofMs(incident, start))
+        assertEquals(2 * 60_000L, SnatchPolicy.remainingProofMs(incident, start + 180_000L))
+        assertEquals(0L, SnatchPolicy.remainingProofMs(incident, start + 5 * 60_000L))
+        assertEquals(0L, SnatchPolicy.remainingProofMs(incident, start + 9 * 60_000L))
     }
 
     @Test

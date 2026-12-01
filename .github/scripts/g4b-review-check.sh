@@ -697,8 +697,10 @@ if grep -Eq 'SnatchLadder|TheftDemand|ZoneResponse' \
   fail "the Motion response reaches for the retired A-45 ladder, demand notice or zone policy again"
 fi
 MOTION_SERVICE=app/src/main/kotlin/com/shieldra/detection/MotionMonitoringService.kt
-grep -Fq 'if (snatchSignature && !quiet && SnatchCoordinator.begin(context, eventId)) return' "$RESPONDER" \
-  || fail "movement alone opens the snatch lock again, or the measured signature no longer reaches it (A-46, A-47 D3)"
+# A-46/A-47 D3 + the owner's correction of 2026-12-01: the challenge is opened at the entry point, on
+# the measured signature alone, before the response plan can put a grace window in front of it.
+grep -Fq 'if (snatchSignature && !ProtectionRuntime.quietInSafeZone(app) && SnatchCoordinator.begin(app, eventId)) {' "$RESPONDER" \
+  || fail "movement alone opens the snatch lock again, or the measured signature no longer reaches it at once (A-46, A-47 D3, 2026-12-01)"
 # A-47 D3: only a Motion can reach the challenge, and only with the measured signature. SIM, battery,
 # lock or a scheduled job that called begin would turn an evidence alert into a lock screen the owner
 # never asked for.
@@ -796,16 +798,23 @@ if grep -A6 'val motionInsideSafeZone' app/src/main/kotlin/com/shieldra/protecti
 fi
 pass "safe-zone quieting: siren, countdown and Motion messages stay home; wrong-PIN and SIM still send; leaving a zone sends nothing"
 
-# 5i. Snatch lock (A-46, owner decision 2026-11-10). This is the checkpoint of the restored real lock:
-# one confirmed Motion outside a fresh safe zone locks the screen at once, opens a ten-minute proof
-# window felt through sound, vibration and a public notice, resets everything on proof, and otherwise
-# escalates on its own every 5 or 10 minutes — slowing to the longest step at the owner's 10% battery
-# floor, pausing inside a safe zone, and stopping after six hours. It has to survive process death and
-# a reboot, so the state lives in device-protected storage and the tick is an exact alarm receiver.
+# 5i. Snatch lock (A-46, owner decision 2026-11-10; owner corrections of 2026-12-01). This is the
+# checkpoint of the restored real lock: one confirmed Motion outside a fresh safe zone locks the screen
+# at once and sends nothing, opens a proof window felt through sound, vibration and a public notice,
+# resets everything on proof, and otherwise escalates on its own — slowing to the longest step at the
+# owner's 10% battery floor, pausing inside a safe zone, and stopping after six hours. It has to survive
+# process death and a reboot, so the state lives in device-protected storage and the tick is an exact
+# alarm receiver.
+#
+# The two corrections of 2026-12-01 are the reason this block pins more than names. The owner reported
+# (1) that the lock itself must happen at the first measured snatch, not after his response plan has
+# waited, and (2) that nothing may leave the phone at that moment: a thief standing over it learns the
+# phone reports, and the channel that should reach the owner later is spent. So the window is no longer
+# a fixed ten minutes either — it is the cadence the owner picked for the escalating sends, five or ten
+# minutes, which is what the settings screen says out loud.
 SNATCH_POLICY=app/src/main/kotlin/com/shieldra/protection/SnatchPolicy.kt
 [ -s "$SNATCH_POLICY" ] || fail "the snatch state machine is missing (A-46)"
-for pin in 'const val PROOF_WINDOW_MS = 10 * 60_000L' \
-  'const val MIN_INTERVAL_MINUTES = 5' \
+for pin in 'const val MIN_INTERVAL_MINUTES = 5' \
   'const val MAX_INTERVAL_MINUTES = 10' \
   'const val BATTERY_FLOOR_PERCENT = 10' \
   'const val INCIDENT_CAP_MS = 6 * 60 * 60_000L' \
@@ -815,9 +824,23 @@ for pin in 'const val PROOF_WINDOW_MS = 10 * 60_000L' \
   grep -qF "$pin" "$SNATCH_POLICY" \
     || fail "the snatch policy no longer states '$pin'"
 done
+# Owner rule 2026-12-01: the wait before anything leaves is the owner's own cadence, and the incident
+# carries the window it began with so a reboot or a later change to the setting cannot rewrite it.
+grep -qF 'fun proofWindowMs(configuredMinutes: Int, batteryPercent: Int?, charging: Boolean): Long' "$SNATCH_POLICY" \
+  || fail "the proof window is not derived from the owner's cadence, so the settings sentence and the wait can disagree"
+grep -qF 'proofWindowMs = proofWindowMs' "$SNATCH_POLICY" \
+  || fail "an incident no longer records the window it began with, so a reboot restores a different wait"
+grep -qF 'val windowEndMs = incident.startedAtMs + incident.proofWindowMs' "$SNATCH_POLICY" \
+  || fail "the early checks run to a fixed ceiling instead of this incident's own window"
 SNATCH_TEST=app/src/test/kotlin/com/shieldra/protection/SnatchPolicyTest.kt
 grep -Fq 'no proof after the window escalates on its own' "$SNATCH_TEST" \
   || fail "the autonomous-escalation test was removed or renamed"
+grep -Fq 'the proof window is the cadence the owner chose' "$SNATCH_TEST" \
+  || fail "the owner-cadence proof window test was removed or renamed (owner decision 2026-12-01)"
+grep -Fq 'a snatch at the owner'"'"'s five minute cadence waits five minutes before anything leaves' "$SNATCH_TEST" \
+  || fail "the five-minute-window test was removed or renamed (owner decision 2026-12-01)"
+grep -Fq 'the re-armed vibration is bounded by what is left of the window' "$SNATCH_TEST" \
+  || fail "the bounded re-arm test was removed or renamed (owner decision 2026-12-01)"
 grep -Fq 'the ladder slows to ten minutes at the battery floor' "$SNATCH_TEST" \
   || fail "the 10% battery-floor test was removed or renamed"
 grep -Fq 'the cadence is clamped to the two offered values' "$SNATCH_TEST" \
@@ -856,6 +879,46 @@ grep -q 'BatteryLevel.percent(app)' "$COORDINATOR" \
   || fail "the ladder no longer reads the battery level it slows down for"
 grep -q 'ProtectionService.requestCaptureForEvent(' "$COORDINATOR" \
   || fail "an escalation no longer requests full evidence for the incident"
+# Owner corrections of 2026-12-01, in the order the owner asked for them.
+#
+# (1) The lock happens at the grab. A confirmed snatch outside a safe zone must reach the coordinator
+# before the owner's response plan is even read, so the grace window cannot stand between the theft
+# and a closed screen.
+grep -q 'if (snatchSignature && !ProtectionRuntime.quietInSafeZone(app) && SnatchCoordinator.begin(app, eventId)) {' "$RESPONDER" \
+  || fail "a confirmed snatch waits for the owner's response plan again instead of closing the screen at once (2026-12-01)"
+SNATCH_LOCK_AT=$(grep -n 'SnatchCoordinator.begin(app, eventId)' "$RESPONDER" | head -1 | cut -d: -f1)
+PLAN_AT=$(grep -n 'val plan = MotionResponsePlan.of(settings.motionResponse)' "$RESPONDER" | head -1 | cut -d: -f1)
+[ -n "$SNATCH_LOCK_AT" ] && [ -n "$PLAN_AT" ] && [ "$SNATCH_LOCK_AT" -lt "$PLAN_AT" ] \
+  || fail "the snatch lock is opened after the response plan is read, so a snatch waits out the grace window (2026-12-01)"
+# (2) Nothing leaves the phone at that moment. The challenge owns the screen, the demand and the alarm;
+# the first message is the escalation, which the elapsed window alone can trigger.
+SNATCH_BEGIN_BLOCK=$(sed -n '/fun begin(context: Context, eventId: String): Boolean/,/^    }/p' "$COORDINATOR")
+if printf '%s' "$SNATCH_BEGIN_BLOCK" | grep -q 'AlertRuntime.alert('; then
+  fail "the snatch still sends an alert the second the screen closes, which tells a thief holding the phone that it reports on him (2026-12-01)"
+fi
+grep -q 'SnatchPolicy.proofWindowMs(' "$COORDINATOR" \
+  || fail "the coordinator computes its own wait instead of asking the owner's cadence (2026-12-01)"
+grep -q 'proofWindowMs = proofWindowMs' "$COORDINATOR" \
+  || fail "the coordinator does not hand its incident the window it must wait (2026-12-01)"
+grep -q 'val proofDueAt = current.startedAtMs + current.proofWindowMs' "$COORDINATOR" \
+  || fail "the tick compares against a fixed ceiling instead of the incident's own window (2026-12-01)"
+# (3) While the window is open the phone keeps demanding, and only demanding: the alarm and the
+# vibration are re-armed at every check, and no check may capture or send.
+grep -q 'SnatchAlerts.proofWindow(app, current.proofWindowMs)' "$COORDINATOR" \
+  || fail "the proof window is no longer re-armed at the tick and the early checks, so an owner a few steps away hears one beep (2026-12-01)"
+grep -q 'SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))' "$COORDINATOR" \
+  || fail "a re-armed vibration is posted for the whole window instead of what is left of it, so it keeps buzzing past the escalation (2026-12-01)"
+grep -qF 'fun remainingProofMs(incident: Incident, nowMs: Long): Long' "$SNATCH_POLICY" \
+  || fail "the policy cannot say what is left of a window, so every re-arm has to guess (2026-12-01)"
+SNATCH_CHECK_BLOCK=$(sed -n '/fun onCheck(context: Context)/,/^    }/p' "$COORDINATOR")
+printf '%s' "$SNATCH_CHECK_BLOCK" | grep -q 'soundAlarm(app)' \
+  || fail "the early checks no longer re-raise the alarm (2026-12-01)"
+if printf '%s' "$SNATCH_CHECK_BLOCK" | grep -Eq 'requestCaptureForEvent\(|AlertRuntime.alert\('; then
+  fail "an early check captures or sends, which must stay the escalation's decision alone (2026-12-01)"
+fi
+SNATCH_STORE_WINDOW='putLong(KEY_PROOF_WINDOW, incident.proofWindowMs)'
+grep -qF "$SNATCH_STORE_WINDOW" "$SNATCH_STORE" \
+  || fail "the incident's own window is not persisted, so a reboot silently restores a different wait (2026-12-01)"
 grep -q 'CountdownScheduler.cancel(app)' "$COORDINATOR" \
   || fail "a snatch no longer stops the periodic countdown it replaces"
 grep -q 'CountdownScheduler.start(app)' "$COORDINATOR" \
@@ -903,7 +966,7 @@ FR_KEYS="$(grep -o 'name="[A-Za-z0-9_]*"' app/src/main/res/values-fr/strings.xml
   | sed 's/name="//;s/"//' | sort | tr '\n' ' ')"
 [ "$FR_KEYS" = "snatch_demand_body snatch_demand_call snatch_demand_channel snatch_demand_channel_desc snatch_demand_contact snatch_demand_escalating snatch_demand_owner_message snatch_demand_title snatch_demand_waiting " ] \
   || fail "values-fr must hold exactly the nine demand keys and nothing else; got [$FR_KEYS]"
-pass "A-46: a confirmed snatch locks at once, proves for ten minutes, escalates every 5/10 minutes, slows at 10% battery, pauses in a safe zone, and survives reboot"
+pass "A-46: a confirmed snatch locks at once and sends nothing, proves for the owner's 5/10 minutes while the phone keeps demanding, escalates at that cadence, slows at 10% battery, pauses in a safe zone, and survives reboot"
 
 # 6. The dashboard action reaches the real coordinator off the main thread.
 grep -q 'PanicIncidentCoordinator(repository' "$NAVHOST" || fail "NavHost does not build the panic coordinator"

@@ -18,10 +18,11 @@ import java.util.Locale
  * notice rather than a hand-typed string).
  *
  * It is public on purpose: the person holding a stolen phone must be able to read, in Arabic, English
- * and French, that the phone was taken and how to reach its owner. It shows the ten-minute countdown
- * while ownership is unproven, and then the cadence of the evidence leaving the phone. The notice is
- * ongoing — closing the app or swiping it away must not be how a thief silences the story — and it is
- * rebuilt at every ladder tick, so the text follows the phase instead of freezing at the first minute.
+ * and French, that the phone was taken and how to reach its owner. It shows the countdown of the proof
+ * window the owner chose (five or ten minutes) while ownership is unproven, and then the cadence of the
+ * evidence leaving the phone. The notice is ongoing — closing the app or swiping it away must not be how
+ * a thief silences the story — and it is rebuilt at every ladder tick, so the text follows the phase
+ * instead of freezing at the first minute.
  *
  * The channel is new (`shieldra_snatch_v1`): Android freezes a channel's sound and visibility at
  * creation, so an upgrade must not inherit an existing channel's quiet settings. The demand is the only
@@ -75,7 +76,9 @@ object SnatchDemand {
             .setShowWhen(true)
             .setWhen(
                 if (incident.phase == SnatchPolicy.Phase.AWAITING_PROOF) {
-                    incident.startedAtMs + SnatchPolicy.PROOF_WINDOW_MS
+                    // The countdown on the lock screen is the owner's own window, so it counts to the
+                    // moment his chosen cadence runs out - not to a fixed ten minutes.
+                    incident.startedAtMs + incident.proofWindowMs
                 } else {
                     System.currentTimeMillis()
                 },

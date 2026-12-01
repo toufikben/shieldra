@@ -23,14 +23,17 @@ import com.shieldra.domain.SecurityEventType
  *
  * The owner's sequence, applied literally:
  *  1. the screen locks at once ([DeviceScreenLock]) — no photo and no fix at that second, because a
- *     thief running with the phone is not a subject worth photographing;
- *  2. ten minutes of a public demand notice, a repeating vibration and a loud alarm, in which the
- *     owner proves ownership by unlocking the phone or by pressing the stop button in the app;
+ *     thief running with the phone is not a subject worth photographing, and nothing is sent either
+ *     (owner correction 2026-12-01: a message then only tells a thief standing over it that the phone
+ *     reports, and spends the channel that should reach the owner later);
+ *  2. a public demand notice, a repeating vibration and a loud alarm, re-armed at every check, for a
+ *     window the owner himself chose — five or ten minutes — in which he proves ownership by
+ *     unlocking the phone or by pressing the stop button in the app;
  *  3. proof is instant: the runtime `ACTION_USER_PRESENT` receiver catches the unlock while the
  *     process lives, and the early checks (20 s, 60 s, 3 min, 5 min) catch it across process death;
  *  4. proof clears the whole incident and hands the periodic countdown back its chosen interval;
- *  5. no proof is a theft: the ladder escalates on its own and sends full evidence at the owner's
- *     cadence (five or ten minutes), a wrong PIN only accelerating it at the lock threshold;
+ *  5. no proof inside that window is a theft: the ladder escalates and sends full evidence at the same
+ *     cadence, a wrong PIN only accelerating it at the lock threshold;
  *  6. inside a fresh safe zone the ladder pauses instead of sending — the phone came home — and
  *     resumes the moment it leaves again;
  *  7. at or below ten percent battery, unplugged, the slowest cadence wins (the 10% agreement).
@@ -88,8 +91,9 @@ object SnatchCoordinator {
             }
             val current = if (healable) store.read() else existing
             if (current.lockedAtMs == 0L && DeviceScreenLock.now(app) == DeviceScreenLock.Outcome.LOCKED) {
-                store.write(current.copy(lockedAtMs = System.currentTimeMillis()))
-                SnatchAlerts.proofWindow(app)
+                val nowMs = System.currentTimeMillis()
+                store.write(current.copy(lockedAtMs = nowMs))
+                SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
             }
             return true
         }
@@ -102,24 +106,40 @@ object SnatchCoordinator {
             return false
         }
         val nowMs = System.currentTimeMillis()
-        val incident = SnatchPolicy.begin(eventId, nowMs, locked = true, secureAtBegin = true)
+        // Owner decision 2026-12-01: the wait before the theft is taken as real is the cadence the
+        // owner chose for the escalating sends, not a second fixed figure. Five or ten minutes, and
+        // the 10% battery agreement still slows it to the longer step.
+        val proofWindowMs = SnatchPolicy.proofWindowMs(
+            settings.snatchIntervalMinutes,
+            BatteryLevel.percent(app),
+            BatteryLevel.isCharging(app),
+        )
+        val incident = SnatchPolicy.begin(
+            eventId,
+            nowMs,
+            locked = true,
+            secureAtBegin = true,
+            proofWindowMs = proofWindowMs,
+        )
         store.write(incident)
         SnatchDemand.show(app, incident, settings)
-        SnatchAlerts.proofWindow(app)
+        SnatchAlerts.proofWindow(app, proofWindowMs)
         registerUnlockProof(app)
         // The periodic signal and the theft alert are two different messages. The countdown is the
         // owner's own heartbeat and has no business narrating a snatch; proof starts it again below.
         runCatching { CountdownScheduler.cancel(app) }
-        // One text line for the owner's channels now: no fix, no photo, just the fact. The evidence
-        // starts when the ten minutes say this is a theft (owner decision: location at t=0 is noise).
-        runCatching { AlertRuntime.alert(app, AlertKind.MOTION, eventId) }
+        // Owner decision 2026-12-01: nothing leaves the phone at the moment of the grab. A thief is
+        // still a few steps away, so a message then would only tell him the phone reports on him and
+        // would spend the one channel that can still reach the owner later. The screen is closed, the
+        // demand is on it and the alarm is sounding: that is the whole response until the owner's own
+        // window runs out. Full evidence starts at that tick, at the cadence he picked.
         soundAlarm(app)
         SnatchReceiver.schedule(app, incident.nextDueAtMs)
         scheduleNextProofCheck(app, incident)
         Log.w(
             TAG,
-            "a snatch was confirmed: the screen was locked; ownership is due within " +
-                "${SnatchPolicy.PROOF_WINDOW_MS / 60_000L} minutes, with a check at 20 seconds",
+            "a snatch was confirmed: the screen was locked and nothing was sent; ownership is due " +
+                "within ${proofWindowMs / 60_000L} minutes, with a check at 20 seconds",
         )
         return true
     }
@@ -181,7 +201,7 @@ object SnatchCoordinator {
             if (DeviceScreenLock.now(app) == DeviceScreenLock.Outcome.LOCKED) {
                 current = current.copy(lockedAtMs = nowMs)
                 store.write(current)
-                SnatchAlerts.proofWindow(app)
+                SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
             }
         }
         val intervalMs = SnatchPolicy.intervalMs(
@@ -201,12 +221,21 @@ object SnatchCoordinator {
             Log.i(TAG, "the snatch is paused: the phone is inside a safe zone")
             return
         }
-        // A tick copied from before the proof window (a reboot, a resumed alarm) must not escalate
-        // early: the owner keeps the full ten minutes.
-        val proofDueAt = current.startedAtMs + SnatchPolicy.PROOF_WINDOW_MS
-        if (current.phase == SnatchPolicy.Phase.AWAITING_PROOF && nowMs < proofDueAt) {
-            SnatchReceiver.schedule(app, proofDueAt)
-            return
+        // Owner rule 2026-12-01: while the window is still open and nothing has left the phone, the
+        // phone keeps demanding proof - the alarm and the vibration are re-armed at every check, so
+        // the owner who is a few steps away is told again and again to come back and unlock it. That
+        // is the whole point of waiting: proof is cheap while the window lasts, evidence is not.
+        if (current.phase == SnatchPolicy.Phase.AWAITING_PROOF) {
+            val proofDueAt = current.startedAtMs + current.proofWindowMs
+            if (nowMs < proofDueAt) {
+                SnatchDemand.show(app, current, settings)
+                // Bounded by what is left of the window, so a tick near its end cannot leave the
+                // vibration running past the escalation that follows it.
+                SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
+                soundAlarm(app)
+                SnatchReceiver.schedule(app, proofDueAt)
+                return
+            }
         }
         escalate(app, current, settings, intervalMs, reason = "the proof window ended")
     }
@@ -215,7 +244,8 @@ object SnatchCoordinator {
      * An early ownership check (A-47 D6): the 20 s, 60 s, 3 min and 5 min rungs after the lock. It is
      * deliberately independent of the owner's private settings — it reads the durable incident, the
      * keyguard and the one lock object only — so a phone whose process was killed can still prove its
-     * owner without waiting for the ten-minute ladder tick. A check never captures and never sends.
+     * owner without waiting for the ladder tick at the end of the incident's own window. A check never
+     * captures and never sends; it only asks again (owner correction 2026-12-01).
      */
     @Synchronized
     fun onCheck(context: Context) {
@@ -245,13 +275,22 @@ object SnatchCoordinator {
             // prove ownership, and re-anchor the remaining checks to that moment.
             current = current.copy(lockedAtMs = nowMs)
             store.write(current)
-            SnatchAlerts.proofWindow(app)
+            SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
         }
         if (SnatchPolicy.canProveByUnlock(current) &&
             SnatchPolicy.unlockedSince(current, nowMs, keyguardLocked(app))
         ) {
             confirmOwner(app, "the phone was unlocked after the lock (early check)")
             return
+        }
+        // Owner rule 2026-12-01: nothing has left the phone yet, so the phone keeps asking. Every
+        // early check re-posts the demand and re-arms the alarm and the vibration, so an owner a few
+        // steps away is reminded at 20 s, 60 s, 3 min and 5 min instead of hearing one beep and
+        // finding evidence already sent. A check still never captures and never sends.
+        if (SnatchPolicy.canProveByUnlock(current) && current.phase == SnatchPolicy.Phase.AWAITING_PROOF) {
+            runCatching { SnatchDemand.show(app, current, ProtectionSettingsStore(app).load()) }
+            SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
+            soundAlarm(app)
         }
         scheduleNextProofCheck(app, current)
     }

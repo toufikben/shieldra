@@ -13,7 +13,7 @@
     <string name="snatch_demand_channel">Alerte de vol</string>
     <string name="snatch_demand_channel_desc">La demande d\'écran de verrouillage qui exige une preuve après un vol confirmé.</string>
     <string name="snatch_demand_title">Ce téléphone a été volé</string>
-    <string name="snatch_demand_body">Ce téléphone a été pris à son propriétaire. L\'écran est verrouillé et des preuves sont envoyées. Si vous l\'avez trouvé, gardez-le allumé et appelez le propriétaire.</string>
+    <string name="snatch_demand_body">Ce t?l?phone a ?t? pris ? son propri?taire. L\'?cran est verrouill? jusqu\'? ce que son propri?taire prouve qu\'il lui appartient. Si vous l\'avez trouv?, gardez-le allum? et appelez le propri?taire.</string>
     <string name="snatch_demand_owner_message">Message du propriétaire :</string>
     <string name="snatch_demand_contact">Propriétaire : %1$s</string>
     <string name="snatch_demand_call">Appeler le propriétaire</string>

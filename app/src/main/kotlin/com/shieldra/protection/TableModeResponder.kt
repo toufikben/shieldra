@@ -54,6 +54,13 @@ object TableModeResponder {
 
     fun onMotionConfirmed(context: Context, eventId: String, snatchSignature: Boolean) {
         val app = context.applicationContext
+        // Owner decision 2026-12-01: a confirmed snatch closes the screen at the first moment it is
+        // known, never after the owner's response plan has waited. The grace window exists so that
+        // picking your own phone up does nothing; a measured snatch is the opposite case, and making
+        // it wait up to thirty seconds is thirty seconds with the screen open in a thief's hand.
+        if (snatchSignature && !ProtectionRuntime.quietInSafeZone(app) && SnatchCoordinator.begin(app, eventId)) {
+            return
+        }
         val settings = ProtectionSettingsStore(app).load()
         val plan = MotionResponsePlan.of(settings.motionResponse)
         if (plan.waitForOwnerUnlock) {
@@ -113,18 +120,19 @@ object TableModeResponder {
         // read at fire time, after any grace window, so a phone that has left the zone by then is loud
         // again; the capture below still runs, because the event and its photo remain evidence.
         val quiet = ProtectionRuntime.quietInSafeZone(context)
+        // A-46: outside a fresh safe zone a confirmed Motion that carried the measured snatch
+        // signature (A-47 D3) is a snatch. The coordinator locks the screen and owns the event from
+        // here; the camera waits, because a thief running with the phone is not a subject worth
+        // photographing at the second of the theft. This is asked before the siren on purpose (owner
+        // decision 2026-12-01): the grab is answered by closing the screen, and the alarm that comes
+        // with the challenge is the coordinator's own, so a snatch never spends the response plan's
+        // siren before the screen is shut.
+        if (snatchSignature && !quiet && SnatchCoordinator.begin(context, eventId)) return
         if (siren && !quiet) {
             // The bound lives inside Siren, not in a handler here: a posted stop dies with the
             // process, while the alarm stream keeps sounding. Siren.scheduleAutoStop survives it.
             Siren.start(context, SIREN_MAX_MS)
         }
-        // A-46: outside a fresh safe zone a confirmed Motion that carried the measured snatch
-        // signature (A-47 D3) is a snatch. The coordinator locks the screen and owns the event from
-        // here; the camera waits for the ladder, because a thief running with the phone is not a
-        // subject worth photographing at the second of the theft. Movement without the signature —
-        // a lift, a walk, a ride — never reaches the coordinator: the challenge is for the measured
-        // shape, not for the confirmation.
-        if (snatchSignature && !quiet && SnatchCoordinator.begin(context, eventId)) return
         // A live (armed) protection service attaches the photo and fix to the Motion incident, or keeps
         // the request for its next free moment; only when neither is possible does the guard's own text
         // alert go out, so the owner always hears about it — unless the phone is quietly at home, where
