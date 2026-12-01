@@ -904,13 +904,24 @@ grep -q 'val proofDueAt = current.startedAtMs + current.proofWindowMs' "$COORDIN
   || fail "the tick compares against a fixed ceiling instead of the incident's own window (2026-12-01)"
 # (3) While the window is open the phone keeps demanding, and only demanding: the alarm and the
 # vibration are re-armed at every check, and no check may capture or send.
-grep -q 'SnatchAlerts.proofWindow(app, current.proofWindowMs)' "$COORDINATOR" \
-  || fail "the proof window is no longer re-armed at the tick and the early checks, so an owner a few steps away hears one beep (2026-12-01)"
-grep -q 'SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))' "$COORDINATOR" \
-  || fail "a re-armed vibration is posted for the whole window instead of what is left of it, so it keeps buzzing past the escalation (2026-12-01)"
+# The re-arm is bounded by what is left of the window, never by the whole window: posting five
+# minutes from a check at minute three would buzz two minutes into the phase that is the real
+# theft response. Every re-arm outside `begin` must therefore go through `remainingProofMs`.
+SNATCH_TICK_BLOCK=$(sed -n '/fun onTick(context: Context)/,/^    }/p' "$COORDINATOR")
+SNATCH_CHECK_BLOCK=$(sed -n '/fun onCheck(context: Context)/,/^    }/p' "$COORDINATOR")
+printf '%s' "$SNATCH_TICK_BLOCK" | grep -q 'SnatchAlerts.proofWindow(app' \
+  || fail "the proof window is no longer re-armed at the tick, so an owner a few steps away hears one beep (2026-12-01)"
+printf '%s' "$SNATCH_TICK_BLOCK" | grep -q 'SnatchPolicy.remainingProofMs(current, nowMs)' \
+  || fail "the tick re-arms the vibration for the whole window instead of what is left of it, so the buzz outlives the window it asks for (2026-12-01)"
+printf '%s' "$SNATCH_CHECK_BLOCK" | grep -q 'SnatchAlerts.proofWindow(app' \
+  || fail "the early checks no longer re-arm the proof window (2026-12-01)"
+printf '%s' "$SNATCH_CHECK_BLOCK" | grep -q 'SnatchPolicy.remainingProofMs(current, nowMs)' \
+  || fail "an early check re-arms the vibration for the whole window instead of what is left of it (2026-12-01)"
+UNBOUNDED_REARM=$(grep -n 'SnatchAlerts.proofWindow(app, current\.proofWindowMs)' "$COORDINATOR" || true)
+[ -z "$UNBOUNDED_REARM" ] \
+  || fail "a re-arm still posts the whole window instead of what is left of it: $UNBOUNDED_REARM (2026-12-01)"
 grep -qF 'fun remainingProofMs(incident: Incident, nowMs: Long): Long' "$SNATCH_POLICY" \
   || fail "the policy cannot say what is left of a window, so every re-arm has to guess (2026-12-01)"
-SNATCH_CHECK_BLOCK=$(sed -n '/fun onCheck(context: Context)/,/^    }/p' "$COORDINATOR")
 printf '%s' "$SNATCH_CHECK_BLOCK" | grep -q 'soundAlarm(app)' \
   || fail "the early checks no longer re-raise the alarm (2026-12-01)"
 if printf '%s' "$SNATCH_CHECK_BLOCK" | grep -Eq 'requestCaptureForEvent\(|AlertRuntime.alert\('; then
