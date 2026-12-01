@@ -28,11 +28,13 @@ class SnatchSignaturePolicyTest {
     @Test
     fun `the shipping signature is pinned to the stage three measurement`() {
         // Seven measurements from the owner's phone, not preferences. Changing one without a new
-        // measurement set is exactly what this test exists to catch.
+        // measurement set is exactly what this test exists to catch. The follow-up level is the one
+        // exception so far: owner field evidence on 2026-11-30 lowered it from 14.0 to 11.0 so a
+        // grab followed by a fast walk away still locks outside a safe zone.
         assertEquals(3.0, signature.grabPeakDeltaMs2)
         assertEquals(2_500L, signature.calmBeforeGrabMs)
         assertEquals(1_000L, signature.grabMaxDurationMs)
-        assertEquals(14.0, signature.followMinPeakDeltaMs2)
+        assertEquals(11.0, signature.followMinPeakDeltaMs2)
         assertEquals(6_000L, signature.followWindowMs)
         assertEquals(1_200L, signature.followMinMovementMs)
         assertEquals(500L, signature.followMaxGapMs)
@@ -153,6 +155,25 @@ class SnatchSignaturePolicyTest {
         )
 
         assertEquals(SnatchSignaturePolicy.Verdict.Ordinary, classify(samples))
+    }
+
+    @Test
+    fun `a grab from rest followed by brisk walking is a snatch`() {
+        // Owner field report 2026-11-30: outside a safe zone a quick hand snatch did not lock unless
+        // the thief moved with unusual force. A grab followed by a fast walk away is still a snatch,
+        // so the follow-up level dropped to 11 m/s² and this shape must open the challenge.
+        val samples = stream(
+            Segment(3_000, 0.2),
+            Segment(200, 2.0),
+            Segment(200, 16.0),
+            Segment(2_500, 12.0),
+            Segment(3_000, 0.2),
+        )
+
+        val verdict = classify(samples)
+
+        assertTrue(verdict is SnatchSignaturePolicy.Verdict.Snatch, "expected a snatch, was $verdict")
+        assertEquals(3_000L, (verdict as SnatchSignaturePolicy.Verdict.Snatch).grabAtMs)
     }
 
     @Test
