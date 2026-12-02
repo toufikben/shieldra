@@ -855,6 +855,23 @@ for name in 'the shipping signature is pinned to the stage three measurement' \
   grep -Fq "fun \`$name\`()" "$SNATCH_SIGNATURE_TEST" \
     || fail "the snatch signature test '$name' was removed or renamed (A-47 D3)"
 done
+# Owner field report 2026-12-02: at the 11 m/s² follow level the phone locked when it was merely carried
+# in a pocket. The movement measure must stay a single unbroken stretch — any form that adds the time
+# between consecutive strong readings counts a walk of ~120 ms step pulses as a walk-length snatch.
+SIGNATURE_POLICY=app/src/main/kotlin/com/shieldra/protection/SnatchSignaturePolicy.kt
+grep -q 'followMaxGapMs = 150L' "$SIGNATURE_POLICY" \
+  || fail "the follow-up gap limit is no longer 150 ms, so a 330 ms fall between two steps bridges again (2026-12-02 pocket report)"
+FOLLOW_BLOCK=$(sed -n '/private fun followMovementMs/,/^    }/p' "$SIGNATURE_POLICY")
+[ -n "$FOLLOW_BLOCK" ] || fail "the follow-up movement measure is missing (A-47)"
+if printf '%s' "$FOLLOW_BLOCK" | grep -q 'movedMs += '; then
+  fail "the follow-up movement is summed again instead of measured as one unbroken stretch; that is what locked the phone in a pocket (2026-12-02)"
+fi
+printf '%s' "$FOLLOW_BLOCK" | grep -q 'longestMs' \
+  || fail "the follow-up movement no longer reports the longest stretch, so the pocket shape cannot be rejected (2026-12-02)"
+grep -Fq 'pocket walking at the relaxed follow level stays ordinary' "$SNATCH_SIGNATURE_TEST" \
+  || fail "the pocket-carry test was removed or renamed (owner report 2026-12-02)"
+grep -Fq 'dropped readings inside a run do not break its stretch' "$SNATCH_SIGNATURE_TEST" \
+  || fail "the dropped-readings test was removed, so the pocket fix could be paid for with real snatches (2026-12-02)"
 SNATCH_STORE=app/src/main/kotlin/com/shieldra/protection/SnatchStore.kt
 grep -q 'createDeviceProtectedStorageContext' "$SNATCH_STORE" \
   || fail "the snatch state no longer survives a locked boot (device-protected storage)"
