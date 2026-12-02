@@ -17,7 +17,8 @@ import kotlin.test.assertTrue
  * Measured, at exactly this follow-up definition: ordinary lifts and walks reached 0 ms of movement
  * at 14 m/s²; ordinary pocket walking reached 548, 236 and 804 ms; a grab that became running
  * reached 4772 and 4488 ms, and one that became a vehicle 2272 and 1911 ms. The 1200 ms requirement
- * separates the two families.
+ * separates the two families, and it is measured as one unbroken stretch: pocket walking produces
+ * 120 ms step pulses, never a second at a time.
  */
 class SnatchSignaturePolicyTest {
 
@@ -37,7 +38,7 @@ class SnatchSignaturePolicyTest {
         assertEquals(11.0, signature.followMinPeakDeltaMs2)
         assertEquals(6_000L, signature.followWindowMs)
         assertEquals(1_200L, signature.followMinMovementMs)
-        assertEquals(500L, signature.followMaxGapMs)
+        assertEquals(150L, signature.followMaxGapMs)
     }
 
     @Test
@@ -102,6 +103,58 @@ class SnatchSignaturePolicyTest {
         )
 
         assertEquals(SnatchSignaturePolicy.Verdict.Ordinary, classify(samples))
+    }
+
+    @Test
+    fun `pocket walking at the relaxed follow level stays ordinary`() {
+        // Owner field report 2026-12-02: the phone now locks when it is merely carried in a pocket.
+        // A pocket is not a quiet place: each step throws the phone up for ~120 ms and lets it fall
+        // for ~330 ms, and the falls sit near 9 m/s². Since the follow level dropped to 11 m/s² those
+        // step pulses are above it, and a classifier that adds the time between them across a whole
+        // walk accumulates the entire walk (13 pulses x 100 ms = 1300 ms) out of movement that never
+        // lasted more than 120 ms at a time. No single stretch here reaches 1200 ms, so no snatch.
+        val samples = stream(
+            Segment(3_000, 0.2),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(100, 13.0),
+            Segment(330, 9.0),
+            Segment(2_000, 0.2),
+        )
+
+        assertEquals(SnatchSignaturePolicy.Verdict.Ordinary, classify(samples))
+    }
+
+    @Test
+    fun `a brief dropout inside a run does not break its stretch`() {
+        // The shape requirement is about one unbroken burst of locomotion, not about a sensor that
+        // never misses a reading. Two dropped samples (60 ms at 9 m/s²) inside a run must not split
+        // it into two short stretches, or a real snatch would be lost to the phone's own noise.
+        val samples = stream(
+            Segment(3_000, 0.2),
+            Segment(200, 2.0),
+            Segment(200, 16.0),
+            Segment(1_200, 15.0),
+            Segment(60, 9.0),
+            Segment(1_200, 15.0),
+            Segment(2_000, 0.2),
+        )
+
+        val verdict = classify(samples)
+
+        assertTrue(verdict is SnatchSignaturePolicy.Verdict.Snatch, "expected a snatch, was $verdict")
     }
 
     @Test
