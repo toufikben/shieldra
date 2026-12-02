@@ -311,20 +311,27 @@ class SnatchSignatureProbeInstrumentedTest {
         return best
     }
 
-    /** The policy's own movement sum, reported here so the owner sees the figure the classifier uses. */
+    /**
+     * The policy's own movement measure, reported here so the owner sees the figure the classifier
+     * uses: the longest unbroken stretch above [level], not the sum of the time between such
+     * readings. The sum was what made pocket carry look like a walk-length snatch (2026-12-02).
+     */
     private fun movementAboveMs(points: List<MotionSignalPoint>, level: Double, maxGapMs: Long): Long {
-        var moved = 0L
+        var longest = 0L
+        var stretchStart: Long? = null
         var previousQualifyingAt: Long? = null
         for (point in points) {
-            if (point.gravityDeltaMs2 < level) continue
-            val previous = previousQualifyingAt
-            if (previous != null) {
-                val gap = point.elapsedMs - previous
-                if (gap <= maxGapMs) moved += gap
+            if (point.gravityDeltaMs2 < level) {
+                stretchStart = null
+                previousQualifyingAt = null
+                continue
             }
+            val continues = previousQualifyingAt?.let { point.elapsedMs - it <= maxGapMs } == true
+            if (stretchStart == null || !continues) stretchStart = point.elapsedMs
+            longest = maxOf(longest, point.elapsedMs - stretchStart!!)
             previousQualifyingAt = point.elapsedMs
         }
-        return moved
+        return longest
     }
 
     private fun percentile(sorted: List<Double>, percentile: Double): Double {
@@ -370,8 +377,8 @@ class SnatchSignatureProbeInstrumentedTest {
         /** Readings further apart than this do not form one continuous stretch. */
         const val SAMPLING_CONTINUITY_MS = 1_000L
 
-        /** The policy's own follow-up gap limit, used by the probe grid below. */
-        const val PROBE_FOLLOW_GAP_MS = 500L
+        /** The policy's own follow-up gap limit, used by the probe grid below (150 since 2026-12-02). */
+        const val PROBE_FOLLOW_GAP_MS = 150L
 
         val PROBE_LEVELS_MS2 = listOf(0.8, 1.5, 2.0, 3.0, 4.6, 6.0, 8.0, 10.0, 12.0)
 

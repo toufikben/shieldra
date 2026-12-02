@@ -138,19 +138,20 @@ class SnatchSignaturePolicyTest {
     }
 
     @Test
-    fun `a brief dropout inside a run does not break its stretch`() {
-        // The shape requirement is about one unbroken burst of locomotion, not about a sensor that
-        // never misses a reading. Two dropped samples (60 ms at 9 m/s²) inside a run must not split
-        // it into two short stretches, or a real snatch would be lost to the phone's own noise.
+    fun `dropped readings inside a run do not break its stretch`() {
+        // The stretch is ended by a reading that says the phone stopped, not by a reading that never
+        // arrived. Four samples are removed from the middle of the measured run, leaving a 100 ms
+        // hole — the widest the stream may have and still be trusted — so the run is one unbroken
+        // stretch and still a snatch. Without the limit on the gap between two strong readings this
+        // run would read as two pieces (1180 and 1120 ms), neither reaching 1200 ms, and a real
+        // snatch would be lost to the phone's own dropped samples.
         val samples = stream(
             Segment(3_000, 0.2),
             Segment(200, 2.0),
             Segment(200, 16.0),
-            Segment(1_200, 15.0),
-            Segment(60, 9.0),
-            Segment(1_200, 15.0),
+            Segment(3_000, 15.0),
             Segment(2_000, 0.2),
-        )
+        ).filterNot { it.elapsedMs in 5_200L..5_260L }
 
         val verdict = classify(samples)
 
@@ -333,8 +334,9 @@ class SnatchSignaturePolicyTest {
 
     @Test
     fun `a silence longer than the gap limit separates two stretches instead of bridging them`() {
-        // Two 500 ms stretches at 15 m/s² with 720 ms of quiet between them sum to 1000 ms, not
-        // 1720 ms: time between strong readings is added, the silence itself never is.
+        // Two 500 ms stretches at 15 m/s² with 720 ms of quiet between them: the quiet is longer than
+        // the 150 ms limit, so they are two stretches and the answer is the longer one (500 ms), not
+        // their total and certainly not the 1720 ms the window spans.
         val samples = stream(
             Segment(3_000, 0.2),
             Segment(1_000, 8.0),

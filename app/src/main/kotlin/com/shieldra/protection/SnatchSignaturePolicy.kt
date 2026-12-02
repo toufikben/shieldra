@@ -57,9 +57,18 @@ data class SnatchSignatureCalibration(
  *
  * Owner field report 2026-11-30: outside a safe zone a quick hand snatch did not lock unless the
  * thief moved with unusual force, while a grab followed by a fast walk away is a real snatch. The
- * follow-up level drops from 14.0 to 11.0 m/s² so a brisk walk qualifies. The 1200 ms movement
- * sum and the 500 ms gap limit are unchanged and still reject the measured pocket shapes (worst
- * 804 ms). Any further relaxation needs a new measurement set.
+ * follow-up level drops from 14.0 to 11.0 m/s² so a brisk walk qualifies.
+ *
+ * Owner field report 2026-12-02: at that level the phone locks when it is merely carried in a pocket.
+ * The lower level admitted a shape the 14 m/s² matrix never had to face: a step throws the phone up
+ * for ~120 ms and lets it fall for ~330 ms near 9 m/s², so a walk is a train of short strong pulses.
+ * Summing the time *between* those pulses counted the whole walk as movement (13 pulses x 100 ms =
+ * 1300 ms) when no single stretch lasted 120 ms. The measured movement is now one unbroken stretch,
+ * so a 330 ms fall ends it. The gap limit drops from 500 to 150 ms for the same reason: a reading
+ * every 150 ms is locomotion, a reading every half second is a gap between two of them. The 1200 ms
+ * requirement itself is unchanged. Hand shapes are unaffected — a walk in hand reaches 0 ms of
+ * follow-up movement, and a grab that becomes running or a vehicle holds one stretch for thousands
+ * of milliseconds. Any further change needs a new measurement set.
  */
 object ApprovedSnatchSignatureCalibration {
     val signature = SnatchSignatureCalibration(
@@ -69,7 +78,7 @@ object ApprovedSnatchSignatureCalibration {
         followMinPeakDeltaMs2 = 11.0,
         followWindowMs = 6_000L,
         followMinMovementMs = 1_200L,
-        followMaxGapMs = 500L,
+        followMaxGapMs = 150L,
     )
 }
 
@@ -86,9 +95,11 @@ object ApprovedSnatchSignatureCalibration {
  * before it peaks, so the burst's first reading is the grab's onset, not the sharp reading itself.
  * From [SnatchSignatureCalibration.grabMaxDurationMs] after that onset and inside
  * [SnatchSignatureCalibration.followWindowMs], the window must hold at least
- * [SnatchSignatureCalibration.followMinMovementMs] of movement at
- * [SnatchSignatureCalibration.followMinPeakDeltaMs2], with no silence beyond
- * [SnatchSignatureCalibration.followMaxGapMs] bridging it.
+ * [SnatchSignatureCalibration.followMinMovementMs] of *one unbroken* stretch of movement at
+ * [SnatchSignatureCalibration.followMinPeakDeltaMs2], where a silence beyond
+ * [SnatchSignatureCalibration.followMaxGapMs] ends the stretch. Short pulses that each happen to
+ * reach the level do not add up: a phone carried in a pocket pulses with every step and never
+ * moves for a second at a time.
  *
  * Every burst is tried in order until one qualifies. A released cable makes a motionless spike whose
  * follow-up is stillness; that burst spends its own question and the walking that starts later is
@@ -250,8 +261,20 @@ object SnatchSignaturePolicy {
     }
 
     /**
-     * The probe's own movement sum, applied to this burst's follow-up window, so the classifier and
-     * the measurement cannot drift apart: time between strong readings is added, silence is not.
+     * The longest unbroken stretch of movement at the follow level inside this burst's follow-up
+     * window (A-47, corrected 2026-12-02).
+     *
+     * It is a stretch, not a sum, and that is the whole point. The previous form added the time
+     * between consecutive strong readings wherever the gap stayed inside the limit, so a walk whose
+     * every footfall crossed the follow level counted as one continuous movement for as long as the
+     * walking lasted — measured on shapes that never moved for more than ~120 ms at a time. Pocket
+     * carry is exactly that shape, and at the 11 m/s² follow level it locked the phone. A stretch is
+     * ended by any reading below the level, so the same walk now reports the length of one step
+     * pulse.
+     *
+     * A short dropout of a few readings must not end the stretch of a real run, so the limit on the
+     * gap between two strong readings is kept; it only decides whether the two readings belong to the
+     * same stretch, and no longer what the stretch is worth.
      */
     private fun followMovementMs(
         samples: List<MotionSample>,
@@ -261,20 +284,24 @@ object SnatchSignaturePolicy {
     ): Long {
         val fromMs = burstStartMs + signature.grabMaxDurationMs
         val untilMs = burstStartMs + signature.followWindowMs
-        var movedMs = 0L
+        var longestMs = 0L
+        var stretchStartMs: Long? = null
         var previousQualifyingAt: Long? = null
         for (index in samples.indices) {
             val at = samples[index].elapsedMs
             if (at < fromMs) continue
             if (at > untilMs) break
-            if (deviations[index] < signature.followMinPeakDeltaMs2) continue
-            val previous = previousQualifyingAt
-            if (previous != null) {
-                val gap = at - previous
-                if (gap <= signature.followMaxGapMs) movedMs += gap
+            val strong = deviations[index] >= signature.followMinPeakDeltaMs2
+            val continues = previousQualifyingAt?.let { at - it <= signature.followMaxGapMs } == true
+            if (strong) {
+                if (stretchStartMs == null || !continues) stretchStartMs = at
+                longestMs = maxOf(longestMs, at - stretchStartMs!!)
+                previousQualifyingAt = at
+            } else {
+                stretchStartMs = null
+                previousQualifyingAt = null
             }
-            previousQualifyingAt = at
         }
-        return movedMs
+        return longestMs
     }
 }
