@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * at 14 m/s²; ordinary pocket walking reached 548, 236 and 804 ms; a grab that became running
  * reached 4772 and 4488 ms, and one that became a vehicle 2272 and 1911 ms. The 1200 ms requirement
  * separates the two families, and it is measured as one unbroken stretch: pocket walking produces
- * 120 ms step pulses, never a second at a time.
+ * ~100 ms step pulses, never a second at a time.
  */
 class SnatchSignaturePolicyTest {
 
@@ -108,11 +108,12 @@ class SnatchSignaturePolicyTest {
     @Test
     fun `pocket walking at the relaxed follow level stays ordinary`() {
         // Owner field report 2026-12-02: the phone now locks when it is merely carried in a pocket.
-        // A pocket is not a quiet place: each step throws the phone up for ~120 ms and lets it fall
+        // A pocket is not a quiet place: each step throws the phone up for ~100 ms and lets it fall
         // for ~330 ms, and the falls sit near 9 m/s². Since the follow level dropped to 11 m/s² those
-        // step pulses are above it, and a classifier that adds the time between them across a whole
-        // walk accumulates the entire walk (13 pulses x 100 ms = 1300 ms) out of movement that never
-        // lasted more than 120 ms at a time. No single stretch here reaches 1200 ms, so no snatch.
+        // step pulses are above it. A classifier that adds the time between them counts the falls as
+        // movement too: five pulses inside the follow-up window give 5 x 80 ms of pulse plus 4 x
+        // 350 ms of falling = 1800 ms, well over the 1200 ms requirement, out of movement that never
+        // lasted 100 ms at a time. No single stretch here reaches 1200 ms, so no snatch.
         val samples = stream(
             Segment(3_000, 0.2),
             Segment(100, 13.0),
@@ -143,7 +144,7 @@ class SnatchSignaturePolicyTest {
         // arrived. Four samples are removed from the middle of the measured run, leaving a 100 ms
         // hole — the widest the stream may have and still be trusted — so the run is one unbroken
         // stretch and still a snatch. Without the limit on the gap between two strong readings this
-        // run would read as two pieces (1180 and 1120 ms), neither reaching 1200 ms, and a real
+        // run would read as two pieces (1180 and 1100 ms), neither reaching 1200 ms, and a real
         // snatch would be lost to the phone's own dropped samples.
         val samples = stream(
             Segment(3_000, 0.2),
