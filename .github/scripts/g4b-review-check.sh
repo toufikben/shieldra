@@ -1733,6 +1733,47 @@ grep -q '"shieldra_boot"' "$ERASE" \
     || fail "eraseAll does not name both device-protected preferences files"
 pass "B-3 holds: eraseAll accounts for every preferences store, including the device-protected one"
 
+# Settings responsiveness (owner report 2026-12-02): "many buttons on the Settings page are static".
+# The Protection form was the worst of them — Save was lit on an untouched form, so the press
+# re-stored an identical record and the screen answered with silence, which reads as a broken
+# button; the host then said nothing even when the write did happen. The rule pinned here is the one
+# the owner asked for: a press either changes something the owner can see, or is unavailable, and a
+# press that fails says so. Retention's "clean up now" is the other press on that page that failed in
+# silence, so it is pinned beside the form.
+PROTECTION_FORM=app/src/main/kotlin/com/shieldra/app/presentation/screen/settings/ProtectionSetupScreen.kt
+grep -q 'val dirty = draft != openedWith' "$PROTECTION_FORM" \
+  || fail "the Protection form no longer compares its draft to what is stored, so Save is offered where it cannot change anything (owner report 2026-12-02)"
+for control in 'protection_save' 'action_cancel'; do
+  block="$(grep -A 8 "text = stringResource(R.string.$control)," "$PROTECTION_FORM" || true)"
+  case "$control" in
+    protection_save)
+      case "$block" in
+        *'enabled = dirty'*) ;;
+        *) fail "the Protection form draws Save without a dirty check, so it offers a press that cannot act (owner report 2026-12-02)" ;;
+      esac ;;
+    action_cancel)
+      case "$block" in
+        *'enabled ='*)
+          fail "Cancel is gated on the dirty flag, but this form has no top back arrow, so an untouched form would have no visible way out (owner report 2026-12-02)" ;;
+      esac ;;
+  esac
+done
+grep -q 'openedWith = draft' "$PROTECTION_FORM" \
+  || fail "a save no longer resets the form's baseline, so Save stays lit after the write and looks dead again (owner report 2026-12-02)"
+for key in protection_saved protection_unsaved_note retention_run_failed; do
+  for locale in values values-ar values-de values-es values-fr-rCA values-hi; do
+    grep -q "name=\"$key\"" "app/src/main/res/$locale/strings.xml" \
+      || fail "$key is missing from $locale, so Android would fall back to English (owner report 2026-12-02)"
+  done
+done
+grep -q 'snackbarHostState.showSnackbar(protectionSavedMessage)' "$NAVHOST" \
+  || fail "the Protection save is applied and not confirmed, so a completed write is indistinguishable from a dead button (owner report 2026-12-02)"
+grep -q 'snackbarHostState.showSnackbar(retentionRunFailedMessage)' "$NAVHOST" \
+  || fail "a manual cleanup that returned nothing is swallowed, so the press reads as one that did nothing (owner report 2026-12-02)"
+grep -q 'the protection form tells whether the draft differs from what is stored' app/src/test/kotlin/com/shieldra/app/docs/SettingsResponsivenessTruthTest.kt \
+  || fail "the Settings responsiveness truth test is missing (owner report 2026-12-02)"
+pass "Settings responsiveness holds: a press that cannot act is unavailable, a save is confirmed, and a failed cleanup is stated"
+
 git diff --check
 pass "git diff check"
 

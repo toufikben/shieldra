@@ -155,6 +155,11 @@ fun ProtectionSetupScreen(
     }
     var customMinutes by rememberSaveable { mutableStateOf("") }
     var customCountdownOpen by rememberSaveable { mutableStateOf(false) }
+    // Owner report 2026-12-02: Save was lit on an untouched form, so a press re-stored an identical
+    // record and the screen answered with silence — a button that cannot change anything, read as a
+    // button that is broken. The draft's distance from the stored settings is the only fact that makes
+    // a save meaningful, so it decides both buttons instead of being invisible.
+    val dirty = draft != openedWith
 
     Column(
         modifier = modifier
@@ -179,7 +184,12 @@ fun ProtectionSetupScreen(
         Spacer(Modifier.height(spacing.m))
         ShieldraFullWidthButton(
             text = stringResource(if (armed) R.string.protection_disarm else R.string.protection_arm),
-            onClick = { onArmToggle(draft) },
+            onClick = {
+                onArmToggle(draft)
+                // Arm stores this draft, so the form is no longer holding anything the record lacks.
+                // Leaving it "unsaved" kept Save lit beside a change that was already in storage.
+                openedWith = draft
+            },
             variant = if (armed) ShieldraButtonVariant.Destructive else ShieldraButtonVariant.Primary,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -610,15 +620,41 @@ fun ProtectionSetupScreen(
         ) { draft = draft.copy(retentionDays = it.toInt()) }
 
         Spacer(Modifier.height(spacing.xl))
+        // A press that cannot change anything is not offered as an edit control: while the draft
+        // equals what is stored, Save and Cancel are visibly unavailable, and the line above says so
+        // in words instead of leaving the owner to guess from a dimmed label (owner report 2026-12-02).
+        if (dirty) {
+            Text(
+                text = stringResource(R.string.protection_unsaved_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(spacing.xs))
+        }
         ShieldraFullWidthButton(
             text = stringResource(R.string.protection_save),
-            onClick = { onSave(draft) },
+            onClick = {
+                onSave(draft)
+                // The host stores this draft, so it becomes the new baseline. Without this the form
+                // still reported an unsaved change after a successful save and kept the same lit,
+                // do-nothing button — the owner's "static Save" was partly this (2026-12-02).
+                openedWith = draft
+            },
+            enabled = dirty,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(spacing.s))
         ShieldraFullWidthButton(
             text = stringResource(R.string.action_cancel),
-            onClick = onBack,
+            onClick = {
+                // Cancel discards the edits rather than merely leaving: it returns the form to what
+                // is stored, then goes back, so a re-entry cannot resurrect a draft the owner
+                // dropped. It stays available on an untouched form on purpose — this screen has no
+                // top back arrow, so gating it on `dirty` would leave no visible way out (owner
+                // report 2026-12-02).
+                draft = openedWith
+                onBack()
+            },
             variant = ShieldraButtonVariant.Ghost,
             modifier = Modifier.fillMaxWidth(),
         )

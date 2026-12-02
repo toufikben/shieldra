@@ -275,6 +275,8 @@
     <string name="protection_retention_desc">¿Cuánto tiempo mantiene este teléfono los eventos registrados y su evidencia? La barredora lee la ventana cuando se inicia la aplicación, por lo que se aplica una nueva ventana desde el siguiente inicio.</string>
     <string name="protection_retention_days">Conservar la evidencia durante %1$d días.</string>
     <string name="protection_save">Ahorrar</string>
+    <string name="protection_saved">Ajustes de protección guardados.</string>
+    <string name="protection_unsaved_note">Hay cambios que aún no se han guardado.</string>
     <!--
       A-46: the lock-screen demand. Its big body is built from these same keys in Arabic, English and
       French (SnatchDemand/SnatchText), so a stranger holding the phone reads all three; the status
@@ -528,6 +530,7 @@
     <string name="retention_removed_files">Archivos de evidencia eliminados</string>
     <string name="retention_failed">No se pudo eliminar</string>
     <string name="retention_run_now">Limpiar ahora</string>
+    <string name="retention_run_failed">No se pudo ejecutar la limpieza. No se eliminó nada.</string>
     <string name="about_version">Versión</string>
     <string name="about_build">Construir</string>
     <string name="about_package">Paquete</string>

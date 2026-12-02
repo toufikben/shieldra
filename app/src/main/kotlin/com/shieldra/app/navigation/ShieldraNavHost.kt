@@ -413,6 +413,12 @@ fun ShieldraNavHost(
     val monitoringNeedsPermissionMessage = stringResource(R.string.motion_monitoring_needs_permission)
     val monitoringRefusedMessage = stringResource(R.string.motion_monitoring_refused)
     val snatchStoppedMessage = stringResource(R.string.protection_snatch_stopped)
+    // Owner report 2026-12-02: every other save dialog in this host confirms itself in words; the
+    // protection form was the one that returned silently. Read once, used by `onSave`.
+    val protectionSavedMessage = stringResource(R.string.protection_saved)
+    // Owner report 2026-12-02: the retention screen's "clean up now" failed with no storage and with a
+    // thrown sweep, and both looked like success. Read here so `onRunNow` can say it.
+    val retentionRunFailedMessage = stringResource(R.string.retention_run_failed)
     val monitoringNoStorageMessage = stringResource(R.string.motion_monitoring_no_storage)
     var stopWasRequested by remember { mutableStateOf(false) }
     // A-32: the owner's alert channels. Loading opens Keystore-sealed secrets, so it runs off the
@@ -986,7 +992,15 @@ fun ShieldraNavHost(
                             val fresh = withContext(Dispatchers.IO) {
                                 runCatching { installedStorage?.sweepExpiredEvidence() }.getOrNull()
                             }
-                            if (fresh != null) manualReport = fresh
+                            if (fresh != null) {
+                                manualReport = fresh
+                            } else {
+                                // Owner report 2026-12-02: this press could fail with no storage and
+                                // with a thrown sweep, and both looked identical to success — the
+                                // screen kept the old report and said nothing. A cleanup the owner
+                                // asked for and did not get is stated.
+                                snackbarHostState.showSnackbar(retentionRunFailedMessage)
+                            }
                             running = false
                         }
                     },
@@ -1188,6 +1202,12 @@ fun ShieldraNavHost(
                         val apply: () -> Unit = {
                             protectionSettings = updated
                             ProtectionRuntime.applySettings(context, updated)
+                            // Owner report 2026-12-02: the host stored the record and returned, so the
+                            // form looked identical before and after the press — the owner could not
+                            // tell a completed save from a dead button. The confirmation is said in
+                            // words, after the write, on both the direct and the owner-confirmed path,
+                            // because `apply` is the only place that runs once the write happened.
+                            scope.launch { snackbarHostState.showSnackbar(protectionSavedMessage) }
                             // A-43: a guard switched on while armed starts now, and one switched off
                             // stops now; the saved flag alone would only take effect on the next arm.
                             if (updated.armed) {

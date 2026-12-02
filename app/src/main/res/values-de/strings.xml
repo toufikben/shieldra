@@ -275,6 +275,8 @@
     <string name="protection_retention_desc">Wie lange speichert dieses Telefon aufgezeichnete Ereignisse und deren Beweise? Der Sweeper liest das Fenster beim Start der App, sodass beim nächsten Start ein neues Fenster gilt.</string>
     <string name="protection_retention_days">Bewahren Sie Beweise %1$d Tage lang auf</string>
     <string name="protection_save">Speichern</string>
+    <string name="protection_saved">Schutzeinstellungen gespeichert.</string>
+    <string name="protection_unsaved_note">Es gibt Änderungen, die noch nicht gespeichert sind.</string>
     <!--
       A-46: the lock-screen demand. Its big body is built from these same keys in Arabic, English and
       French (SnatchDemand/SnatchText), so a stranger holding the phone reads all three; the status
@@ -528,6 +530,7 @@
     <string name="retention_removed_files">Beweisdateien entfernt</string>
     <string name="retention_failed">Konnte nicht entfernt werden</string>
     <string name="retention_run_now">Jetzt aufräumen</string>
+    <string name="retention_run_failed">Die Bereinigung konnte nicht laufen. Es wurde nichts entfernt.</string>
     <string name="about_version">Version</string>
     <string name="about_build">Bauen</string>
     <string name="about_package">Paket</string>

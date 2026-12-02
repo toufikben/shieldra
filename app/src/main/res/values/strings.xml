@@ -276,6 +276,8 @@
     <string name="protection_retention_desc">How long this phone keeps recorded events and their evidence. The sweeper reads the window when the app starts, so a new window applies from the next start.</string>
     <string name="protection_retention_days">Keep evidence for %1$d days</string>
     <string name="protection_save">Save</string>
+    <string name="protection_saved">Protection settings saved.</string>
+    <string name="protection_unsaved_note">You have changes that are not saved yet.</string>
     <!--
       A-46: the lock-screen demand. Its big body is built from these same keys in Arabic, English and
       French (SnatchDemand/SnatchText), so a stranger holding the phone reads all three; the status
@@ -529,6 +531,7 @@
     <string name="retention_removed_files">Evidence files removed</string>
     <string name="retention_failed">Could not remove</string>
     <string name="retention_run_now">Clean up now</string>
+    <string name="retention_run_failed">Cleanup could not run. Nothing was removed.</string>
     <string name="about_version">Version</string>
     <string name="about_build">Build</string>
     <string name="about_package">Package</string>

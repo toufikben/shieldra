@@ -253,6 +253,8 @@
     <string name="protection_retention_desc">كم يبقي هذا الهاتف الأحداث المسجَّلة وأدلّتها. يقرأ المنظّف النافذة عند بدء التطبيق، فالنافذة الجديدة تسري من البدء التالي.</string>
     <string name="protection_retention_days">الاحتفاظ بالأدلة %1$d يوماً</string>
     <string name="protection_save">حفظ</string>
+    <string name="protection_saved">تم حفظ إعدادات الحماية.</string>
+    <string name="protection_unsaved_note">لديك تغييرات لم تُحفظ بعد.</string>
     <string name="snatch_demand_channel">تنبيه الخطف</string>
     <string name="snatch_demand_channel_desc">مطالبة شاشة القفل بالإثبات بعد خطف مؤكَّد.</string>
     <string name="snatch_demand_title">هذا الهاتف سُرق</string>
@@ -499,6 +501,7 @@
     <string name="retention_removed_files">ملفّات أدلّة حُذفت</string>
     <string name="retention_failed">تعذّر حذفه</string>
     <string name="retention_run_now">نظّف الآن</string>
+    <string name="retention_run_failed">تعذر تشغيل التنظيف؛ لم يُحذَف شيء.</string>
     <string name="about_version">الإصدار</string>
     <string name="about_build">رقم البناء</string>
     <string name="about_package">الحزمة</string>
