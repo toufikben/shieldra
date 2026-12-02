@@ -205,6 +205,11 @@ object SnatchSignaturePolicy {
     /**
      * The stretches of movement in the window: runs of readings at or above the Motion noise floor,
      * where a silent gap longer than [maxGapMs] ends a stretch and the next reading opens another.
+     *
+     * [maxGapMs] is the follow-up limit, and it means the same thing here: two readings closer than
+     * that are the same movement, two readings further apart are two of them. A grab's onset is
+     * therefore found on the same continuity the follow-up is measured with, so a walk cannot be read
+     * as one burst opening at its first step (2026-12-02).
      */
     private fun movementBursts(
         samples: List<MotionSample>,
