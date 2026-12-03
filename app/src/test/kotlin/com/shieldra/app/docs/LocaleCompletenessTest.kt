@@ -155,6 +155,55 @@ class LocaleCompletenessTest {
         }
     }
 
+    /** The body of `name { ... }` in a Gradle script, with nested braces balanced. */
+    private fun block(text: String, name: String): String? {
+        val open = Regex("""\b$name\s*\{""").find(text)?.range?.last ?: return null
+        var depth = 1
+        var index = open + 1
+        while (index < text.length && depth > 0) {
+            when (text[index]) {
+                '{' -> depth++
+                '}' -> depth--
+            }
+            index++
+        }
+        return if (depth == 0) text.substring(open + 1, index - 1) else null
+    }
+
+    @Test
+    fun the_app_bundle_carries_every_locale_in_the_base_apk() {
+        // Play installs only the language splits that match the phone's own language. A phone set to
+        // English therefore gets split_config.en.apk alone, and every other language the picker
+        // offers falls back to English with no error at all — the picker looks broken because it is.
+        // Turning the language split off puts every shipped locale in the base APK, which is what an
+        // in-app picker needs. This is checked here because no unit test can see Play's split choice.
+        val build = File(root, "app/build.gradle.kts").readText()
+        val bundle = block(build, "bundle")
+        assertTrue(bundle != null, "app/build.gradle.kts has no bundle block, so Play splits languages")
+        val language = block(bundle!!, "language")
+        assertTrue(language != null, "the bundle block does not configure language splits")
+        assertTrue(
+            Regex("""enableSplit\s*=\s*false""").containsMatchIn(language!!),
+            "language splits are on: a Play install carries only the phone's language and the picker " +
+                "cannot switch to any other, so every other language silently renders English",
+        )
+    }
+
+    @Test
+    fun the_locale_config_lists_every_shipped_locale() {
+        // Android 13's per-app language screen reads this file. A missing locale is not offered there
+        // even though the picker inside the app has it, and the two lists drift apart silently.
+        val config = File(root, "app/src/main/res/xml/locales_config.xml").readText()
+        val declared = Regex("""<locale\s+android:name="([^"]+)"\s*/>""")
+            .findAll(config).map { it.groupValues[1] }.toSet()
+        val shipped = locales.map { it.removePrefix("values-").replace("-r", "-") }.toSet() + "en"
+        assertEquals(
+            shipped,
+            declared,
+            "locales_config.xml and the shipped resource directories disagree; Android 13 would hide a language",
+        )
+    }
+
     @Test
     fun no_locale_declares_a_literal_english_fallback() {
         for (locale in locales) {
