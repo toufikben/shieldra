@@ -2,10 +2,15 @@
 <!--
   The languages this build actually ships. Declared so Android 13+ can list Shieldra in the system's
   per-app language screen, and so the system knows the default is English: a phone whose language is
-  neither Arabic nor English reads this app in English, which is also what its default resources
-  contain. Keep this list in step with the `values-*` directories and with AppLanguage.shownFor.
+  none of these reads this app in English, which is also what its default resources contain. Keep
+  this list in step with the `values-*` directories and with AppLanguage.shownFor; LocaleCompletenessTest
+  fails when they disagree. values-fr is the lock-screen notice, not an app locale, so it is absent.
 -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="ar" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fr-CA" />
+    <locale android:name="hi" />
 </locale-config>

@@ -58,6 +58,16 @@ android {
         compose = true
     }
 
+    // Play installs only the language splits that match the phone's own language. A phone set to
+    // English would then hold split_config.en.apk alone, and the in-app picker's other languages
+    // would silently render English — the picker offers what the phone does not have. Every shipped
+    // locale goes in the base APK instead; the strings are a few hundred kilobytes in total.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     sourceSets {
         named("androidTest") {
             assets.srcDir("$projectDir/schemas")
