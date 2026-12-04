@@ -72,7 +72,7 @@ class SnatchPolicyTest {
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 80, charging = false))
         assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(10, 80, charging = false))
         // The 10% agreement still slows it, exactly as it slows the escalating cadence.
-        assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = false))
+        assertEquals(30 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = false))
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = true))
         // Clamped to the offered range, like every other read of the cadence.
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(1, null, charging = false))
@@ -203,7 +203,7 @@ class SnatchPolicyTest {
         assertNull(
             SnatchPolicy.nextProofCheckMs(
                 lateLock.copy(lockedAtMs = start + 400_000L),
-                start + 585_000L,
+                start + 1_790_000L,
             ),
         )
     }
