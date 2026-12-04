@@ -16,7 +16,7 @@ A confirmed snatch locks the screen immediately and opens a window you choose, f
 
 ■ FOUR GUARDS THAT WORK ON THEIR OWN
 • Lock guard: wrong unlock attempts reach the threshold you set (two by default) → the event is recorded. On Pro, a photo is also taken with the front camera. Shieldra never reads your password and cannot change it.
-• Motion guard: the motion sensor detects the phone being lifted or carried while protection is armed → recorded, then silence or a siren after a short delay, so you can stop it.
+• Motion guard: the motion sensor detects the phone being lifted or carried while protection is armed → recorded; with the snatch lock on and outside a safe zone, the screen locks at once and nothing is sent while Shieldra asks for your proof for five to thirty minutes, then escalates. Inside a safe zone it records without a message.
 • SIM guard: the SIM card is swapped → recorded and alerted. The baseline is the set of SIMs present at the moment you armed it.
 • Battery guard: the battery falls to 10% → recorded before the phone dies.
 

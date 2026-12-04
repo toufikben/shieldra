@@ -203,7 +203,7 @@
     <string name="protection_dual_camera">Both cameras</string>
     <string name="protection_dual_camera_desc">Also take a back-camera photo of the surroundings.</string>
     <string name="protection_motion_with_arming">Motion guard</string>
-    <string name="protection_motion_with_arming_desc">On by default, like the SIM guard: arming starts it and disarming stops it. A confirmed lift or snatch runs the response below — Shieldra records the event and, outside a safe zone, locks the screen at once and opens the snatch lock, which sends nothing and asks for your proof for 5 to 30 minutes before it escalates.</string>
+    <string name="protection_motion_with_arming_desc">On by default, like the SIM guard: arming starts it and disarming stops it. A confirmed lift is treated as a possible snatch: Shieldra records the event and, with the snatch lock on and outside a safe zone, locks the screen at once and opens the challenge, which sends nothing and asks for your proof for 5 to 30 minutes before it escalates. With the snatch lock off, the response below applies instead.</string>
     <string name="protection_motion_active">Motion monitoring is active.</string>
     <string name="protection_motion_needs_notifications">Motion monitoring is not running: allow notifications for its ongoing notice, then start it.</string>
     <string name="protection_motion_not_started">Motion monitoring is not running yet.</string>
@@ -213,7 +213,7 @@
     <string name="protection_audio_needs_microphone">Switched on but not recording: the microphone permission above is not granted yet.</string>
     <string name="protection_audio_seconds">Audio: %1$d seconds</string>
     <string name="protection_motion_title">Table mode (motion)</string>
-    <string name="protection_motion_desc">When the phone is set down still and then lifted, this is what happens. Shieldra records the event and alerts you; outside a safe zone it also locks the screen and starts the snatch lock.</string>
+    <string name="protection_motion_desc">When the phone is set down still and then lifted, Shieldra records the event. With the snatch lock on and outside a safe zone, the screen locks at once and nothing is sent while it asks for your proof for 5 to 30 minutes. The response choices below apply only when the snatch lock is off.</string>
     <string name="protection_motion_silent">Silent capture</string>
     <string name="protection_motion_siren">Loud siren</string>
     <string name="protection_motion_grace">Grace then siren</string>

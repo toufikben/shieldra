@@ -8,10 +8,11 @@ package com.shieldra.protection
  * cancel. That wait is the difference between picking your own phone up and a snatch.
  *
  * There is deliberately no lock field here, and the reason changed with A-46: this plan describes the
- * **noisy** half of the response, and the screen lock is not the owner's choice — a Motion that carries
- * the measured snatch signature is locked by [SnatchCoordinator] before this plan is consulted at all,
- * whatever the owner picked here. Keeping the lock out of the plan keeps "silent" meaning silent sound,
- * not "leave the screen open".
+ * **noisy** half of the response, and the screen lock is not the owner's choice — a confirmed Motion
+ * outside a safe zone is locked by [SnatchCoordinator] before this plan is consulted at all, whatever
+ * the owner picked here (owner correction 2026-12-04: every confirmed lift, not only a signature
+ * match). Keeping the lock out of the plan keeps "silent" meaning silent sound, not "leave the screen
+ * open".
  */
 data class MotionResponsePlan(
     val sirenNow: Boolean,

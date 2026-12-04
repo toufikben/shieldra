@@ -14,7 +14,7 @@ Un arrachement confirmé verrouille l'écran immédiatement et ouvre une fenêtr
 
 ■ QUATRE GARDIENS QUI AGISSENT SEULS
 • Gardien de verrouillage : les tentatives ratées atteignent la limite que vous fixez (deux par défaut) → l'événement est enregistré. Avec Pro, une photo est aussi prise avec la caméra avant. Shieldra ne lit jamais votre mot de passe et ne peut pas le changer.
-• Gardien de mouvement : le capteur détecte que le téléphone est soulevé ou porté → enregistré, puis silence ou sirène après un court délai.
+• Gardien de mouvement : le capteur détecte que le téléphone est soulevé ou porté lorsque la protection est armée → enregistré ; avec le verrou d'arraché activé et hors d'une zone de sécurité, l'écran se verrouille immédiatement et rien n'est envoyé pendant que Shieldra vous demande votre preuve pendant 5 à 30 minutes, puis s'intensifie. Dans une zone de sécurité, il enregistre sans message.
 • Gardien de SIM : la carte SIM est changée → enregistré et signalé. La référence est l'ensemble des SIM présentes quand vous avez activé la protection.
 • Gardien de batterie : la batterie tombe à 10 % → enregistré avant que le téléphone ne s'éteigne.
 

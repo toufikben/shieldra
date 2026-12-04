@@ -202,7 +202,7 @@
     <string name="protection_dual_camera">Ambas cámaras</string>
     <string name="protection_dual_camera_desc">También tome una fotografía de los alrededores con la cámara trasera.</string>
     <string name="protection_motion_with_arming">guardia de movimiento</string>
-    <string name="protection_motion_with_arming_desc">Activado por defecto, como la protección de SIM: el armado lo inicia y el desarmado lo detiene. Un levantamiento o arranque confirmado ejecuta la respuesta a continuación: Shieldra registra el evento y, fuera de una zona segura, bloquea la pantalla de inmediato y abre el bloqueo del arranque, que no envía nada y solicita tu prueba durante 5 a 30 minutos antes de escalar.</string>
+    <string name="protection_motion_with_arming_desc">Activado por defecto, como la protección de SIM: el armado lo inicia y el desarmado lo detiene. Cualquier levantamiento confirmado se trata como un posible arranque: Shieldra registra el evento y, con el bloqueo del arranque activado y fuera de una zona segura, bloquea la pantalla de inmediato y abre el desafío, que no envía nada y solicita tu prueba durante 5 a 30 minutos antes de escalar. Con el bloqueo del arranque desactivado, se aplica la respuesta de abajo.</string>
     <string name="protection_motion_active">La vigilancia de movimiento está activa.</string>
     <string name="protection_motion_needs_notifications">El monitoreo de movimiento no se está ejecutando: permita notificaciones para su aviso continuo y luego inícielo.</string>
     <string name="protection_motion_not_started">La monitorización de movimiento aún no se está ejecutando.</string>
@@ -212,7 +212,7 @@
     <string name="protection_audio_needs_microphone">Encendido pero sin grabar: el permiso de micrófono anterior aún no está otorgado.</string>
     <string name="protection_audio_seconds">Audio: %1$d segundos</string>
     <string name="protection_motion_title">Modo mesa (movimiento)</string>
-    <string name="protection_motion_desc">Cuando el teléfono se deja quieto y luego se levanta, esto es lo que sucede. Shieldra registra el evento y te alerta; fuera de una zona segura también bloquea la pantalla e inicia el bloqueo de arranque.</string>
+    <string name="protection_motion_desc">Cuando el teléfono se deja quieto y luego se levanta, Shieldra registra el evento. Con el bloqueo del arranque activado y fuera de una zona segura, la pantalla se bloquea de inmediato y no se envía nada mientras solicita tu prueba durante 5 a 30 minutos. Las opciones de respuesta de abajo solo se aplican cuando el bloqueo del arranque está desactivado.</string>
     <string name="protection_motion_silent">Captura silenciosa</string>
     <string name="protection_motion_siren">sirena fuerte</string>
     <string name="protection_motion_grace">Gracia entonces sirena</string>

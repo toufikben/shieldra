@@ -550,7 +550,11 @@ grep -q 'fun announces(' "$LOCK_POLICY" \
 grep -q 'LockAlertPolicy.announces(type, incidentIsNew, failedAttempts, settings.lockThreshold)' \
   app/src/main/kotlin/com/shieldra/protection/ProtectionService.kt \
   || fail "the capture path no longer rations the lock alert; a burst would send a stream of signals again"
-grep -A1 'val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&' \
+grep -A4 'val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&' \
+  app/src/main/kotlin/com/shieldra/protection/ProtectionService.kt \
+  | grep -q 'ProtectionRuntime.insideKnownSafeZone(applicationContext)' \
+  || fail "a Motion message can leave a known safe zone when the quiet reading is stale (owner correction 2026-12-04)"
+grep -A4 'val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&' \
   app/src/main/kotlin/com/shieldra/protection/ProtectionService.kt \
   | grep -q 'ProtectionRuntime.quietInSafeZone(applicationContext)' \
   || fail "the Motion dispatch no longer consults the safe-zone quiet policy (owner decision 2026-11-08)"
@@ -697,42 +701,43 @@ if grep -Eq 'SnatchLadder|TheftDemand|ZoneResponse' \
   fail "the Motion response reaches for the retired A-45 ladder, demand notice or zone policy again"
 fi
 MOTION_SERVICE=app/src/main/kotlin/com/shieldra/detection/MotionMonitoringService.kt
-# A-46/A-47 D3 + the owner's correction of 2026-12-01: the challenge is opened at the entry point, on
-# the measured signature alone, before the response plan can put a grace window in front of it. Owner
-# decision 2026-12-03 makes the answer three-valued: a refused challenge stops instead of falling
-# through to the immediate alert.
+# Owner correction 2026-12-04: the confirmation itself opens the challenge, and every confirmed Motion
+# is treated as a possible snatch. The measured signature no longer decides whether the response is the
+# challenge or the immediate capture-and-send, and nothing waits for its follow-up window.
+grep -Fq 'fun onMotionConfirmed(context: Context, eventId: String)' "$RESPONDER" \
+  || fail "the Motion entry point still demands the measured snatch signature before it can lock (2026-12-04)"
+if grep -q 'snatchSignature' "$RESPONDER"; then
+  fail "the Motion response is still conditional on the measured signature, so a confirmed lift that does not match it sends at once (2026-12-04)"
+fi
+# Owner decision 2026-12-03 makes the answer three-valued: a refused challenge stops instead of falling
+# through to the immediate alert. The lock still comes before the response plan is read (2026-12-01).
 grep -Fq 'when (SnatchCoordinator.begin(app, eventId)) {' "$RESPONDER" \
-  || fail "movement alone opens the snatch lock again, or the measured signature no longer reaches it at once (A-46, A-47 D3, 2026-12-01)"
+  || fail "a confirmed Motion no longer reaches the snatch lock at once (A-46, 2026-12-01)"
 grep -Fq 'SnatchPolicy.BeginOutcome.REFUSED -> {' "$RESPONDER" \
   || fail "a refused snatch challenge can fall through to the immediate alert again (2026-12-03)"
-# A-47 D3: only a Motion can reach the challenge, and only with the measured signature. SIM, battery,
-# lock or a scheduled job that called begin would turn an evidence alert into a lock screen the owner
-# never asked for.
+# A-47 D3's rule that only a Motion can reach the challenge stays: SIM, battery, lock or a scheduled job
+# that called begin would turn an evidence alert into a lock screen the owner never asked for.
 BEGIN_CALLERS=$(grep -rl 'SnatchCoordinator.begin(' app/src/main/kotlin | sort | tr '\n' ' ')
 [ "$BEGIN_CALLERS" = "app/src/main/kotlin/com/shieldra/protection/TableModeResponder.kt " ] \
   || fail "a non-Motion guard reaches SnatchCoordinator.begin; only a confirmed Motion may open the challenge (A-47 D3); got [$BEGIN_CALLERS]"
-grep -q 'fun onMotionConfirmed(context: Context, eventId: String, snatchSignature: Boolean)' "$RESPONDER" \
-  || fail "the Motion response no longer receives the measured snatch signature (A-47 D3)"
-# The signature reads a copy of the stream, because a confirmation consumes the Motion window in the
-# very sample that measured it. Both confirmation shapes (a new incident, and a movement joining the
-# open one) prime the open question, and the pure policy answers it: a snatch at once, or the base
-# response once the follow-up window can no longer change the answer.
-for pin in 'private val signatureWindow = mutableListOf<MotionSample>()' \
-  'private var pendingSignatureEventId: String? = null' \
-  'signatureWindow += sample' \
-  'is MotionConfirmation.Recorded -> confirmation.event.id.value.toString()' \
-  'is MotionConfirmation.BoundToActive -> confirmation.event.id.value.toString()' \
-  'ApprovedSnatchSignatureCalibration.signature' \
-  'SnatchSignaturePolicy.classify(' \
-  'SnatchSignaturePolicy.verdictFixedAtMs(' \
-  'TableModeResponder.onMotionConfirmed(applicationContext, eventId, snatchSignature = snatch)'; do
-  grep -Fq "$pin" "$MOTION_SERVICE" \
-    || fail "the Motion service lost '$pin' (A-47 D3)"
-done
-SIGNATURE_COPY=$(grep -n 'signatureWindow += sample' "$MOTION_SERVICE" | head -1 | cut -d: -f1)
-FIRST_OBSERVE=$(grep -n 'val observation = guardPipeline.observe' "$MOTION_SERVICE" | head -1 | cut -d: -f1)
-[ -n "$SIGNATURE_COPY" ] && [ -n "$FIRST_OBSERVE" ] && [ "$SIGNATURE_COPY" -lt "$FIRST_OBSERVE" ] \
-  || fail "the signature window is copied after the judgement, so a confirmation would clear it first (A-47 D3)"
+# The service hands the confirmed event to the responder in the same sample. The signature copy and the
+# pending question that used to hold that response are gone; the calibration policy and its probe stay
+# for measurement, but they no longer gate the owner's response.
+grep -Fq 'TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)' "$MOTION_SERVICE" \
+  || fail "the Motion service no longer hands a confirmed Movement to the response (2026-12-04)"
+if grep -Eq 'signatureWindow|pendingSignatureEventId|settleSignature' "$MOTION_SERVICE"; then
+  fail "the Motion service still holds the response for the measured signature instead of acting on the confirmation (2026-12-04)"
+fi
+RESPOND_AT=$(grep -n 'TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)' "$MOTION_SERVICE" | head -1 | cut -d: -f1)
+REPORT_AT=$(grep -n 'report(confirmation)' "$MOTION_SERVICE" | head -1 | cut -d: -f1)
+[ -n "$RESPOND_AT" ] && [ -n "$REPORT_AT" ] && [ "$RESPOND_AT" -lt "$REPORT_AT" ] \
+  || fail "the local notification is reached before the response, so the lock waits on notification work (2026-12-04)"
+# The strict safe-zone question holds sound and messages back even when the freshness rule would not.
+grep -q 'insideKnownSafeZone(context)' "$RESPONDER" \
+  || fail "the delayed path can still sound or send inside a known safe zone whose reading is stale (2026-12-04)"
+grep -q 'ProtectionRuntime.insideKnownSafeZone(applicationContext) ||' \
+  app/src/main/kotlin/com/shieldra/protection/ProtectionService.kt \
+  || fail "a Motion message can still leave a known safe zone when the quiet reading is stale (2026-12-04)"
 # Safe zones stay as the silencer the owner approved (A-47 D2): the sampler feeds the quiet rule,
 # and leaving a zone reports nothing — the old A-36 one-shot leave alert is deleted on purpose.
 [ -s app/src/main/kotlin/com/shieldra/protection/GeofenceTicker.kt ] \
@@ -748,7 +753,7 @@ if sed -n '/suspend fun sampleSafeZoneNow/,/^        }/p' \
   | grep -q 'AlertRuntime.alert'; then
   fail "the safe-zone sampler reports a crossing instead of staying silent (A-47 D2)"
 fi
-pass "A-46: the retired A-45 layer stays deleted; the evidence-only Motion path still alerts, sirens and captures, and only a signed outdoor Motion opens the snatch lock"
+pass "A-46: the retired A-45 layer stays deleted; the evidence-only Motion path still alerts, sirens and captures, and every confirmed outdoor Motion opens the snatch lock"
 
 # 5h. Safe-zone quieting (owner decision 2026-11-08). The owner asked to restore the quieting that
 # design B removed, but drew the line himself: inside a fresh safe zone the noisy layer — the siren,
@@ -775,9 +780,9 @@ grep -q 'hasZones = store.safeZones().isNotEmpty()' "$RUNTIME" \
 RESPONDER=app/src/main/kotlin/com/shieldra/protection/TableModeResponder.kt
 grep -q 'val quiet = ProtectionRuntime.quietInSafeZone(context)' "$RESPONDER" \
   || fail "the Motion response no longer asks whether the phone is quietly at home"
-grep -q 'if (siren && !quiet)' "$RESPONDER" \
+grep -q 'if (siren && !quiet && !knownSafe)' "$RESPONDER" \
   || fail "the siren is no longer held back inside a safe zone"
-grep -q 'if (!quiet) AlertRuntime.alert(context, AlertKind.MOTION, eventId)' "$RESPONDER" \
+grep -q 'if (!quiet && !knownSafe) AlertRuntime.alert(context, AlertKind.MOTION, eventId)' "$RESPONDER" \
   || fail "the fallback Motion message is no longer held back inside a safe zone"
 grep -q 'ProtectionService.captureForEvent' "$RESPONDER" \
   || fail "the Motion evidence capture was dropped with the quieting"

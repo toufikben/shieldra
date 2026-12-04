@@ -28,15 +28,24 @@ import com.shieldra.domain.SecurityEventType
  * Motion incident; if protection is not armed, the guard keeps its own text-only alert. A movement that
  * joins an open incident runs this response again rather than going silent.
  *
- * Inside a fresh safe zone the response keeps only its evidence: the siren stays silent and the message
- * is not sent, while the capture still runs (owner decision 2026-11-08). A thief who wants a signal must
- * take the phone out of the zone first, and that crossing is its own alert.
+ * Owner correction 2026-12-04: every confirmed Motion is a possible snatch, not only the one whose
+ * accelerometer shape matched the measured signature. The signature used to decide whether the
+ * challenge opened; a confirmed lift that did not match it took the ordinary response, which
+ * photographed, fixed and sent at the moment of the grab — the report the owner made. The challenge now
+ * opens on the confirmation itself, before the response plan is read, so the screen closes at once and
+ * nothing leaves the phone. The signature is still measured and tested as the calibration tool it is,
+ * but it no longer gates the response.
  *
- * A-46 (owner decision 2026-11-10) puts one more arm in front of that: a confirmed Motion that also
- * carries the measured snatch signature (A-47 D3) is treated as a snatch outside a safe zone, and
- * [SnatchCoordinator] locks the screen and opens the owner's proof window. When it takes the event,
- * no photo or fix is taken here — evidence starts when the window ends — so this responder returns
- * instead of capturing. Movement without the signature, inside a safe zone, or with the snatch guard
+ * Inside a fresh safe zone the response keeps only its evidence: the siren stays silent and the message
+ * is not sent, while the capture still runs (owner decision 2026-11-08). The strict zone question also
+ * holds the message back when the freshness rule would not call the reading quiet, so a stale inside
+ * reading cannot send from the owner's own home (owner correction 2026-12-04). A thief who wants a
+ * signal must take the phone out of the zone first, and that crossing is its own alert.
+ *
+ * A-46 (owner decision 2026-11-10) puts one more arm in front of that: a confirmed Motion outside a
+ * safe zone is treated as a snatch, and [SnatchCoordinator] locks the screen and opens the owner's
+ * proof window. When it takes the event, no photo or fix is taken here — evidence starts when the
+ * window ends — so this responder returns instead of capturing. Movement with the snatch guard
  * switched off keeps the evidence-only response below exactly as it was. A challenge the phone cannot
  * open (no secure lock, no permission to close the screen) is a third case: it stops silently instead
  * of sending the immediate alert the window exists to prevent.
@@ -54,37 +63,39 @@ object TableModeResponder {
 
     private var unlockReceiver: BroadcastReceiver? = null
 
-    fun onMotionConfirmed(context: Context, eventId: String, snatchSignature: Boolean) {
+    fun onMotionConfirmed(context: Context, eventId: String) {
         val app = context.applicationContext
         // Owner decision 2026-12-01: a confirmed snatch closes the screen at the first moment it is
         // known, never after the owner's response plan has waited. The grace window exists so that
         // picking your own phone up does nothing; a measured snatch is the opposite case, and making
         // it wait up to thirty seconds is thirty seconds with the screen open in a thief's hand.
         //
+        // Owner correction 2026-12-04: the confirmation itself is the trigger. Waiting for the
+        // signature's follow-up window left the screen open for seconds more, and a lift that did not
+        // match the signature skipped the challenge entirely and sent at once.
+        //
         // Owner decision 2026-12-03: the answer is three-valued. A phone that wanted to challenge but
         // could not (no secure lock, no force-lock permission) must stop here; falling through to the
         // response plan sends the alert at once, which is exactly what the proof window prevents.
-        if (snatchSignature) {
-            when (SnatchCoordinator.begin(app, eventId)) {
-                SnatchPolicy.BeginOutcome.OWNED -> return
-                SnatchPolicy.BeginOutcome.REFUSED -> {
-                    Log.w(
-                        TAG,
-                        "the snatch challenge was refused: the screen could not be closed or no " +
-                            "credential can prove ownership, so nothing is sent",
-                    )
-                    return
-                }
-
-                SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+        when (SnatchCoordinator.begin(app, eventId)) {
+            SnatchPolicy.BeginOutcome.OWNED -> return
+            SnatchPolicy.BeginOutcome.REFUSED -> {
+                Log.w(
+                    TAG,
+                    "the snatch challenge was refused: the screen could not be closed or no " +
+                        "credential can prove ownership, so nothing is sent",
+                )
+                return
             }
+
+            SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
         }
         val settings = ProtectionSettingsStore(app).load()
         val plan = MotionResponsePlan.of(settings.motionResponse)
         if (plan.waitForOwnerUnlock) {
-            scheduleAfterGrace(app, eventId, snatchSignature, settings.motionGraceSeconds)
+            scheduleAfterGrace(app, eventId, settings.motionGraceSeconds)
         } else {
-            fire(app, eventId, snatchSignature, afterGrace = false)
+            fire(app, eventId, afterGrace = false)
         }
     }
 
@@ -92,7 +103,6 @@ object TableModeResponder {
     private fun scheduleAfterGrace(
         context: Context,
         eventId: String,
-        snatchSignature: Boolean,
         graceSeconds: Int,
     ) {
         cancel(context)
@@ -100,7 +110,7 @@ object TableModeResponder {
         val runnable = Runnable {
             pending = null
             unregisterUnlockCancel(context)
-            fire(context, eventId, snatchSignature, afterGrace = true)
+            fire(context, eventId, afterGrace = true)
         }
         pending = runnable
         handler.postDelayed(
@@ -114,7 +124,6 @@ object TableModeResponder {
     private fun fire(
         context: Context,
         eventId: String,
-        snatchSignature: Boolean,
         afterGrace: Boolean,
     ) {
         // P4-25: the grace window outlives the decision that opened it. The owner can switch the
@@ -137,34 +146,36 @@ object TableModeResponder {
         // the siren and the message are nuisance there (owner decision 2026-11-08). The response is
         // read at fire time, after any grace window, so a phone that has left the zone by then is loud
         // again; the capture below still runs, because the event and its photo remain evidence.
+        //
+        // Owner correction 2026-12-04: the strict zone question joins the freshness rule here. A stale
+        // inside reading, or one taken before the zone guard was switched off, is still the owner's own
+        // home, and nothing may be sent from it. The capture stays local, as it did before.
         val quiet = ProtectionRuntime.quietInSafeZone(context)
-        // A-46: outside a known safe zone a confirmed Motion that carried the measured snatch
-        // signature (A-47 D3) is a snatch. The coordinator locks the screen and owns the event from
-        // here; the camera waits, because a thief running with the phone is not a subject worth
-        // photographing at the second of the theft. This is asked before the siren on purpose (owner
-        // decision 2026-12-01): the grab is answered by closing the screen, and the alarm that comes
-        // with the challenge is the coordinator's own, so a snatch never spends the response plan's
-        // siren before the screen is shut.
+        val knownSafe = ProtectionRuntime.insideKnownSafeZone(context)
+        // A-46: outside a known safe zone a confirmed Motion is a snatch. The coordinator locks the
+        // screen and owns the event from here; the camera waits, because a thief running with the
+        // phone is not a subject worth photographing at the second of the theft. This is asked before
+        // the siren on purpose (owner decision 2026-12-01): the grab is answered by closing the screen,
+        // and the alarm that comes with the challenge is the coordinator's own, so a snatch never
+        // spends the response plan's siren before the screen is shut.
         //
         // Owner decision 2026-12-03: a refusal is not a fall-through. If the challenge wanted to open
         // and could not, the phone sends nothing at all; the alternative is the immediate alert the
         // proof window exists to prevent.
-        if (snatchSignature) {
-            when (SnatchCoordinator.begin(context, eventId)) {
-                SnatchPolicy.BeginOutcome.OWNED -> return
-                SnatchPolicy.BeginOutcome.REFUSED -> {
-                    Log.w(
-                        TAG,
-                        "the delayed snatch challenge was refused: nothing is sent instead of an " +
-                            "immediate alert",
-                    )
-                    return
-                }
-
-                SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+        when (SnatchCoordinator.begin(context, eventId)) {
+            SnatchPolicy.BeginOutcome.OWNED -> return
+            SnatchPolicy.BeginOutcome.REFUSED -> {
+                Log.w(
+                    TAG,
+                    "the delayed snatch challenge was refused: nothing is sent instead of an " +
+                        "immediate alert",
+                )
+                return
             }
+
+            SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
         }
-        if (siren && !quiet) {
+        if (siren && !quiet && !knownSafe) {
             // The bound lives inside Siren, not in a handler here: a posted stop dies with the
             // process, while the alarm stream keeps sounding. Siren.scheduleAutoStop survives it.
             Siren.start(context, SIREN_MAX_MS)
@@ -174,7 +185,7 @@ object TableModeResponder {
         // alert go out, so the owner always hears about it — unless the phone is quietly at home, where
         // there is nothing to hear.
         if (!ProtectionService.captureForEvent(eventId, SecurityEventType.MOTION_CONFIRMED_EVENT)) {
-            if (!quiet) AlertRuntime.alert(context, AlertKind.MOTION, eventId)
+            if (!quiet && !knownSafe) AlertRuntime.alert(context, AlertKind.MOTION, eventId)
         }
     }
 

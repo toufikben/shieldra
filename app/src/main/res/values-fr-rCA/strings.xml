@@ -202,7 +202,7 @@
     <string name="protection_dual_camera">Les deux caméras</string>
     <string name="protection_dual_camera_desc">Prenez aussi une photo du coin avec la caméra arrière.</string>
     <string name="protection_motion_with_arming">Garde de mouvement</string>
-    <string name="protection_motion_with_arming_desc">Activé par défaut, comme le garde SIM : l\'armement le démarre et le désarmement l\'arrête. Un ascenseur ou arraché confirmé exécute la réponse ci-dessous : Shieldra enregistre l\'événement et, en dehors d\'une zone de sécurité, verrouille l\'écran immédiatement et ouvre le verrou d\'arraché, qui n\'envoie rien et vous demande votre preuve pendant 5 à 30 minutes, puis s\'intensifie.</string>
+    <string name="protection_motion_with_arming_desc">Activé par défaut, comme le garde SIM : l\'armement le démarre et le désarmement l\'arrête. Tout soulèvement confirmé est traité comme un possible arrachement : Shieldra enregistre l\'événement et, avec le verrou d\'arraché activé et hors d\'une zone de sécurité, verrouille immédiatement l\'écran et ouvre la demande, qui n\'envoie rien et vous demande votre preuve pendant 5 à 30 minutes avant de s\'intensifier. Si le verrou d\'arraché est désactivé, la réponse ci-dessous s\'applique à la place.</string>
     <string name="protection_motion_active">La surveillance des mouvements est active.</string>
     <string name="protection_motion_needs_notifications">La surveillance des mouvements n\'est pas en cours d\'exécution : autorisez les notifications pour sa notification en cours, puis démarrez-la.</string>
     <string name="protection_motion_not_started">La surveillance des mouvements n\'est pas encore en cours d\'exécution.</string>
@@ -212,7 +212,7 @@
     <string name="protection_audio_needs_microphone">Allumé, mais pas d\'enregistrement : l\'autorisation du microphone ci-dessus n\'est pas encore accordée.</string>
     <string name="protection_audio_seconds">Audio : %1$d secondes</string>
     <string name="protection_motion_title">Mode table (mouvement)</string>
-    <string name="protection_motion_desc">Lorsque le téléphone est posé puis soulevé, voici ce qui se passe. Shieldra enregistre l\'événement et vous avertit ; en dehors d\'une zone de sécurité, il verrouille aussi l\'écran et démarre le verrouillage instantané.</string>
+    <string name="protection_motion_desc">Lorsque le téléphone est posé puis soulevé, Shieldra enregistre l\'événement. Avec le verrou d\'arraché activé et hors d\'une zone de sécurité, l\'écran se verrouille immédiatement et rien n\'est envoyé pendant qu\'il vous demande votre preuve pendant 5 à 30 minutes. Les choix de réponse ci-dessous ne s\'appliquent que lorsque le verrou d\'arraché est désactivé.</string>
     <string name="protection_motion_silent">Capture silencieuse</string>
     <string name="protection_motion_siren">Sirène forte</string>
     <string name="protection_motion_grace">Grace puis sirène</string>

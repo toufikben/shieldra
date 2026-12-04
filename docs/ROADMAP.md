@@ -1432,3 +1432,43 @@ for the owner's matrix. The lock, the trilingual demand, the vibration, the inst
 the ten-minute ladder are physically verifiable only by the owner; the 18-row acceptance matrix of the
 design (§7) is the checklist, copied to `qa/phone-checklist-a47-signature-2026-11-12.md` (not
 committed).
+
+## 2026-12-04 - every confirmed Motion opens the challenge; nothing waits for the signature
+
+**What changed and why.** A-47 D3 (2026-11-12) put the measured snatch signature between the
+confirmation and the owner's response: only a window carrying the grab-from-rest-then-locomotion
+shape opened `SnatchCoordinator.begin`, and every other confirmed Motion ran the ordinary base
+response. The owner reported the cost of that split on a real phone: a confirmed lift that did not
+match the signature photographed, fixed and sent at the second of the grab, and a lift that could
+still become a snatch kept the screen open until its follow-up window (up to six seconds) finished.
+
+**What the build does now.** `MotionMonitoringService.observe` hands every confirmed event id to
+`TableModeResponder.onMotionConfirmed(context, eventId)` in the same sample, before `report` touches
+the notification layer. The responder asks `SnatchCoordinator.begin` first, for every confirmed
+Motion; `OWNED` returns, `REFUSED` stops silently, and only `NOT_APPLICABLE` (the snatch guard is
+switched off) reaches `MotionResponsePlan`. The `snatchSignature` parameter is gone from the entry
+point, the grace scheduler and `fire`. The `signatureWindow` copy, `pendingSignatureEventId`,
+`settleSignatureIfFixed`, `settleSignatureNow` and `respondSignature` are removed from the service.
+
+**The signature is still measured, no longer a gate.** `SnatchSignaturePolicy`,
+`ApprovedSnatchSignatureCalibration` and `SnatchSignatureProbeInstrumentedTest` stay as the
+calibration tool: the probe still measures the streams the thresholds are derived from, and
+`SnatchSignaturePolicyTest` still pins the classifier. Nothing in the response path reads them.
+
+**The strict safe zone.** `TableModeResponder.fire` asks both `ProtectionRuntime.quietInSafeZone` and
+`ProtectionRuntime.insideKnownSafeZone` before the siren and the fallback message, and
+`ProtectionService.captureForEvent` now gates the Motion message on `insideKnownSafeZone` too. A stale
+inside reading, or one taken before the zone guard was switched off, still counts as the owner's own
+home: the capture stays, the siren and the message do not.
+
+**Shortcut that was measured and rejected.** Re-reading the missing case as "start the signature window
+earlier and keep the gate" was rejected: any window long enough to classify is a window with the
+screen open, and the owner's rule is that the screen closes at the first moment the grab is known.
+
+**Tests and gate.** `MotionChallengeEveryLiftTruthTest` (five assertions: no signature in the entry
+point, the confirmation responds instead of a later signature sample, no `pendingSignatureEventId`,
+no capture or send inside `SnatchCoordinator.begin`, and the strict zone question in both `fire` and
+the dispatch gate). `g4b-review-check.sh` moved with the behaviour in the same commit: it now pins the
+two-argument entry point, the absence of `snatchSignature` in the responder, the same-sample call in
+the service with a ban on the removed signature members, the call order before `report`, and the two
+strict-zone lines.

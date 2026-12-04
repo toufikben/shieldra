@@ -14,7 +14,7 @@ Ein bestätigtes Entreißen sperrt den Bildschirm sofort und öffnet ein Zeitfen
 
 ■ VIER WÄCHTER, DIE SELBSTSTÄNDIG ARBEITEN
 • Sperrwächter: falsche Entsperrversuche erreichen die von dir gesetzte Grenze (standardmäßig zwei) → das Ereignis wird aufgezeichnet. Mit Pro wird zusätzlich ein Foto mit der Frontkamera aufgenommen. Shieldra liest dein Passwort nie und kann es nicht ändern.
-• Bewegungswächter: Der Sensor erkennt, dass das Telefon angehoben oder getragen wird → aufgezeichnet, dann Stille oder eine Sirene nach kurzer Verzögerung.
+• Bewegungswächter: Der Sensor erkennt, dass das Telefon angehoben oder getragen wird, während der Schutz aktiv ist → aufgezeichnet; mit aktivierter Schnappsperre und außerhalb einer sicheren Zone wird der Bildschirm sofort gesperrt und nichts gesendet, während Shieldra 5 bis 30 Minuten lang nach Ihrem Beweis fragt und dann eskaliert. Innerhalb einer sicheren Zone zeichnet er ohne Nachricht auf.
 • SIM-Wächter: Die SIM-Karte wird getauscht → aufgezeichnet und gemeldet. Bezugspunkt ist der Satz der SIM-Karten, die beim Einschalten des Schutzes vorhanden waren.
 • Akkuwächter: Der Akku fällt auf 10 % → aufgezeichnet, bevor das Telefon ausgeht.
 

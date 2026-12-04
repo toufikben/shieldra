@@ -553,11 +553,17 @@ class ProtectionService : Service() {
         // The capture always happened and its evidence is stored; only the message is rationed, so a
         // thief who keeps guessing cannot turn the owner's channel into a stream of signals. A Motion
         // inside a fresh safe zone is the owner's own home or office, so its message is the nuisance
-        // the owner removed (2026-11-08): the evidence above stays, the message does not. Every other
-        // kind asks LockAlertPolicy alone — a wrong unlock, a SIM swap and a battery last breath are
-        // evidence, never noise, and this policy must never be in their path.
+        // the owner removed (2026-11-08): the evidence above stays, the message does not. Owner
+        // correction 2026-12-04: the strict zone question joins the freshness rule here, because a
+        // stale inside reading — or one taken before the zone guard was switched off — is still the
+        // owner's own home and nothing may be sent from it. Every other kind asks LockAlertPolicy
+        // alone — a wrong unlock, a SIM swap and a battery last breath are evidence, never noise, and
+        // this policy must never be in their path.
         val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&
-            ProtectionRuntime.quietInSafeZone(applicationContext)
+            (
+                ProtectionRuntime.insideKnownSafeZone(applicationContext) ||
+                    ProtectionRuntime.quietInSafeZone(applicationContext)
+                )
         if (!motionInsideSafeZone &&
             LockAlertPolicy.announces(type, incidentIsNew, failedAttempts, settings.lockThreshold)
         ) {

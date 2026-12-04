@@ -202,7 +202,7 @@
     <string name="protection_dual_camera">Beide Kameras</string>
     <string name="protection_dual_camera_desc">Machen Sie auch ein Foto der Umgebung mit der Rückkamera.</string>
     <string name="protection_motion_with_arming">Bewegungsschutz</string>
-    <string name="protection_motion_with_arming_desc">Standardmäßig aktiviert, wie der SIM-Guard: Durch Scharfschalten wird er gestartet, durch Deaktivieren wird er gestoppt. Bei einem bestätigten Heben oder Schnappen wird die folgende Reaktion ausgeführt – Shieldra zeichnet das Ereignis auf und sperrt außerhalb einer sicheren Zone sofort den Bildschirm und öffnet die Schnappsperre, die nichts sendet und 5 bis 30 Minuten lang nach Ihrem Beweis fragt und dann eskaliert.</string>
+    <string name="protection_motion_with_arming_desc">Standardmäßig aktiviert, wie der SIM-Guard: Durch Scharfschalten wird er gestartet, durch Deaktivieren wird er gestoppt. Jedes bestätigte Anheben gilt als möglicher Schnappversuch: Shieldra zeichnet das Ereignis auf und sperrt bei aktivierter Schnappsperre außerhalb einer sicheren Zone sofort den Bildschirm und öffnet die Abfrage, die nichts sendet und 5 bis 30 Minuten lang nach Ihrem Beweis fragt, bevor sie eskaliert. Ist die Schnappsperre ausgeschaltet, gilt stattdessen die Reaktion unten.</string>
     <string name="protection_motion_active">Bewegungsüberwachung ist aktiv.</string>
     <string name="protection_motion_needs_notifications">Die Bewegungsüberwachung läuft nicht: Lassen Sie Benachrichtigungen für die laufende Benachrichtigung zu und starten Sie sie dann.</string>
     <string name="protection_motion_not_started">Die Bewegungsüberwachung läuft noch nicht.</string>
@@ -212,7 +212,7 @@
     <string name="protection_audio_needs_microphone">Eingeschaltet, aber keine Aufnahme: Die oben genannte Mikrofonberechtigung ist noch nicht erteilt.</string>
     <string name="protection_audio_seconds">Audio: %1$d Sekunden</string>
     <string name="protection_motion_title">Tischmodus (Bewegung)</string>
-    <string name="protection_motion_desc">Wenn das Telefon stillgelegt und dann angehoben wird, passiert Folgendes. Shieldra zeichnet das Ereignis auf und benachrichtigt Sie; Außerhalb einer sicheren Zone wird außerdem der Bildschirm gesperrt und die Schnappsperre gestartet.</string>
+    <string name="protection_motion_desc">Wenn das Telefon still abgelegt und dann angehoben wird, zeichnet Shieldra das Ereignis auf. Bei aktivierter Schnappsperre und außerhalb einer sicheren Zone wird der Bildschirm sofort gesperrt und nichts gesendet, während 5 bis 30 Minuten lang Ihr Beweis verlangt wird. Die Reaktionsoptionen unten gelten nur, wenn die Schnappsperre ausgeschaltet ist.</string>
     <string name="protection_motion_silent">Stille Aufnahme</string>
     <string name="protection_motion_siren">Laute Sirene</string>
     <string name="protection_motion_grace">Grace, dann Sirene</string>

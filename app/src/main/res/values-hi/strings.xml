@@ -202,7 +202,7 @@
     <string name="protection_dual_camera">दोनों कैमरे</string>
     <string name="protection_dual_camera_desc">आस-पास का बैक-कैमरा फ़ोटो भी लें।</string>
     <string name="protection_motion_with_arming">मोशन गार्ड</string>
-    <string name="protection_motion_with_arming_desc">डिफ़ॉल्ट रूप से, सिम गार्ड की तरह: आर्मिंग इसे शुरू करता है और निरस्त्रीकरण इसे रोकता है। एक पुष्टिकृत लिफ्ट या स्नैच नीचे प्रतिक्रिया चलाता है - शील्ड्रा घटना को रिकॉर्ड करता है और, एक सुरक्षित क्षेत्र के बाहर, स्क्रीन को तुरंत लॉक कर देता है और स्नैच लॉक खोलता है, जो कुछ नहीं भेजता और 5 से 30 मिनट के लिए आपका सबूत मांगता है, फिर आगे बढ़ता है।</string>
+    <string name="protection_motion_with_arming_desc">SIM गार्ड की तरह डिफ़ॉल्ट रूप से चालू: सशस्त्र करने पर यह शुरू होता है और निष्क्रिय करने पर रुकता है। हर पुष्ट उठाव को संभावित स्नैच माना जाता है: Shieldra घटना दर्ज करता है और, स्नैच लॉक चालू होने पर तथा सुरक्षित क्षेत्र से बाहर, स्क्रीन तुरंत लॉक करता है और चुनौती खोलता है, जो कुछ नहीं भेजती और बढ़ने से पहले 5 से 30 मिनट तक आपका प्रमाण मांगती है। स्नैच लॉक बंद होने पर नीचे दी गई प्रतिक्रिया लागू होती है।</string>
     <string name="protection_motion_active">मोशन मॉनिटरिंग सक्रिय है.</string>
     <string name="protection_motion_needs_notifications">मोशन मॉनिटरिंग नहीं चल रही है: इसके चल रहे नोटिस के लिए नोटिफिकेशन की अनुमति दें, फिर इसे शुरू करें।</string>
     <string name="protection_motion_not_started">मोशन मॉनिटरिंग अभी तक नहीं चल रही है.</string>
@@ -212,7 +212,7 @@
     <string name="protection_audio_needs_microphone">चालू है लेकिन रिकॉर्डिंग नहीं हो रही है: उपरोक्त माइक्रोफ़ोन की अनुमति अभी तक नहीं दी गई है।</string>
     <string name="protection_audio_seconds">ऑडियो: %1$d सेकंड</string>
     <string name="protection_motion_title">टेबल मोड (गति)</string>
-    <string name="protection_motion_desc">जब फ़ोन को स्थिर रखा जाता है और फिर उठाया जाता है, तो यही होता है। शील्ड्रा घटना को रिकॉर्ड करती है और आपको सचेत करती है; सुरक्षित क्षेत्र के बाहर यह स्क्रीन को भी लॉक कर देता है और स्नैच लॉक शुरू कर देता है।</string>
+    <string name="protection_motion_desc">जब फ़ोन को स्थिर रखकर फिर उठाया जाता है, तो Shieldra घटना दर्ज करता है। स्नैच लॉक चालू होने पर और सुरक्षित क्षेत्र से बाहर, स्क्रीन तुरंत लॉक हो जाती है और 5 से 30 मिनट तक आपका प्रमाण माँगते समय कुछ नहीं भेजा जाता। नीचे दिए गए प्रतिक्रिया विकल्प केवल तब लागू होते हैं जब स्नैच लॉक बंद हो।</string>
     <string name="protection_motion_silent">मौन कब्जा</string>
     <string name="protection_motion_siren">तेज़ सायरन</string>
     <string name="protection_motion_grace">अनुग्रह फिर सायरन</string>

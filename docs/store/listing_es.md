@@ -16,7 +16,7 @@ Un arrebato confirmado bloquea la pantalla de inmediato y abre una ventana que t
 
 ■ CUATRO GUARDIANES QUE ACTÚAN SOLOS
 • Guardián de bloqueo: los intentos fallidos de desbloqueo llegan al límite que fijes (dos por defecto) → el evento queda registrado. Con Pro además se toma una foto con la cámara frontal. Shieldra nunca lee tu contraseña y no puede cambiarla.
-• Guardián de movimiento: el sensor detecta que el teléfono se levanta o se lleva → registrado, y luego silencio o sirena tras una breve espera.
+• Guardián de movimiento: el sensor detecta que el teléfono se levanta o se lleva mientras la protección está armada → registrado; con el bloqueo del arranque activado y fuera de una zona segura, la pantalla se bloquea de inmediato y no se envía nada mientras Shieldra solicita tu prueba durante 5 a 30 minutos y luego escala. Dentro de una zona segura registra sin mensaje.
 • Guardián de SIM: la tarjeta SIM se cambia → registrado y avisado. La referencia es el conjunto de SIM presentes cuando activaste la protección.
 • Guardián de batería: la batería baja al 10 % → registrado antes de que el teléfono se apague.
 
