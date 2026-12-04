@@ -27,7 +27,7 @@
     <string name="intro_guards_title">Cuatro guardias que vigilan mientras estás fuera</string>
     <string name="intro_guards_body" formatted="false">La protección es un interruptor. Mientras está encendido, cuatro guardias trabajan sin ti. El guardia de la cerradura cuenta 2 intentos de desbloqueo incorrecto y nunca lee su contraseña. El guardia de movimiento nota que levantan o transportan el teléfono. El guardia de la tarjeta SIM se da cuenta de que se está cambiando la tarjeta. El protector de batería registra el último 10% antes de que el teléfono se agote. Para cada guardia eliges si solo graba o también hace sonar la sirena. Lo que se graba se queda en este teléfono.</string>
     <string name="intro_snatch_title">Cuando te quitan el teléfono de la mano</string>
-    <string name="intro_snatch_body" formatted="false">Un robo confirmado bloquea la pantalla de inmediato y no envía nada; luego te da 5 o 10 minutos —el ritmo que hayas elegido— para demostrar que el teléfono es tuyo desbloqueándolo con tu propia credencial. Si no lo haces, Shieldra comienza a enviar pruebas y ubicación por su cuenta. Una zona segura es la promesa opuesta: en casa o en el trabajo los guardias ruidosos permanecen en silencio mientras continúa la grabación, y al salir de una zona nunca se activa una alerta.</string>
+    <string name="intro_snatch_body" formatted="false">Un robo confirmado bloquea la pantalla de inmediato y no envía nada; luego te da 5 a 30 minutos —el ritmo que hayas elegido— para demostrar que el teléfono es tuyo desbloqueándolo con tu propia credencial. Si no lo haces, Shieldra comienza a enviar pruebas y ubicación por su cuenta. Una zona segura es la promesa opuesta: en casa o en el trabajo los guardias ruidosos permanecen en silencio mientras continúa la grabación, y al salir de una zona nunca se activa una alerta.</string>
     <string name="intro_evidence_title">Qué se registra y adónde va</string>
     <string name="intro_evidence_body" formatted="false">Las fotos, el sonido y la ubicación están cifrados en este teléfono con una clave que no se puede copiar. No se carga nada en un servidor que ejecutamos y no hay ninguna cuenta que crear. La evidencia se elimina después de 30 días de forma predeterminada y usted elige el número. Las alertas le llegan por correo electrónico o por Telegram en Pro. Un envío fallido espera y vuelve a intentarlo en lugar de perder el evento, y la pestaña Historial muestra todos los eventos que se registraron.</string>
     <string name="intro_control_title">Qué puedes hacer desde la distancia</string>
@@ -202,7 +202,7 @@
     <string name="protection_dual_camera">Ambas cámaras</string>
     <string name="protection_dual_camera_desc">También tome una fotografía de los alrededores con la cámara trasera.</string>
     <string name="protection_motion_with_arming">guardia de movimiento</string>
-    <string name="protection_motion_with_arming_desc">Activado por defecto, como la protección de SIM: el armado lo inicia y el desarmado lo detiene. Un levantamiento o arranque confirmado ejecuta la respuesta a continuación: Shieldra registra el evento y, fuera de una zona segura, bloquea la pantalla de inmediato y abre el bloqueo del arranque, que no envía nada y solicita tu prueba durante 5 o 10 minutos antes de escalar.</string>
+    <string name="protection_motion_with_arming_desc">Activado por defecto, como la protección de SIM: el armado lo inicia y el desarmado lo detiene. Un levantamiento o arranque confirmado ejecuta la respuesta a continuación: Shieldra registra el evento y, fuera de una zona segura, bloquea la pantalla de inmediato y abre el bloqueo del arranque, que no envía nada y solicita tu prueba durante 5 a 30 minutos antes de escalar.</string>
     <string name="protection_motion_active">La vigilancia de movimiento está activa.</string>
     <string name="protection_motion_needs_notifications">El monitoreo de movimiento no se está ejecutando: permita notificaciones para su aviso continuo y luego inícielo.</string>
     <string name="protection_motion_not_started">La monitorización de movimiento aún no se está ejecutando.</string>
@@ -223,12 +223,12 @@
     <string name="protection_escalation_threshold">Sirena tras %1$d intrusiones en diez minutos</string>
     <!--
       A-46 (owner decision 2026-11-10): the real lock is back. The opt-in is on by default, like the
-      Motion guard beside it; the two chips are the owner's only cadence choices (SnatchPolicy clamps
+      Motion guard beside it; the six chips are the owner's only cadence choices (SnatchPolicy clamps
       anything else). The regrant line is shown only when the admin role predates force-lock, because
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">cerradura de arranque</string>
-    <string name="protection_snatch_lock_desc">Activado de forma predeterminada: un ascensor confirmado fuera de una zona segura bloquea la pantalla de inmediato y no envía nada; luego solicita tu prueba durante 5 o 10 minutos —tu ritmo de pruebas— con sonido, vibración y un aviso. Ninguna prueba significa que el robo se toma como real y la evidencia completa llega con ese mismo ritmo, hasta que el teléfono entra en una zona segura. El desbloqueo con tu propia credencial, o el botón de detener aquí, lo finaliza.</string>
+    <string name="protection_snatch_lock_desc">Activado de forma predeterminada: un ascensor confirmado fuera de una zona segura bloquea la pantalla de inmediato y no envía nada; luego solicita tu prueba durante 5 a 30 minutos —tu ritmo de pruebas— con vibración y un aviso, además de la sirena si la activas. Ninguna prueba significa que el robo se toma como real y la evidencia completa llega con ese mismo ritmo, hasta que el teléfono entra en una zona segura. El desbloqueo con tu propia credencial, o el botón de detener aquí, lo finaliza.</string>
     <string name="protection_snatch_interval">evidencia cada</string>
     <string name="protection_snatch_interval_value">%1$d minutos</string>
     <string name="protection_snatch_active">Hay un robo abierto en este teléfono: la pantalla está bloqueada y el teléfono pide tu prueba hasta que la das.</string>
@@ -237,6 +237,8 @@
     <string name="protection_snatch_regrant">La función de administrador del dispositivo se otorgó antes de que existiera el bloqueo de captura, por lo que la pantalla no se puede cerrar todavía. Apague y encienda la función una vez.</string>
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">Con un 10% de batería o menos, desenchufada, la escalera se desacelera hasta su escalón más largo para que el último porcentaje no se gaste en una ráfaga.</string>
+    <string name="protection_snatch_sound">Sirena</string>
+    <string name="protection_snatch_sound_desc">Desactivada de forma predeterminada: el desafío vibra y muestra el aviso. Actívala para añadir una sirena fuerte generada que ignora el modo silencioso del timbre.</string>
     <string name="protection_countdown_title">señal periódica</string>
     <string name="protection_countdown_enable">Enviar una señal periódica</string>
     <string name="protection_countdown_desc">Una foto, ubicación y batería, una y otra vez, hasta detenerlo.</string>
@@ -297,7 +299,7 @@
     <string name="motion_monitoring_stopped">Se detuvo la monitorización de movimiento.</string>
     <string name="motion_monitoring_no_storage">No se inició la monitorización: no se pudo abrir el almacenamiento local. Reinicie la aplicación y vuelva a intentarlo.</string>
     <string name="protection_intro_title">Protección que informa y cierra la pantalla</string>
-    <string name="protection_intro_body">Mientras estás armado, Shieldra observa la tarjeta SIM, el movimiento del teléfono y los intentos de desbloqueo incorrectos. Cuando uno dispara, registra el evento y alerta a sus propios canales, con la posición y una foto cuando el teléfono puede producirlos. Un levantamiento confirmado fuera de una zona segura se trata como un robo: la pantalla se cierra de inmediato, nada sale del teléfono mientras solicita tu prueba durante 5 o 10 minutos antes de intensificarse. El administrador del dispositivo que solicita tiene solo dos poderes: notar un desbloqueo incorrecto y cerrar la pantalla después de ese arranque. Nunca podrá restablecer su contraseña ni borrar el teléfono.</string>
+    <string name="protection_intro_body">Mientras estás armado, Shieldra observa la tarjeta SIM, el movimiento del teléfono y los intentos de desbloqueo incorrectos. Cuando uno dispara, registra el evento y alerta a sus propios canales, con la posición y una foto cuando el teléfono puede producirlos. Un levantamiento confirmado fuera de una zona segura se trata como un robo: la pantalla se cierra de inmediato, nada sale del teléfono mientras solicita tu prueba durante 5 a 30 minutos antes de intensificarse. El administrador del dispositivo que solicita tiene solo dos poderes: notar un desbloqueo incorrecto y cerrar la pantalla después de ese arranque. Nunca podrá restablecer su contraseña ni borrar el teléfono.</string>
     <string name="protection_step_inert">Continuando desde aquí no cambia ninguna configuración: el armado y sus permisos se realizan en Protección.</string>
     <string name="silent_panic">Pánico silencioso</string>
     <string name="details">DETALLES</string>

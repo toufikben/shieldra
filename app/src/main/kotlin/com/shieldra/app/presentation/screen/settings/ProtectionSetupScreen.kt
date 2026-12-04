@@ -195,7 +195,7 @@ fun ProtectionSetupScreen(
         )
 
         // ===== A snatch is open right now (A-46) =====
-        // The owner who opened the app during the ten-minute window must not have to find the stop
+        // The owner who opened the app during the proof window must not have to find the stop
         // control inside the settings list: the incident, and the one press that ends it, come first.
         if (snatchActive) {
             Spacer(Modifier.height(spacing.m))
@@ -342,7 +342,7 @@ fun ProtectionSetupScreen(
             )
         }
         // A-46: what a confirmed Motion becomes outside a safe zone. On by default beside the guard,
-        // and the two chips are the owner's only cadence choices; SnatchPolicy clamps anything else.
+        // and the six chips are the owner's only cadence choices; SnatchPolicy clamps anything else.
         GuardToggle(
             title = stringResource(R.string.protection_snatch_lock),
             subtitle = stringResource(R.string.protection_snatch_lock_desc),
@@ -355,7 +355,11 @@ fun ProtectionSetupScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(spacing.xs))
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
                 SnatchPolicy.CHOICES_MINUTES.forEach { minutes ->
                     ShieldraChip(
                         label = stringResource(R.string.protection_snatch_interval_value, minutes),
@@ -370,6 +374,13 @@ fun ProtectionSetupScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Owner decision 2026-12-03: the siren is a choice and off by default; vibration and the
+            // lock-screen notice carry the challenge either way.
+            GuardToggle(
+                title = stringResource(R.string.protection_snatch_sound),
+                subtitle = stringResource(R.string.protection_snatch_sound_desc),
+                checked = draft.snatchSoundEnabled,
+            ) { draft = draft.copy(snatchSoundEnabled = it) }
         }
 
         // ===== Evidence (dual camera + audio) =====

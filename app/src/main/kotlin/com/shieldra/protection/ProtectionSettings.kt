@@ -50,8 +50,14 @@ data class ProtectionSettings(
      * evidence-only response.
      */
     val snatchLockEnabled: Boolean = true,
-    /** How often evidence leaves during the escalating ladder: five or ten minutes. */
+    /** How often evidence leaves during the escalating ladder: five to thirty minutes. */
     val snatchIntervalMinutes: Int = SnatchPolicy.DEFAULT_INTERVAL_MINUTES,
+    /**
+     * Owner decision 2026-12-03: the siren is the owner's choice, and off by default. The challenge
+     * always vibrates and shows the notice; the generated tone is added only when the owner asks for
+     * it, so a snatch in a meeting or a sleeping house does not wake everyone unless they chose that.
+     */
+    val snatchSoundEnabled: Boolean = false,
     val ownerContact: String = "",
     val lostMessage: String = "",
     /** The owner's plan; PREMIUM until real billing is wired, so nothing is locked during testing. */
@@ -104,6 +110,7 @@ class ProtectionSettingsStore(context: Context) {
         geofenceIntervalMinutes = prefs.getInt(KEY_GEOFENCE_INTERVAL, 3),
         snatchLockEnabled = prefs.getBoolean(KEY_SNATCH_LOCK, true),
         snatchIntervalMinutes = prefs.getInt(KEY_SNATCH_INTERVAL, SnatchPolicy.DEFAULT_INTERVAL_MINUTES),
+        snatchSoundEnabled = prefs.getBoolean(KEY_SNATCH_SOUND, false),
         ownerContact = prefs.getString(KEY_OWNER_CONTACT, "").orEmpty(),
         lostMessage = prefs.getString(KEY_LOST_MESSAGE, "").orEmpty(),
         tier = runCatching {
@@ -161,6 +168,7 @@ class ProtectionSettingsStore(context: Context) {
                     SnatchPolicy.MAX_INTERVAL_MINUTES,
                 ),
             )
+            .putBoolean(KEY_SNATCH_SOUND, settings.snatchSoundEnabled)
             .putString(KEY_OWNER_CONTACT, settings.ownerContact.trim())
             .putString(KEY_LOST_MESSAGE, settings.lostMessage.trim())
             .apply()
@@ -286,6 +294,7 @@ class ProtectionSettingsStore(context: Context) {
         const val KEY_GEOFENCE_INTERVAL = "geofence_interval_minutes"
         const val KEY_SNATCH_LOCK = "snatch_lock_enabled"
         const val KEY_SNATCH_INTERVAL = "snatch_interval_minutes"
+        const val KEY_SNATCH_SOUND = "snatch_sound_enabled"
         const val KEY_SAFE_ZONES = "safe_zones"
         const val KEY_LAST_CHECK = "last_check_epoch_ms"
         const val KEY_GUARD_SILENCE_REPORTED = "guard_silence_reported_at"

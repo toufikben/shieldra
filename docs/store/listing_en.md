@@ -12,7 +12,7 @@ Shieldra is the guard that stays on your phone when you are not in front of it.
 You install it, you switch protection on once, and then you forget it exists — until you need it. At that moment it has already recorded what happened and sent you enough to decide.
 
 ■ SNATCH PROTECTION
-A confirmed snatch locks the screen immediately and opens a ten-minute window. If the phone is not proven yours by unlocking it with your own credential, Shieldra starts sending evidence and location on a schedule. The incident is capped at six hours, and it stops at 10% battery so it cannot drain the phone it is trying to save.
+A confirmed snatch locks the screen immediately and opens a window you choose, from five to thirty minutes. If the phone is not proven yours by unlocking it with your own credential, Shieldra starts sending evidence and location on a schedule. The incident is capped at six hours, and it stops at 10% battery so it cannot drain the phone it is trying to save.
 
 ■ FOUR GUARDS THAT WORK ON THEIR OWN
 • Lock guard: wrong unlock attempts reach the threshold you set (two by default) → the event is recorded. On Pro, a photo is also taken with the front camera. Shieldra never reads your password and cannot change it.

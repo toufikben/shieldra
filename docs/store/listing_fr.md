@@ -10,7 +10,7 @@
 Shieldra est le gardien qui reste sur votre téléphone quand vous n'êtes pas devant lui. Vous activez la protection une fois, puis vous l'oubliez — jusqu'au moment où vous en avez besoin. Ce moment-là, il a déjà enregistré ce qui s'est passé et vous a envoyé de quoi décider.
 
 ■ ANTI-ARRACHEMENT
-Un arrachement confirmé verrouille l'écran immédiatement et ouvre une fenêtre de dix minutes. Si le téléphone n'est pas prouvé comme le vôtre en le déverrouillant avec votre propre identifiant, Shieldra commence à envoyer des preuves et la position selon un horaire. L'incident se termine après six heures et s'arrête à 10 % de batterie, pour ne pas vider le téléphone qu'il sauve.
+Un arrachement confirmé verrouille l'écran immédiatement et ouvre une fenêtre que vous choisissez, de cinq à trente minutes. Si le téléphone n'est pas prouvé comme le vôtre en le déverrouillant avec votre propre identifiant, Shieldra commence à envoyer des preuves et la position selon un horaire. L'incident se termine après six heures et s'arrête à 10 % de batterie, pour ne pas vider le téléphone qu'il sauve.
 
 ■ QUATRE GARDIENS QUI AGISSENT SEULS
 • Gardien de verrouillage : les tentatives ratées atteignent la limite que vous fixez (deux par défaut) → l'événement est enregistré. Avec Pro, une photo est aussi prise avec la caméra avant. Shieldra ne lit jamais votre mot de passe et ne peut pas le changer.

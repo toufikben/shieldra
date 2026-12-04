@@ -26,9 +26,9 @@ import com.shieldra.domain.SecurityEventType
  *     thief running with the phone is not a subject worth photographing, and nothing is sent either
  *     (owner correction 2026-12-01: a message then only tells a thief standing over it that the phone
  *     reports, and spends the channel that should reach the owner later);
- *  2. a public demand notice, a repeating vibration and a loud alarm, re-armed at every check, for a
- *     window the owner himself chose — five or ten minutes — in which he proves ownership by
- *     unlocking the phone or by pressing the stop button in the app;
+ *  2. a public demand notice, a repeating vibration and, when the owner allowed sound, a loud alarm,
+ *     re-armed at every check, for a window the owner himself chose — five to thirty minutes — in
+ *     which he proves ownership by unlocking the phone or by pressing the stop button in the app;
  *  3. proof is instant: the runtime `ACTION_USER_PRESENT` receiver catches the unlock while the
  *     process lives, and the early checks (20 s, 60 s, 3 min, 5 min) catch it across process death;
  *  4. proof clears the whole incident and hands the periodic countdown back its chosen interval;
@@ -65,20 +65,38 @@ object SnatchCoordinator {
 
     /**
      * Starts the snatch response for a Motion the guard just confirmed, or joins the incident already
-     * open. Returns true when the snatch owns this event from here on — the caller must then not take
-     * its own capture, because the first evidence belongs to the ladder, not to the second of the theft.
-     *
-     * It refuses in three cases, and the caller then runs the ordinary base response: inside a fresh
-     * safe zone (that Motion is the owner at home), when the phone has no secure lock (there is nothing
-     * the owner could unlock to prove ownership — A-47 D8), and when the screen could not actually be
-     * locked (admin off or granted before force-lock). A demand nobody must unlock is not a challenge.
+     * open. The answer is three-valued (owner decision 2026-12-03): [SnatchPolicy.BeginOutcome.OWNED]
+     * means the snatch owns this event from here on and the caller must not take its own capture;
+     * [SnatchPolicy.BeginOutcome.NOT_APPLICABLE] means the owner switched the guard off or the phone
+     * is inside a known safe zone, so the ordinary response runs; and
+     * [SnatchPolicy.BeginOutcome.REFUSED] means the phone wanted to challenge but has no secure lock
+     * or could not close the screen. A refusal must stop the caller, because the ordinary response
+     * sends the alert at once — the one thing the proof window exists to prevent.
      */
     @Synchronized
-    fun begin(context: Context, eventId: String): Boolean {
+    fun begin(context: Context, eventId: String): SnatchPolicy.BeginOutcome {
         val app = context.applicationContext
         val settings = ProtectionSettingsStore(app).load()
-        if (!settings.armed || !settings.snatchLockEnabled) return false
-        if (ProtectionRuntime.quietInSafeZone(app)) return false
+        // Owner decision 2026-12-03: the safe-zone question is stricter here than the quiet rule.
+        // A stale inside reading, or a reading taken before the zone guard was switched off, still
+        // keeps the phone unlocked: doubt about being outside is not a reason to lock the owner's
+        // own home.
+        val outcome = SnatchPolicy.beginOutcome(
+            armed = settings.armed,
+            snatchLockEnabled = settings.snatchLockEnabled,
+            insideSafeZone = ProtectionRuntime.insideKnownSafeZone(app),
+            secureLock = keyguardIsSecure(app),
+        )
+        if (outcome != SnatchPolicy.BeginOutcome.OWNED) {
+            if (outcome == SnatchPolicy.BeginOutcome.REFUSED) {
+                Log.w(
+                    TAG,
+                    "the confirmed Motion is not challenged: the phone has no secure lock to prove " +
+                        "ownership with, so nothing is sent",
+                )
+            }
+            return outcome
+        }
         val store = SnatchStore(app)
         val existing = store.read()
         if (existing.active) {
@@ -95,20 +113,20 @@ object SnatchCoordinator {
                 store.write(current.copy(lockedAtMs = nowMs))
                 SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
             }
-            return true
-        }
-        if (!keyguardIsSecure(app)) {
-            Log.w(TAG, "the confirmed Motion is not challenged: the phone has no secure lock to prove ownership with")
-            return false
+            return SnatchPolicy.BeginOutcome.OWNED
         }
         if (DeviceScreenLock.now(app) != DeviceScreenLock.Outcome.LOCKED) {
-            Log.w(TAG, "the confirmed Motion is not challenged: the screen could not be locked, so no unlock can prove anything")
-            return false
+            Log.w(
+                TAG,
+                "the confirmed Motion is not challenged: the screen could not be locked, so no " +
+                    "unlock can prove anything and nothing is sent",
+            )
+            return SnatchPolicy.BeginOutcome.REFUSED
         }
         val nowMs = System.currentTimeMillis()
         // Owner decision 2026-12-01: the wait before the theft is taken as real is the cadence the
-        // owner chose for the escalating sends, not a second fixed figure. Five or ten minutes, and
-        // the 10% battery agreement still slows it to the longer step.
+        // owner chose for the escalating sends, not a second fixed figure. Five to thirty minutes,
+        // and the 10% battery agreement still slows it to the longest step.
         val proofWindowMs = SnatchPolicy.proofWindowMs(
             settings.snatchIntervalMinutes,
             BatteryLevel.percent(app),
@@ -131,9 +149,10 @@ object SnatchCoordinator {
         // Owner decision 2026-12-01: nothing leaves the phone at the moment of the grab. A thief is
         // still a few steps away, so a message then would only tell him the phone reports on him and
         // would spend the one channel that can still reach the owner later. The screen is closed, the
-        // demand is on it and the alarm is sounding: that is the whole response until the owner's own
-        // window runs out. Full evidence starts at that tick, at the cadence he picked.
-        soundAlarm(app)
+        // demand is on it and, when the owner allowed sound, the siren is sounding: that is the whole
+        // response until the owner's own window runs out. Full evidence starts at that tick, at the
+        // cadence he picked.
+        soundAlarm(app, settings.snatchSoundEnabled)
         SnatchReceiver.schedule(app, incident.nextDueAtMs)
         scheduleNextProofCheck(app, incident)
         Log.w(
@@ -141,7 +160,7 @@ object SnatchCoordinator {
             "a snatch was confirmed: the screen was locked and nothing was sent; ownership is due " +
                 "within ${proofWindowMs / 60_000L} minutes, with a check at 20 seconds",
         )
-        return true
+        return SnatchPolicy.BeginOutcome.OWNED
     }
 
     /**
@@ -232,7 +251,7 @@ object SnatchCoordinator {
                 // Bounded by what is left of the window, so a tick near its end cannot leave the
                 // vibration running past the escalation that follows it.
                 SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
-                soundAlarm(app)
+                soundAlarm(app, settings.snatchSoundEnabled)
                 SnatchReceiver.schedule(app, proofDueAt)
                 return
             }
@@ -288,9 +307,15 @@ object SnatchCoordinator {
         // steps away is reminded at 20 s, 60 s, 3 min and 5 min instead of hearing one beep and
         // finding evidence already sent. A check still never captures and never sends.
         if (SnatchPolicy.canProveByUnlock(current) && current.phase == SnatchPolicy.Phase.AWAITING_PROOF) {
-            runCatching { SnatchDemand.show(app, current, ProtectionSettingsStore(app).load()) }
+            // The owner's private settings may be unreadable before the first unlock after a reboot;
+            // the vibration and the notice still go, and the siren stays off because no stored choice
+            // can be read. The demand itself falls back to the public defaults in that case.
+            val settings = runCatching { ProtectionSettingsStore(app).load() }.getOrNull()
+            if (settings != null) {
+                runCatching { SnatchDemand.show(app, current, settings) }
+            }
             SnatchAlerts.proofWindow(app, SnatchPolicy.remainingProofMs(current, nowMs))
-            soundAlarm(app)
+            soundAlarm(app, settings?.snatchSoundEnabled == true)
         }
         scheduleNextProofCheck(app, current)
     }
@@ -495,7 +520,7 @@ object SnatchCoordinator {
             // The camera was not reachable; the message still leaves, and it says so.
             runCatching { AlertRuntime.alert(app, AlertKind.MOTION, eventId) }
         }
-        soundAlarm(app)
+        soundAlarm(app, settings.snatchSoundEnabled)
         SnatchAlerts.pulse(app)
         SnatchReceiver.schedule(app, escalated.nextDueAtMs)
         Log.w(
@@ -505,7 +530,12 @@ object SnatchCoordinator {
         )
     }
 
-    private fun soundAlarm(app: Context) {
+    /**
+     * Owner decision 2026-12-03: the siren is the owner's choice and off by default. The vibration
+     * and the notice carry the challenge either way; a phone with the choice off stays silent.
+     */
+    private fun soundAlarm(app: Context, enabled: Boolean) {
+        if (!enabled) return
         runCatching { Siren.start(app) }
         handler.postDelayed({ runCatching { Siren.stop(app) } }, SIREN_MS)
     }

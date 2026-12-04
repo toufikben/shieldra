@@ -302,5 +302,22 @@ object ProtectionRuntime {
         )
     }
 
+    /**
+     * Whether the phone is known to be inside one of the owner's zones, for the snatch guard only.
+     *
+     * Owner decision 2026-12-03: this question deliberately ignores the zone guard's switch and the
+     * reading's age. A stale reading is not proof of being outside, and switching the guard off must
+     * not turn the owner's own home into a place where a bump locks the phone. Only a reading that
+     * says outside — or no zone left to be inside of — allows the lock.
+     */
+    fun insideKnownSafeZone(context: Context): Boolean {
+        val app = context.applicationContext
+        val sample = ZoneStateStore(app).read() ?: return false
+        return SafeZoneQuietPolicy.blocksSnatch(
+            hasZones = ProtectionSettingsStore(app).safeZones().isNotEmpty(),
+            readingInside = sample.inside,
+        )
+    }
+
     private const val TAG: String = "ProtectionRuntime"
 }

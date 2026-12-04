@@ -26,6 +26,8 @@ class ProtectionSettingsSerializableTest {
             countdownIntervalMs = 90_000,
             motionResponse = ProtectionSettings.MotionResponse.GRACE_THEN_SIREN,
             motionGraceSeconds = 12,
+            snatchIntervalMinutes = 25,
+            snatchSoundEnabled = true,
             ownerContact = "owner@example.com",
             lostMessage = "Call me",
             geofenceEnabled = true,

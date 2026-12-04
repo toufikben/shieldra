@@ -28,6 +28,10 @@ object ProtectionChange {
             (old.liveTrackingEnabled && !new.liveTrackingEnabled) ||
             (old.dualCameraEnabled && !new.dualCameraEnabled) ||
             (old.audioEnabled && !new.audioEnabled) ||
+            // Owner decision 2026-12-03: the siren is optional, and turning it off makes the
+            // challenge easier to ignore, so it asks for the owner's screen lock like any other
+            // switch that lowers protection. Turning it on only adds noise.
+            (old.snatchSoundEnabled && !new.snatchSoundEnabled) ||
             (old.escalationEnabled && !new.escalationEnabled) ||
             (old.geofenceEnabled && !new.geofenceEnabled) ||
             (old.motionEnabled && !new.motionEnabled) ||

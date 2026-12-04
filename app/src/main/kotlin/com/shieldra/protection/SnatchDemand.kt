@@ -7,10 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Build
 import java.util.Locale
 
 /**
@@ -19,19 +16,20 @@ import java.util.Locale
  *
  * It is public on purpose: the person holding a stolen phone must be able to read, in Arabic, English
  * and French, that the phone was taken and how to reach its owner. It shows the countdown of the proof
- * window the owner chose (five or ten minutes) while ownership is unproven, and then the cadence of the
+ * window the owner chose (five to thirty minutes) while ownership is unproven, and then the cadence of the
  * evidence leaving the phone. The notice is ongoing — closing the app or swiping it away must not be how
  * a thief silences the story — and it is rebuilt at every ladder tick, so the text follows the phase
  * instead of freezing at the first minute.
  *
- * The channel is new (`shieldra_snatch_v1`): Android freezes a channel's sound and visibility at
- * creation, so an upgrade must not inherit an existing channel's quiet settings. The demand is the only
- * notification that is allowed on the lock screen with its real content; every other notice stays
- * SECRET (see [ProtectionService]).
+ * The channel is `shieldra_snatch_v2` (owner decision 2026-12-03): Android freezes a channel's sound
+ * and visibility at creation, and v1 carried the device's alarm tone. The sound is now [Siren]'s job,
+ * once and only when the owner asked for it, so the channel itself is silent and the notice never
+ * rings on its own. The demand is the only notification that is allowed on the lock screen with its
+ * real content; every other notice stays SECRET (see [ProtectionService]).
  */
 object SnatchDemand {
 
-    const val CHANNEL_ID = "shieldra_snatch_v1"
+    const val CHANNEL_ID = "shieldra_snatch_v2"
     const val NOTIFICATION_ID = 20_022
 
     private const val REQUEST_OPEN = 20_026
@@ -107,8 +105,6 @@ object SnatchDemand {
 
     private fun ensureChannel(app: Context, manager: NotificationManager) {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val alarm = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val channel = NotificationChannel(
             CHANNEL_ID,
             app.getString(com.shieldra.app.R.string.snatch_demand_channel),
@@ -118,15 +114,9 @@ object SnatchDemand {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             enableVibration(true)
             vibrationPattern = longArrayOf(0L, 600L, 400L, 600L, 1_200L)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && alarm != null) {
-                setSound(
-                    alarm,
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-            }
+            // The siren is the owner's switch and [Siren]'s job; a channel sound would ring again at
+            // every rebuild and would ignore that switch.
+            setSound(null, null)
         }
         manager.createNotificationChannel(channel)
     }

@@ -17,8 +17,9 @@ import kotlin.test.assertTrue
  * only at the owner's own lock threshold.
  *
  * Owner correction 2026-12-01: nothing leaves the phone while the proof window is open, and that
- * window is the cadence the owner picked (five or ten minutes) rather than a fixed ten. The tests
- * below state both, and the truth test in `app.docs` holds the two orderings in the coordinator.
+ * window is the cadence the owner picked rather than a fixed ten. Owner decision 2026-12-03 widens
+ * that choice to five-to-thirty minutes in five-minute steps. The tests below state both, and the
+ * truth test in `app.docs` holds the two orderings in the coordinator.
  */
 class SnatchPolicyTest {
 
@@ -65,17 +66,17 @@ class SnatchPolicyTest {
 
     @Test
     fun `the proof window is the cadence the owner chose`() {
-        // Owner decision 2026-12-01: "lock at once, then wait five or ten minutes - whichever I
-        // picked - before anything leaves". The window and the escalating cadence are one clock, so
-        // the two can never be told apart by the owner or drift apart in code.
+        // Owner decision 2026-12-01: "lock at once, then wait the cadence I picked before anything
+        // leaves". The window and the escalating cadence are one clock, so the two can never be told
+        // apart by the owner or drift apart in code.
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 80, charging = false))
         assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(10, 80, charging = false))
         // The 10% agreement still slows it, exactly as it slows the escalating cadence.
         assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = false))
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(5, 10, charging = true))
-        // Clamped to the two offered values, like every other read of the cadence.
+        // Clamped to the offered range, like every other read of the cadence.
         assertEquals(5 * 60_000L, SnatchPolicy.proofWindowMs(1, null, charging = false))
-        assertEquals(10 * 60_000L, SnatchPolicy.proofWindowMs(60, null, charging = false))
+        assertEquals(30 * 60_000L, SnatchPolicy.proofWindowMs(60, null, charging = false))
     }
 
     @Test
@@ -116,21 +117,21 @@ class SnatchPolicyTest {
     }
 
     @Test
-    fun `the ladder slows to ten minutes at the battery floor`() {
+    fun `the ladder slows to the longest step at the battery floor`() {
         // The owner's five minutes, while the phone has power to spare or is on a charger.
         assertEquals(5 * 60_000L, SnatchPolicy.intervalMs(5, 80, charging = false))
         assertEquals(5 * 60_000L, SnatchPolicy.intervalMs(5, 10, charging = true))
         // At the agreed floor, unplugged, the longest step wins so the last percent is not spent on a burst.
-        assertEquals(10 * 60_000L, SnatchPolicy.intervalMs(5, 10, charging = false))
-        assertEquals(10 * 60_000L, SnatchPolicy.intervalMs(5, 3, charging = false))
-        // The owner's ten minutes stays ten when the battery is healthy.
+        assertEquals(30 * 60_000L, SnatchPolicy.intervalMs(5, 10, charging = false))
+        assertEquals(30 * 60_000L, SnatchPolicy.intervalMs(5, 3, charging = false))
+        // A longer choice is kept when the battery is healthy.
         assertEquals(10 * 60_000L, SnatchPolicy.intervalMs(10, 80, charging = false))
     }
 
     @Test
-    fun `the cadence is clamped to the two offered values`() {
+    fun `the cadence is clamped to the offered range`() {
         assertEquals(5 * 60_000L, SnatchPolicy.intervalMs(1, null, charging = false))
-        assertEquals(10 * 60_000L, SnatchPolicy.intervalMs(60, null, charging = false))
+        assertEquals(30 * 60_000L, SnatchPolicy.intervalMs(60, null, charging = false))
     }
 
     @Test
@@ -185,7 +186,8 @@ class SnatchPolicyTest {
         assertEquals(start + 60_000L, SnatchPolicy.nextProofCheckMs(incident, start + 20_000L))
         assertEquals(start + 180_000L, SnatchPolicy.nextProofCheckMs(incident, start + 60_000L))
         assertEquals(start + 300_000L, SnatchPolicy.nextProofCheckMs(incident, start + 180_000L))
-        // The checks are spent before the window ends; the tenth-minute ladder tick is the ceiling.
+        // The checks are spent before the window ends; the ladder tick at the end of the window is
+        // the ceiling, and the checks themselves stop at five minutes.
         assertNull(SnatchPolicy.nextProofCheckMs(incident, start + 300_000L))
     }
 

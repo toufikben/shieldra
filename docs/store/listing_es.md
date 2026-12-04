@@ -12,7 +12,7 @@ Shieldra es el guardián que se queda en tu teléfono cuando tú no estás delan
 Lo instalas, activas la protección una vez y luego lo olvidas — hasta que lo necesitas. En ese momento ya ha registrado lo que pasó y te ha enviado lo suficiente para decidir.
 
 ■ PROTECCIÓN CONTRA ARREBATO
-Un arrebato confirmado bloquea la pantalla de inmediato y abre una ventana de diez minutos. Si el teléfono no queda probado como tuyo al desbloquearlo con tu propia credencial, Shieldra empieza a enviar pruebas y ubicación según un plan. El incidente termina a las seis horas y se detiene al 10 % de batería, para no agotar el teléfono que intenta salvar.
+Un arrebato confirmado bloquea la pantalla de inmediato y abre una ventana que tú eliges, de cinco a treinta minutos. Si el teléfono no queda probado como tuyo al desbloquearlo con tu propia credencial, Shieldra empieza a enviar pruebas y ubicación según un plan. El incidente termina a las seis horas y se detiene al 10 % de batería, para no agotar el teléfono que intenta salvar.
 
 ■ CUATRO GUARDIANES QUE ACTÚAN SOLOS
 • Guardián de bloqueo: los intentos fallidos de desbloqueo llegan al límite que fijes (dos por defecto) → el evento queda registrado. Con Pro además se toma una foto con la cámara frontal. Shieldra nunca lee tu contraseña y no puede cambiarla.

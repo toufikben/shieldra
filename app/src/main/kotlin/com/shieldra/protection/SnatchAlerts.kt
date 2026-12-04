@@ -12,7 +12,7 @@ import android.os.VibratorManager
  * The part of a snatch the owner feels (A-46): a vibration pattern that runs for the whole proof
  * window, and a short pulse at every escalating send.
  *
- * Owner correction 2026-12-01: the window is the owner's own cadence (five or ten minutes), passed in by
+ * Owner correction 2026-12-01: the window is the owner's own cadence (five to thirty minutes), passed in by
  * the caller, and the pattern repeats for what is left of it instead of guessing. The pattern is handed
  * to the platform once and then cancelled by a delayed message, so it keeps going while the app is doing
  * other work; a process that dies stops it by dying, which is still a finite outcome rather than a phone

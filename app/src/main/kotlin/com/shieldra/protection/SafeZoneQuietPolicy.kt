@@ -25,4 +25,16 @@ object SafeZoneQuietPolicy {
         readingFresh: Boolean,
         inside: Boolean,
     ): Boolean = geofenceEnabled && hasZones && readingFresh && inside
+
+    /**
+     * The stricter question the snatch guard asks (owner decision 2026-12-03): may this phone be
+     * locked? A reading that says "inside a zone I still know" is enough to answer no, even when the
+     * reading is older than the quiet rule trusts or the zone guard was switched off after it was
+     * taken. The owner would rather miss a lock at home than have a thief's grab lock the phone in
+     * the owner's own hands; and an aged reading is not evidence of being outside.
+     *
+     * No zones, or a reading that says outside, allows the lock. Pure, so both sides are stated.
+     */
+    fun blocksSnatch(hasZones: Boolean, readingInside: Boolean): Boolean =
+        hasZones && readingInside
 }

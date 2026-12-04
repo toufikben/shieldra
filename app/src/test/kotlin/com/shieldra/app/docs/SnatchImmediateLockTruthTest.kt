@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
  *    the screen locked, which told a thief a few steps away that the phone reports on him and spent
  *    the channel that should have reached the owner later. The screen closes, the demand sits on it
  *    and the alarm sounds; the evidence starts only when the owner's own window runs out, and that
- *    window is the cadence he chose (five or ten minutes), not a second fixed number.
+ *    window is the cadence he chose (five to thirty minutes), not a second fixed number.
  *
  * Both are statements about where a call sits in a sequence, which is exactly what a source check can
  * hold still: `SnatchPolicy` is pure and tested, these two are the ordering.
@@ -92,7 +92,7 @@ class SnatchImmediateLockTruthTest {
     fun `the phone keeps demanding proof while the window is open`() {
         val tick = body(coordinator, "fun onTick(")
         assertTrue(
-            tick.contains("soundAlarm(app)") && tick.contains("SnatchAlerts.proofWindow(app"),
+            tick.contains("soundAlarm(app") && tick.contains("SnatchAlerts.proofWindow(app"),
             "a tick inside the proof window no longer re-arms the alarm and the vibration, so an owner " +
                 "a few steps away hears one beep and comes back to evidence already sent",
         )
@@ -106,7 +106,7 @@ class SnatchImmediateLockTruthTest {
         )
         val check = body(coordinator, "fun onCheck(")
         assertTrue(
-            check.contains("soundAlarm(app)"),
+            check.contains("soundAlarm(app"),
             "the early checks no longer re-raise the alarm, so the reminders at 20 s, 60 s, 3 min and " +
                 "5 min are gone",
         )

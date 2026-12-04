@@ -10,7 +10,7 @@
 Shieldra ist der Wächter, der auf deinem Telefon bleibt, wenn du nicht davor sitzt. Du schaltest den Schutz einmal ein und vergisst ihn — bis du ihn brauchst. In diesem Moment hat er bereits aufgezeichnet, was passiert ist, und dir genug geschickt, um zu entscheiden.
 
 ■ SCHUTZ GEGEN ENTREISSEN
-Ein bestätigtes Entreißen sperrt den Bildschirm sofort und öffnet ein Zeitfenster von zehn Minuten. Wird das Telefon nicht durch Entsperren mit deinem eigenen Schlüssel als deines bewiesen, beginnt Shieldra, Beweise und Standort nach Zeitplan zu senden. Der Vorfall endet nach sechs Stunden und stoppt bei 10 % Akku, damit er das Telefon nicht leerzieht, das er retten soll.
+Ein bestätigtes Entreißen sperrt den Bildschirm sofort und öffnet ein Zeitfenster deiner Wahl von fünf bis dreißig Minuten. Wird das Telefon nicht durch Entsperren mit deinem eigenen Schlüssel als deines bewiesen, beginnt Shieldra, Beweise und Standort nach Zeitplan zu senden. Der Vorfall endet nach sechs Stunden und stoppt bei 10 % Akku, damit er das Telefon nicht leerzieht, das er retten soll.
 
 ■ VIER WÄCHTER, DIE SELBSTSTÄNDIG ARBEITEN
 • Sperrwächter: falsche Entsperrversuche erreichen die von dir gesetzte Grenze (standardmäßig zwei) → das Ereignis wird aufgezeichnet. Mit Pro wird zusätzlich ein Foto mit der Frontkamera aufgenommen. Shieldra liest dein Passwort nie und kann es nicht ändern.

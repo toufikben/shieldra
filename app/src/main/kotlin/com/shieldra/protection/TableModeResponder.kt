@@ -34,10 +34,12 @@ import com.shieldra.domain.SecurityEventType
  *
  * A-46 (owner decision 2026-11-10) puts one more arm in front of that: a confirmed Motion that also
  * carries the measured snatch signature (A-47 D3) is treated as a snatch outside a safe zone, and
- * [SnatchCoordinator] locks the screen and opens the owner's ten-minute proof window. When it takes the
- * event, no photo or fix is taken here — evidence starts when the window ends — so this responder
- * returns instead of capturing. Movement without the signature, inside a safe zone, or with the snatch
- * guard switched off, keeps the evidence-only response below exactly as it was.
+ * [SnatchCoordinator] locks the screen and opens the owner's proof window. When it takes the event,
+ * no photo or fix is taken here — evidence starts when the window ends — so this responder returns
+ * instead of capturing. Movement without the signature, inside a safe zone, or with the snatch guard
+ * switched off keeps the evidence-only response below exactly as it was. A challenge the phone cannot
+ * open (no secure lock, no permission to close the screen) is a third case: it stops silently instead
+ * of sending the immediate alert the window exists to prevent.
  */
 object TableModeResponder {
     private const val TAG = "TableModeResponder"
@@ -58,8 +60,24 @@ object TableModeResponder {
         // known, never after the owner's response plan has waited. The grace window exists so that
         // picking your own phone up does nothing; a measured snatch is the opposite case, and making
         // it wait up to thirty seconds is thirty seconds with the screen open in a thief's hand.
-        if (snatchSignature && !ProtectionRuntime.quietInSafeZone(app) && SnatchCoordinator.begin(app, eventId)) {
-            return
+        //
+        // Owner decision 2026-12-03: the answer is three-valued. A phone that wanted to challenge but
+        // could not (no secure lock, no force-lock permission) must stop here; falling through to the
+        // response plan sends the alert at once, which is exactly what the proof window prevents.
+        if (snatchSignature) {
+            when (SnatchCoordinator.begin(app, eventId)) {
+                SnatchPolicy.BeginOutcome.OWNED -> return
+                SnatchPolicy.BeginOutcome.REFUSED -> {
+                    Log.w(
+                        TAG,
+                        "the snatch challenge was refused: the screen could not be closed or no " +
+                            "credential can prove ownership, so nothing is sent",
+                    )
+                    return
+                }
+
+                SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+            }
         }
         val settings = ProtectionSettingsStore(app).load()
         val plan = MotionResponsePlan.of(settings.motionResponse)
@@ -120,14 +138,32 @@ object TableModeResponder {
         // read at fire time, after any grace window, so a phone that has left the zone by then is loud
         // again; the capture below still runs, because the event and its photo remain evidence.
         val quiet = ProtectionRuntime.quietInSafeZone(context)
-        // A-46: outside a fresh safe zone a confirmed Motion that carried the measured snatch
+        // A-46: outside a known safe zone a confirmed Motion that carried the measured snatch
         // signature (A-47 D3) is a snatch. The coordinator locks the screen and owns the event from
         // here; the camera waits, because a thief running with the phone is not a subject worth
         // photographing at the second of the theft. This is asked before the siren on purpose (owner
         // decision 2026-12-01): the grab is answered by closing the screen, and the alarm that comes
         // with the challenge is the coordinator's own, so a snatch never spends the response plan's
         // siren before the screen is shut.
-        if (snatchSignature && !quiet && SnatchCoordinator.begin(context, eventId)) return
+        //
+        // Owner decision 2026-12-03: a refusal is not a fall-through. If the challenge wanted to open
+        // and could not, the phone sends nothing at all; the alternative is the immediate alert the
+        // proof window exists to prevent.
+        if (snatchSignature) {
+            when (SnatchCoordinator.begin(context, eventId)) {
+                SnatchPolicy.BeginOutcome.OWNED -> return
+                SnatchPolicy.BeginOutcome.REFUSED -> {
+                    Log.w(
+                        TAG,
+                        "the delayed snatch challenge was refused: nothing is sent instead of an " +
+                            "immediate alert",
+                    )
+                    return
+                }
+
+                SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+            }
+        }
         if (siren && !quiet) {
             // The bound lives inside Siren, not in a handler here: a posted stop dies with the
             // process, while the alarm stream keeps sounding. Siren.scheduleAutoStop survives it.

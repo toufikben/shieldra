@@ -5,10 +5,10 @@ package com.shieldra.protection
  *
  * A confirmed Motion while protection is armed is treated as a snatch until its owner proves
  * otherwise: the screen is locked at once and nothing leaves the phone, and for the window the owner
- * chose (five or ten minutes) the phone asks — visibly, audibly and with vibration, again at every
- * check — for that proof. Unlocking with the owner's own credential (or pressing the stop button inside
- * the app) is the proof: it clears the whole incident and gives the periodic signal back its chosen
- * interval.
+ * chose (five to thirty minutes, in five-minute steps) the phone asks — visibly, audibly when the
+ * owner allowed sound, and with vibration, again at every check — for that proof. Unlocking with the
+ * owner's own credential (or pressing the stop button inside the app) is the proof: it clears the
+ * whole incident and gives the periodic signal back its chosen interval.
  *
  * A-47 makes that proof immediate rather than a window-long wait: the moment the keyguard goes away in
  * a live process the runtime receiver proves ownership, and early checkpoints (20 s, 60 s, 3 min and
@@ -18,7 +18,7 @@ package com.shieldra.protection
  *
  * No proof inside the window is a theft, and waiting for a wrong PIN first would be waiting for the
  * thief's kindness. The ladder therefore escalates when that window ends and then sends full evidence
- * (photo and fix) at the owner's chosen cadence, five or ten minutes, until the phone enters a safe
+ * (photo and fix) at the owner's chosen cadence, five to thirty minutes, until the phone enters a safe
  * zone or proves ownership. A wrong PIN, when it happens, only accelerates the same ladder, and only at
  * the owner's own lock threshold (A-47).
  *
@@ -33,18 +33,19 @@ object SnatchPolicy {
 
     /**
      * The longest proof window, and the longest cadence an owner can choose. It is no longer the
-     * window itself: the owner's rule (2026-12-01) is "lock at once, then wait five or ten minutes —
-     * whichever I picked — before anything leaves", so [proofWindowMs] hands back the chosen cadence.
-     * The constant stays because an incident still needs a ceiling when nothing else is readable.
+     * window itself: the owner's rule (2026-12-01) is "lock at once, then wait the cadence I picked
+     * before anything leaves", so [proofWindowMs] hands back the chosen cadence. The constant stays
+     * because an incident still needs a ceiling when nothing else is readable.
      */
-    const val PROOF_WINDOW_MS = 10 * 60_000L
+    const val PROOF_WINDOW_MS = 30 * 60_000L
 
     /**
      * How long the phone waits for proof before the theft is taken as real: exactly the cadence the
-     * owner chose for the escalating sends, never a second, longer figure. Five or ten minutes, and
-     * the ten-percent battery agreement still slows it to the longer step. This is the owner's fix
-     * for "it sent the alert the moment it was grabbed" (2026-12-01): the two halves of one incident
-     * now share one clock, so nothing leaves before the window the owner picked has run out.
+     * owner chose for the escalating sends, never a second, longer figure. Five to thirty minutes in
+     * five-minute steps, and the ten-percent battery agreement still slows it to the longest step.
+     * This is the owner's fix for "it sent the alert the moment it was grabbed" (2026-12-01): the two
+     * halves of one incident now share one clock, so nothing leaves before the window the owner picked
+     * has run out.
      */
     fun proofWindowMs(configuredMinutes: Int, batteryPercent: Int?, charging: Boolean): Long =
         intervalMs(configuredMinutes, batteryPercent, charging)
@@ -57,13 +58,13 @@ object SnatchPolicy {
      */
     private val PROOF_CHECKPOINTS_MS = longArrayOf(20_000L, 60_000L, 3 * 60_000L, 5 * 60_000L)
 
-    /** The owner's two cadence choices for the escalating ladder. */
+    /** The owner's cadence choices for the escalating ladder. */
     const val MIN_INTERVAL_MINUTES = 5
-    const val MAX_INTERVAL_MINUTES = 10
+    const val MAX_INTERVAL_MINUTES = 30
     const val DEFAULT_INTERVAL_MINUTES = 5
 
-    /** The same two choices, in the order a screen offers them. */
-    val CHOICES_MINUTES = listOf(MIN_INTERVAL_MINUTES, MAX_INTERVAL_MINUTES)
+    /** The same choices, in the order a screen offers them (owner decision 2026-12-03). */
+    val CHOICES_MINUTES = listOf(5, 10, 15, 20, 25, 30)
 
     /** At or below this level, unplugged, the ladder slows down (the 10% agreement in A-33). */
     const val BATTERY_FLOOR_PERCENT = 10
@@ -78,6 +79,34 @@ object SnatchPolicy {
     const val UNLOCK_PROOF_GRACE_MS = 15_000L
 
     enum class Phase { IDLE, AWAITING_PROOF, ESCALATING }
+
+    /**
+     * The three answers to "does this confirmed Motion become a snatch?".
+     *
+     * [NOT_APPLICABLE] is the owner's own choice: the guard is off, or the phone is inside a place
+     * marked safe. The ordinary Motion response then runs as before.
+     *
+     * [REFUSED] is a challenge the phone wanted to open but cannot: no secure lock to prove ownership
+     * with, or no permission to close the screen. The caller must stop there and send nothing — the
+     * ordinary response sends at once, which is exactly what the proof window exists to prevent.
+     */
+    enum class BeginOutcome { OWNED, NOT_APPLICABLE, REFUSED }
+
+    /**
+     * The pure half of [SnatchCoordinator.begin]. The lock permission is checked after this, because
+     * only an attempt can tell whether the screen actually closed; a refused attempt is [REFUSED] too.
+     */
+    fun beginOutcome(
+        armed: Boolean,
+        snatchLockEnabled: Boolean,
+        insideSafeZone: Boolean,
+        secureLock: Boolean,
+    ): BeginOutcome = when {
+        !armed || !snatchLockEnabled -> BeginOutcome.NOT_APPLICABLE
+        insideSafeZone -> BeginOutcome.NOT_APPLICABLE
+        !secureLock -> BeginOutcome.REFUSED
+        else -> BeginOutcome.OWNED
+    }
 
     /**
      * One snatch, as it has to survive a dead process and a reboot: the phase, when it started, when
@@ -200,7 +229,7 @@ object SnatchPolicy {
         (incident.startedAtMs + incident.proofWindowMs - nowMs).coerceAtLeast(0L)
 
     /**
-     * How far apart the escalating sends are. The owner's choice is clamped to the two offered values;
+     * How far apart the escalating sends are. The owner's choice is clamped to the offered values;
      * at or below the battery floor, unplugged, the longest step wins so the last percent is not spent
      * on a burst.
      */

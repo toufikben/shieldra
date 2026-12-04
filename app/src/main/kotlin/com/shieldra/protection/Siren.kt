@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -12,8 +11,14 @@ import android.util.Log
 
 /**
  * A loud alarm for table mode (A-33): when the phone is lifted from where the owner set it down, an
- * option is to scare the thief off. It plays the device's alarm tone on the ALARM stream, looping,
- * and raises that stream to its maximum for the duration — so a silenced ringer does not mute it.
+ * option is to scare the thief off. It plays a generated siren on the ALARM stream, looping, and
+ * raises that stream to its maximum for the duration — so a silenced ringer does not mute it.
+ *
+ * Owner decision 2026-12-03: the tone is generated (`res/raw/snatch_siren.wav`) instead of the
+ * phone's default alarm ringtone, which was often so quiet that the siren promised by the product
+ * text could barely be heard. The generated sweep is loud by construction and independent of what
+ * the owner picked as a ringtone.
+ *
  * It is process-wide and idempotent: starting twice does nothing, and stopping restores the volume.
  *
  * An optional max duration on [start] bounds how long it may sound: when it elapses the siren stops
@@ -39,20 +44,23 @@ object Siren {
                 previousVolume = it.getStreamVolume(AudioManager.STREAM_ALARM)
                 it.setStreamVolume(AudioManager.STREAM_ALARM, it.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
             }
-            val uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE)
+            val tone = context.resources.openRawResourceFd(com.shieldra.app.R.raw.snatch_siren)
                 ?: return
-            player = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                setDataSource(context, uri)
-                isLooping = true
-                prepare()
-                start()
+            try {
+                player = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    )
+                    setDataSource(tone.fileDescriptor, tone.startOffset, tone.length)
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+            } finally {
+                runCatching { tone.close() }
             }
             scheduleAutoStop(context.applicationContext, maxMs)
         }.onFailure {
