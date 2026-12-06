@@ -295,7 +295,13 @@ class MotionMonitoringService : Service(), MotionMonitor {
                 // The row was written above; that is the evidence. Inside a fresh safe zone the local
                 // "recorded" notice is the nuisance the owner removed (2026-11-08), so the owner's own
                 // phone stays quiet while the event and its capture still happen.
-                if (!com.shieldra.protection.ProtectionRuntime.quietInSafeZone(applicationContext)) {
+                // A stale inside reading, or a reading taken before the zone guard was switched
+                // off, still means the owner is home: the notice stays quiet exactly as the response
+                // path does (TableModeResponder asks both questions). A fresh outside reading is the
+                // only case that announces.
+                val quiet = com.shieldra.protection.ProtectionRuntime.quietInSafeZone(applicationContext)
+                val knownSafe = com.shieldra.protection.ProtectionRuntime.insideKnownSafeZone(applicationContext)
+                if (!quiet && !knownSafe) {
                     LocalEventNotifier(applicationContext).postRecordedAlert(
                         eventId = recordedId,
                         statusLabel = getString(com.shieldra.app.R.string.status_recorded),
