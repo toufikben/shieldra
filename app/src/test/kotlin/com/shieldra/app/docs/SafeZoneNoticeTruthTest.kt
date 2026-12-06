@@ -57,17 +57,17 @@ class SafeZoneNoticeTruthTest {
         assertTrue(at > 0)
         val guard = guardBefore(monitor, "postRecordedAlert(")
 
-        // The order matters: both questions are read before the notice, and the notice runs only when
-        // neither says quiet.
-        val quietAt = guard.indexOf("quietInSafeZone(")
+        // The order matters: both questions are read before the notice.
+        val quietGuard = guard.indexOf("if (!com.shieldra.protection.ProtectionRuntime.quietInSafeZone(applicationContext)) {")
         val knownAt = guard.indexOf("insideKnownSafeZone(")
+        val knownHold = guard.indexOf("if (!knownSafe)")
         assertTrue(
-            quietAt >= 0 && knownAt >= 0,
-            "both zone questions must be read before the notice",
+            quietGuard >= 0,
+            "the freshness rule must gate the notice itself, not merely be read somewhere above it",
         )
         assertTrue(
-            guard.contains("&&") || guard.contains("||"),
-            "the two zone answers are not joined into one condition before the notice",
+            knownAt >= 0 && knownHold > knownAt,
+            "the known-safe answer must gate the notice, not just be read and ignored",
         )
     }
 }

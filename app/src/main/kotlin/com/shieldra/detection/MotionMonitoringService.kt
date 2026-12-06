@@ -299,14 +299,15 @@ class MotionMonitoringService : Service(), MotionMonitor {
                 // off, still means the owner is home: the notice stays quiet exactly as the response
                 // path does (TableModeResponder asks both questions). A fresh outside reading is the
                 // only case that announces.
-                val quiet = com.shieldra.protection.ProtectionRuntime.quietInSafeZone(applicationContext)
                 val knownSafe = com.shieldra.protection.ProtectionRuntime.insideKnownSafeZone(applicationContext)
-                if (!quiet && !knownSafe) {
-                    LocalEventNotifier(applicationContext).postRecordedAlert(
-                        eventId = recordedId,
-                        statusLabel = getString(com.shieldra.app.R.string.status_recorded),
-                        title = getString(com.shieldra.app.R.string.notification_motion_event_title),
-                    )
+                if (!com.shieldra.protection.ProtectionRuntime.quietInSafeZone(applicationContext)) {
+                    if (!knownSafe) {
+                        LocalEventNotifier(applicationContext).postRecordedAlert(
+                            eventId = recordedId,
+                            statusLabel = getString(com.shieldra.app.R.string.status_recorded),
+                            title = getString(com.shieldra.app.R.string.notification_motion_event_title),
+                        )
+                    }
                 }
             }
             is MotionConfirmation.Rejected ->
