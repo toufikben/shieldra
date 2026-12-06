@@ -158,7 +158,7 @@
     <string name="protection_arm">تفعيل الحماية</string>
     <string name="protection_disarm">إيقاف الحماية</string>
     <string name="protection_plan_title">الخطة</string>
-    <string name="protection_plan_desc">المجاني يرسل الموقع بالبريد فقط. المدفوع يفتح الصور والصوت وتلغرام والعد التنازلي والتتبّع والتحكم عن بُعد.</string>
+    <string name="protection_plan_desc">المجاني يرسل الموقع وصورة الكاميرا الأمامية بالبريد. المدفوع يفتح الكاميرا الخلفية والصوت وتلغرام والعد التنازلي والتتبّع والتحكم عن بُعد.</string>
     <string name="protection_plan_free">مجاني</string>
     <string name="protection_plan_premium">مدفوع</string>
     <string name="protection_permissions_title">الأذونات</string>
@@ -656,13 +656,13 @@
     <string name="pro_pill">برو</string>
     <string name="pro_title">Shieldra برو</string>
     <string name="pro_tagline">حماية كاملة: كل أنواع الأدلّة وكل القنوات.</string>
-    <string name="pro_feature_photos">صور من الكاميرتين الأمامية والخلفية</string>
+    <string name="pro_feature_photos">صورة المحيط بالكاميرا الخلفية</string>
     <string name="pro_feature_audio">تسجيل صوتي قصير لما حول الهاتف</string>
     <string name="pro_feature_telegram">تنبيهات تلغرام فورية</string>
     <string name="pro_feature_remote">أوامر عن بُعد من محادثة تلغرام الخاصة بك</string>
     <string name="pro_feature_tracking">مسار موقع مباشر بعد الحادثة</string>
     <string name="pro_feature_countdown">إشارة دورية ووضع الطاولة</string>
-    <string name="pro_free_note">الخطة المجانية ترسل موقعك بالبريد. برو يضيف كل ما سبق.</string>
+    <string name="pro_free_note">الخطة المجانية ترسل موقعك وصورة من الكاميرا الأمامية بالبريد. برو يضيف كل ما سبق.</string>
     <string name="pro_plan_yearly">سنوي</string>
     <string name="pro_plan_monthly">شهري</string>
     <string name="pro_price_per_year">%1$s / سنة</string>

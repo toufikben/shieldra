@@ -4,15 +4,16 @@ package com.shieldra.billing
 enum class Tier { FREE, PREMIUM }
 
 /**
- * What each plan may use (owner decision, 2026-10-13): the free plan gets location by email only;
- * the paid plan gets everything — photos from both cameras, audio, Telegram, the countdown, live
- * tracking and remote commands. Pure, so the split is unit-tested and every enforcement point asks
- * the same question.
+ * What each plan may use (owner decision, 2026-12-05: the free plan keeps the location **and** the
+ * front-camera photo - a pin with no face is half the evidence - while everything else stays Pro).
+ * The free plan: location by email plus the front-camera photo. The paid plan: the back camera,
+ * audio, Telegram, the countdown, live tracking and remote commands. Pure, so the split is
+ * unit-tested and every enforcement point asks the same question.
  */
 object TierGate {
     fun allowsEmail(tier: Tier): Boolean = true
     fun allowsLocation(tier: Tier): Boolean = true
-    fun allowsPhoto(tier: Tier): Boolean = tier == Tier.PREMIUM
+    fun allowsPhoto(tier: Tier): Boolean = true
     fun allowsBackCamera(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsAudio(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsTelegram(tier: Tier): Boolean = tier == Tier.PREMIUM

@@ -172,7 +172,7 @@
     <string name="protection_arm">Arm protection</string>
     <string name="protection_disarm">Disarm protection</string>
     <string name="protection_plan_title">Plan</string>
-    <string name="protection_plan_desc">Free sends a location by email only. Premium unlocks photos, audio, Telegram, countdown, tracking and remote control.</string>
+    <string name="protection_plan_desc">Free sends your location and a front-camera photo by email. Premium unlocks the back camera, audio, Telegram, countdown, tracking and remote control.</string>
     <string name="protection_plan_free">Free</string>
     <string name="protection_plan_premium">Premium</string>
     <string name="protection_permissions_title">Permissions</string>
@@ -688,13 +688,13 @@
     <string name="pro_pill">Pro</string>
     <string name="pro_title">Shieldra Pro</string>
     <string name="pro_tagline">Full protection: every evidence type, every channel.</string>
-    <string name="pro_feature_photos">Photos from the front and back cameras</string>
+    <string name="pro_feature_photos">The back-camera photo of your surroundings</string>
     <string name="pro_feature_audio">A short audio recording of the surroundings</string>
     <string name="pro_feature_telegram">Instant Telegram alerts</string>
     <string name="pro_feature_remote">Remote commands from your own Telegram chat</string>
     <string name="pro_feature_tracking">Live location trail after an incident</string>
     <string name="pro_feature_countdown">Periodic signal and table mode</string>
-    <string name="pro_free_note">The free plan sends your location by email. Pro adds everything above.</string>
+    <string name="pro_free_note">The free plan sends your location and a front-camera photo by email. Pro adds everything above.</string>
     <string name="pro_plan_yearly">Yearly</string>
     <string name="pro_plan_monthly">Monthly</string>
     <string name="pro_price_per_year">%1$s / year</string>

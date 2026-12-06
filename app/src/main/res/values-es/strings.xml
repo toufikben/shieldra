@@ -171,7 +171,7 @@
     <string name="protection_arm">Protección del brazo</string>
     <string name="protection_disarm">Protección de desarmado</string>
     <string name="protection_plan_title">Plan</string>
-    <string name="protection_plan_desc">Gratis envía una ubicación solo por correo electrónico. Premium desbloquea fotos, audio, Telegram, cuenta regresiva, seguimiento y control remoto.</string>
+    <string name="protection_plan_desc">Gratis envía la ubicación y una foto de la cámara frontal por correo electrónico. Premium desbloquea la cámara trasera, el audio, Telegram, la cuenta regresiva, el seguimiento y el control remoto.</string>
     <string name="protection_plan_free">Gratis</string>
     <string name="protection_plan_premium">De primera calidad</string>
     <string name="protection_permissions_title">Permisos</string>
@@ -683,13 +683,13 @@
     <string name="pro_pill">Pro</string>
     <string name="pro_title">Escudo Pro</string>
     <string name="pro_tagline">Protección total: cada tipo de evidencia, cada canal.</string>
-    <string name="pro_feature_photos">Fotos de las cámaras frontal y trasera.</string>
+    <string name="pro_feature_photos">La foto del entorno con la cámara trasera</string>
     <string name="pro_feature_audio">Una breve grabación de audio del entorno.</string>
     <string name="pro_feature_telegram">Alertas instantáneas de Telegram</string>
     <string name="pro_feature_remote">Comandos remotos desde tu propio chat de Telegram</string>
     <string name="pro_feature_tracking">Rastreo de ubicación en vivo después de un incidente</string>
     <string name="pro_feature_countdown">Modo de señal periódica y tabla.</string>
-    <string name="pro_free_note">El plan gratuito envía su ubicación por correo electrónico. Pro agrega todo lo anterior.</string>
+    <string name="pro_free_note">El plan gratuito envía su ubicación y una foto de la cámara frontal por correo electrónico. Pro agrega todo lo anterior.</string>
     <string name="pro_plan_yearly">Anual</string>
     <string name="pro_plan_monthly">Mensual</string>
     <string name="pro_price_per_year">%1$s / año</string>

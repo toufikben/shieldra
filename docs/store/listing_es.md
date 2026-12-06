@@ -15,7 +15,7 @@ Lo instalas, activas la protección una vez y luego lo olvidas — hasta que lo 
 Un arrebato confirmado bloquea la pantalla de inmediato y abre una ventana que tú eliges, de cinco a treinta minutos. Si el teléfono no queda probado como tuyo al desbloquearlo con tu propia credencial, Shieldra empieza a enviar pruebas y ubicación según un plan. El incidente termina a las seis horas y se detiene al 10 % de batería, para no agotar el teléfono que intenta salvar.
 
 ■ CUATRO GUARDIANES QUE ACTÚAN SOLOS
-• Guardián de bloqueo: los intentos fallidos de desbloqueo llegan al límite que fijes (dos por defecto) → el evento queda registrado. Con Pro además se toma una foto con la cámara frontal. Shieldra nunca lee tu contraseña y no puede cambiarla.
+• Guardián de bloqueo: los intentos fallidos de desbloqueo llegan al límite que fijes (dos por defecto) → el evento queda registrado. Además se toma una foto con la cámara frontal. Shieldra nunca lee tu contraseña y no puede cambiarla.
 • Guardián de movimiento: el sensor detecta que el teléfono se levanta o se lleva mientras la protección está armada → registrado; con el bloqueo del arranque activado y fuera de una zona segura, la pantalla se bloquea de inmediato y no se envía nada mientras Shieldra solicita tu prueba durante 5 a 30 minutos y luego escala. Dentro de una zona segura registra sin mensaje.
 • Guardián de SIM: la tarjeta SIM se cambia → registrado y avisado. La referencia es el conjunto de SIM presentes cuando activaste la protección.
 • Guardián de batería: la batería baja al 10 % → registrado antes de que el teléfono se apague.
@@ -43,7 +43,7 @@ Android suspende el trabajo en segundo plano: Doze, la detención forzada y algu
 
 ■ PLANES
 Gratis: historial de eventos, guardián de bloqueo, guardián de movimiento, guardián de SIM, guardián de batería, alertas por correo y ubicación.
-Pro: captura con cámara frontal y trasera, grabación de audio, Telegram, la cuenta atrás, seguimiento en vivo, comandos remotos y borrado remoto. Una suscripción a través de Google Play, sin cuenta adicional.
+Pro: captura con cámara trasera, grabación de audio, Telegram, la cuenta atrás, seguimiento en vivo, comandos remotos y borrado remoto. Una suscripción a través de Google Play, sin cuenta adicional.
 
 ■ LOS PERMISOS SE PIDEN CUANDO HACEN FALTA
 Ningún paquete de permisos al primer arranque. Cámara, ubicación y estado del teléfono se piden en el primer uso de la función, con una razón clara antes del diálogo de Android. Puedes negarte: la app sigue con lo que puede hacer y te dice qué no pudo.

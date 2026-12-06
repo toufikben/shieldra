@@ -15,7 +15,7 @@ You install it, you switch protection on once, and then you forget it exists —
 A confirmed snatch locks the screen immediately and opens a window you choose, from five to thirty minutes. If the phone is not proven yours by unlocking it with your own credential, Shieldra starts sending evidence and location on a schedule. The incident is capped at six hours, and it stops at 10% battery so it cannot drain the phone it is trying to save.
 
 ■ FOUR GUARDS THAT WORK ON THEIR OWN
-• Lock guard: wrong unlock attempts reach the threshold you set (two by default) → the event is recorded. On Pro, a photo is also taken with the front camera. Shieldra never reads your password and cannot change it.
+• Lock guard: wrong unlock attempts reach the threshold you set (two by default) → the event is recorded. A front-camera photo is taken too. Shieldra never reads your password and cannot change it.
 • Motion guard: the motion sensor detects the phone being lifted or carried while protection is armed → recorded; with the snatch lock on and outside a safe zone, the screen locks at once and nothing is sent while Shieldra asks for your proof for five to thirty minutes, then escalates. Inside a safe zone it records without a message.
 • SIM guard: the SIM card is swapped → recorded and alerted. The baseline is the set of SIMs present at the moment you armed it.
 • Battery guard: the battery falls to 10% → recorded before the phone dies.
@@ -42,8 +42,8 @@ Shieldra never shows a green shield it has not earned. If a guard is not actuall
 Android suspends background work: Doze, force-stop, and strict battery managers on some phones can delay an alert or block it. No app can promise a guaranteed alert around the clock, and anyone who promises that is selling you an illusion.
 
 ■ PLANS
-Free: event history, the lock guard, the motion guard, the SIM guard, the battery guard, email alerts and location.
-Pro: front and rear camera capture, audio recording, Telegram, the countdown, live tracking, remote commands and remote wipe. One subscription through Google Play, with no extra account.
+Free: event history, the lock guard, the motion guard, the SIM guard, the battery guard, email alerts, location and the front-camera photo.
+Pro: rear camera capture, audio recording, Telegram, the countdown, live tracking, remote commands and remote wipe. One subscription through Google Play, with no extra account.
 
 ■ PERMISSIONS ARE ASKED WHEN NEEDED
 No permission bundle on first launch. Camera, location and phone state are not requested during setup, but at the first use of the feature, with a clear reason before Android shows its own dialog. You may refuse: the app continues with what it can do and tells you what it could not.

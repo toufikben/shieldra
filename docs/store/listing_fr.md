@@ -13,7 +13,7 @@ Shieldra est le gardien qui reste sur votre téléphone quand vous n'êtes pas d
 Un arrachement confirmé verrouille l'écran immédiatement et ouvre une fenêtre que vous choisissez, de cinq à trente minutes. Si le téléphone n'est pas prouvé comme le vôtre en le déverrouillant avec votre propre identifiant, Shieldra commence à envoyer des preuves et la position selon un horaire. L'incident se termine après six heures et s'arrête à 10 % de batterie, pour ne pas vider le téléphone qu'il sauve.
 
 ■ QUATRE GARDIENS QUI AGISSENT SEULS
-• Gardien de verrouillage : les tentatives ratées atteignent la limite que vous fixez (deux par défaut) → l'événement est enregistré. Avec Pro, une photo est aussi prise avec la caméra avant. Shieldra ne lit jamais votre mot de passe et ne peut pas le changer.
+• Gardien de verrouillage : les tentatives ratées atteignent la limite que vous fixez (deux par défaut) → l'événement est enregistré. Une photo est aussi prise avec la caméra avant. Shieldra ne lit jamais votre mot de passe et ne peut pas le changer.
 • Gardien de mouvement : le capteur détecte que le téléphone est soulevé ou porté lorsque la protection est armée → enregistré ; avec le verrou d'arraché activé et hors d'une zone de sécurité, l'écran se verrouille immédiatement et rien n'est envoyé pendant que Shieldra vous demande votre preuve pendant 5 à 30 minutes, puis s'intensifie. Dans une zone de sécurité, il enregistre sans message.
 • Gardien de SIM : la carte SIM est changée → enregistré et signalé. La référence est l'ensemble des SIM présentes quand vous avez activé la protection.
 • Gardien de batterie : la batterie tombe à 10 % → enregistré avant que le téléphone ne s'éteigne.
@@ -40,8 +40,8 @@ Shieldra n'affiche jamais un bouclier vert qu'il n'a pas mérité. Si un gardien
 Android suspend le travail en arrière-plan : Doze, l'arrêt forcé et des gestionnaires de batterie stricts peuvent retarder ou bloquer une alerte. Aucune application ne peut promettre une alerte garantie vingt-quatre heures sur vingt-quatre.
 
 ■ FORFAITS
-Gratuit : historique des événements, gardiens de verrouillage, de mouvement, de SIM et de batterie, alertes par courriel et position.
-Pro : caméras avant et arrière, enregistrement audio, Telegram, le compte à rebours, le suivi en direct, les commandes à distance et l'effacement à distance. Un abonnement par Google Play, sans compte supplémentaire.
+Gratuit : historique des événements, gardiens de verrouillage, de mouvement, de SIM et de batterie, alertes par courriel, position et photo de la caméra avant.
+Pro : caméra arrière, enregistrement audio, Telegram, le compte à rebours, le suivi en direct, les commandes à distance et l'effacement à distance. Un abonnement par Google Play, sans compte supplémentaire.
 
 ■ LES PERMISSIONS SONT DEMANDÉES AU BESOIN
 Aucun paquet de permissions au premier lancement. Caméra, position et état du téléphone sont demandés au premier usage de la fonction, avec une raison claire avant le dialogue d'Android. Vous pouvez refuser : l'application continue avec ce qu'elle peut faire et vous dit ce qu'elle n'a pas pu.

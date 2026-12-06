@@ -171,7 +171,7 @@
     <string name="protection_arm">Armschutz</string>
     <string name="protection_disarm">Schutz entwaffnen</string>
     <string name="protection_plan_title">Planen</string>
-    <string name="protection_plan_desc">Free sendet einen Standort nur per E-Mail. Premium schaltet Fotos, Audio, Telegram, Countdown, Tracking und Fernbedienung frei.</string>
+    <string name="protection_plan_desc">Kostenlos sendet Standort und ein Frontkamera-Foto per E-Mail. Premium schaltet Rückkamera, Audio, Telegram, Countdown, Tracking und Fernbedienung frei.</string>
     <string name="protection_plan_free">Frei</string>
     <string name="protection_plan_premium">Prämie</string>
     <string name="protection_permissions_title">Berechtigungen</string>
@@ -683,13 +683,13 @@
     <string name="pro_pill">Profi</string>
     <string name="pro_title">Shieldra Pro</string>
     <string name="pro_tagline">Vollständiger Schutz: jede Beweisart, jeder Kanal.</string>
-    <string name="pro_feature_photos">Fotos von der Vorder- und Rückkamera</string>
+    <string name="pro_feature_photos">Das Foto Ihrer Umgebung mit der Rückkamera</string>
     <string name="pro_feature_audio">Eine kurze Audioaufnahme der Umgebung</string>
     <string name="pro_feature_telegram">Sofortige Telegram-Benachrichtigungen</string>
     <string name="pro_feature_remote">Fernbefehle aus Ihrem eigenen Telegram-Chat</string>
     <string name="pro_feature_tracking">Live-Standortverfolgung nach einem Vorfall</string>
     <string name="pro_feature_countdown">Periodischer Signal- und Tabellenmodus</string>
-    <string name="pro_free_note">Der kostenlose Plan sendet Ihren Standort per E-Mail. Pro fügt alles oben Genannte hinzu.</string>
+    <string name="pro_free_note">Der kostenlose Plan sendet Ihren Standort und ein Frontkamera-Foto per E-Mail. Pro fügt alles oben Genannte hinzu.</string>
     <string name="pro_plan_yearly">Jährlich</string>
     <string name="pro_plan_monthly">Monatlich</string>
     <string name="pro_price_per_year">%1$s / Jahr</string>

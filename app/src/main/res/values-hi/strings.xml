@@ -171,7 +171,7 @@
     <string name="protection_arm">बांह की सुरक्षा</string>
     <string name="protection_disarm">सुरक्षा निरस्त्रीकरण</string>
     <string name="protection_plan_title">योजना</string>
-    <string name="protection_plan_desc">निःशुल्क केवल ईमेल द्वारा स्थान भेजता है। प्रीमियम फ़ोटो, ऑडियो, टेलीग्राम, उलटी गिनती, ट्रैकिंग और रिमोट कंट्रोल को अनलॉक करता है।</string>
+    <string name="protection_plan_desc">निःशुल्क ईमेल द्वारा स्थान और फ़्रंट कैमरा फ़ोटो भेजता है। प्रीमियम रियर कैमरा, ऑडियो, टेलीग्राम, उलटी गिनती, ट्रैकिंग और रिमोट कंट्रोल को अनलॉक करता है।</string>
     <string name="protection_plan_free">मुक्त</string>
     <string name="protection_plan_premium">अधिमूल्य</string>
     <string name="protection_permissions_title">अनुमतियां</string>
@@ -683,13 +683,13 @@
     <string name="pro_pill">प्रो</string>
     <string name="pro_title">शील्ड्रा प्रो</string>
     <string name="pro_tagline">पूर्ण सुरक्षा: प्रत्येक साक्ष्य प्रकार, प्रत्येक चैनल।</string>
-    <string name="pro_feature_photos">आगे और पीछे के कैमरे से तस्वीरें</string>
+    <string name="pro_feature_photos">पिछले कैमरे से आसपास की तस्वीर</string>
     <string name="pro_feature_audio">परिवेश की एक लघु ऑडियो रिकॉर्डिंग</string>
     <string name="pro_feature_telegram">त्वरित टेलीग्राम अलर्ट</string>
     <string name="pro_feature_remote">आपके अपने टेलीग्राम चैट से रिमोट कमांड</string>
     <string name="pro_feature_tracking">किसी घटना के बाद लाइव लोकेशन ट्रेल</string>
     <string name="pro_feature_countdown">आवधिक संकेत और तालिका मोड</string>
-    <string name="pro_free_note">निःशुल्क योजना ईमेल द्वारा आपका स्थान भेजती है। प्रो ऊपर सब कुछ जोड़ता है।</string>
+    <string name="pro_free_note">निःशुल्क योजना ईमेल द्वारा आपका स्थान और फ़्रंट कैमरा फ़ोटो भेजती है। प्रो ऊपर सब कुछ जोड़ता है।</string>
     <string name="pro_plan_yearly">सालाना</string>
     <string name="pro_plan_monthly">महीने के</string>
     <string name="pro_price_per_year">%1$s / वर्ष</string>

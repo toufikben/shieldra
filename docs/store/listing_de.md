@@ -13,7 +13,7 @@ Shieldra ist der Wächter, der auf deinem Telefon bleibt, wenn du nicht davor si
 Ein bestätigtes Entreißen sperrt den Bildschirm sofort und öffnet ein Zeitfenster deiner Wahl von fünf bis dreißig Minuten. Wird das Telefon nicht durch Entsperren mit deinem eigenen Schlüssel als deines bewiesen, beginnt Shieldra, Beweise und Standort nach Zeitplan zu senden. Der Vorfall endet nach sechs Stunden und stoppt bei 10 % Akku, damit er das Telefon nicht leerzieht, das er retten soll.
 
 ■ VIER WÄCHTER, DIE SELBSTSTÄNDIG ARBEITEN
-• Sperrwächter: falsche Entsperrversuche erreichen die von dir gesetzte Grenze (standardmäßig zwei) → das Ereignis wird aufgezeichnet. Mit Pro wird zusätzlich ein Foto mit der Frontkamera aufgenommen. Shieldra liest dein Passwort nie und kann es nicht ändern.
+• Sperrwächter: falsche Entsperrversuche erreichen die von dir gesetzte Grenze (standardmäßig zwei) → das Ereignis wird aufgezeichnet. Zusätzlich wird ein Foto mit der Frontkamera aufgenommen. Shieldra liest dein Passwort nie und kann es nicht ändern.
 • Bewegungswächter: Der Sensor erkennt, dass das Telefon angehoben oder getragen wird, während der Schutz aktiv ist → aufgezeichnet; mit aktivierter Schnappsperre und außerhalb einer sicheren Zone wird der Bildschirm sofort gesperrt und nichts gesendet, während Shieldra 5 bis 30 Minuten lang nach Ihrem Beweis fragt und dann eskaliert. Innerhalb einer sicheren Zone zeichnet er ohne Nachricht auf.
 • SIM-Wächter: Die SIM-Karte wird getauscht → aufgezeichnet und gemeldet. Bezugspunkt ist der Satz der SIM-Karten, die beim Einschalten des Schutzes vorhanden waren.
 • Akkuwächter: Der Akku fällt auf 10 % → aufgezeichnet, bevor das Telefon ausgeht.
@@ -40,8 +40,8 @@ Shieldra zeigt nie ein grünes Schild, das es sich nicht verdient hat. Läuft ei
 Android setzt Hintergrundarbeit aus: Doze, Force-Stop und strenge Akkuverwaltungen können einen Alarm verzögern oder blockieren. Keine App kann einen garantierten Alarm rund um die Uhr versprechen.
 
 ■ TARIFE
-Kostenlos: Ereignisverlauf, Sperrwächter, Bewegungswächter, SIM-Wächter, Akkuwächter, E-Mail-Alarme und Standort.
-Pro: Aufnahme mit Front- und Rückkamera, Tonaufnahme, Telegram, der Countdown, Live-Ortung, Fernbefehle und Fernwischen. Ein Abonnement über Google Play, ohne zusätzliches Konto.
+Kostenlos: Ereignisverlauf, Sperrwächter, Bewegungswächter, SIM-Wächter, Akkuwächter, E-Mail-Alarme, Standort und Frontkamera-Foto.
+Pro: Aufnahme mit der Rückkamera, Tonaufnahme, Telegram, der Countdown, Live-Ortung, Fernbefehle und Fernwischen. Ein Abonnement über Google Play, ohne zusätzliches Konto.
 
 ■ BERECHTIGUNGEN WERDEN BEI BEDARF GEFRAGT
 Kein Berechtigungspaket beim ersten Start. Kamera, Standort und Telefonstatus werden bei der ersten Nutzung der Funktion gefragt, mit klarer Begründung, bevor Android seinen Dialog zeigt. Du darfst ablehnen: Die App arbeitet mit dem weiter, was sie kann, und sagt dir, was sie nicht konnte.
