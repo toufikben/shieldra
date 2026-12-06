@@ -42,7 +42,7 @@ Shieldra nunca muestra un escudo verde que no se ha ganado. Si un guardián no e
 Android suspende el trabajo en segundo plano: Doze, la detención forzada y algunos gestores de batería estrictos pueden retrasar o bloquear una alerta. Ninguna app puede prometer una alerta garantizada las veinticuatro horas, y quien lo promete te está vendiendo una ilusión.
 
 ■ PLANES
-Gratis: historial de eventos, guardián de bloqueo, guardián de movimiento, guardián de SIM, guardián de batería, alertas por correo y ubicación.
+Gratis: historial de eventos, guardián de bloqueo, guardián de movimiento, guardián de SIM, guardián de batería, alertas por correo, ubicación y la foto de la cámara frontal.
 Pro: captura con cámara trasera, grabación de audio, Telegram, la cuenta atrás, seguimiento en vivo, comandos remotos y borrado remoto. Una suscripción a través de Google Play, sin cuenta adicional.
 
 ■ LOS PERMISOS SE PIDEN CUANDO HACEN FALTA
