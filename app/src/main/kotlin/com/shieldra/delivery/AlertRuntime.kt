@@ -38,10 +38,16 @@ class PendingAlertQueue(private val capacity: Int) {
     @Synchronized
     fun pending(): List<Entry> = entries.sortedBy { it.occurredAtMs }
 
-    /** Retires exactly one entry: what really went out, never the whole batch. */
+    /**
+     * Retires exactly one entry, the oldest that carries [key]: what really went out, never a copy
+     * that was re-queued by the same flush. A line with no position encodes to the same key on every
+     * write, so removing every match erased the copy the retry had just restored - the alert was lost
+     * even though nothing had been delivered.
+     */
     @Synchronized
     fun markSent(key: String) {
-        entries.removeAll { it.key == key }
+        val at = entries.indexOfFirst { it.key == key }
+        if (at >= 0) entries.removeAt(at)
     }
 
     @Synchronized
