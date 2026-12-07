@@ -238,7 +238,7 @@
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">10% या उससे कम बैटरी पर, अनप्लग किए जाने पर, सीढ़ी अपने सबसे लंबे चरण तक धीमी हो जाती है ताकि अंतिम प्रतिशत फटने पर खर्च न हो।</string>
     <string name="protection_snatch_sound">सायरन</string>
-    <string name="protection_snatch_sound_desc">डिफ़ॉल्ट रूप से बंद: चुनौती कंपन करती है और सूचना दिखाती है। रिंगर के साइलेंट मोड को अनदेखा करने वाला तेज़ जनरेट किया गया सायरन जोड़ने के लिए इसे चालू करें।</string>
+    <string name="protection_snatch_sound_desc">डिफ़ॉल्ट रूप से बंद: चुनौती पूरी प्रमाण अवधि (5 से 30 मिनट) तक कंपन करती है और सूचना दिखाती है। रिंगर के साइलेंट मोड को अनदेखा करने वाला तेज़ जनरेट किया गया सायरन, हर बार 30 सेकंड के लिए, जोड़ने के लिए इसे चालू करें।</string>
     <string name="protection_countdown_title">आवधिक संकेत</string>
     <string name="protection_countdown_enable">आवधिक संकेत भेजें</string>
     <string name="protection_countdown_desc">एक फोटो, स्थान और बैटरी, बार-बार, जब तक आप इसे रोक नहीं देते।</string>

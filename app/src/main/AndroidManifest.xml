@@ -37,9 +37,11 @@
           deliberately not declared: Google Play reserves it for alarm-clock and calendar apps,
           and every scheduling call already degrades to an inexact alarm until the owner grants
           exact scheduling in system settings (F-PLAY-1).
-        VIBRATE — A-46: the snatch's ten-minute proof window is felt as a repeating vibration, and
-          every escalating send pulses. Install-time, no dialog.   [A-46 amendment, owner 2026-11-10]
-      Nothing is shown to whoever holds the phone; every capture is silent.
+        VIBRATE — A-46: the snatch's proof window (the owner's own 5–30 minute cadence) is felt as a
+          repeating vibration, and every escalating send pulses. Install-time, no dialog.
+                                                              [A-46 amendment, owner 2026-11-10]
+      The snatch demand is deliberately the one public notice: it is meant to be read by whoever
+      holds the phone. Every capture stays silent.
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />

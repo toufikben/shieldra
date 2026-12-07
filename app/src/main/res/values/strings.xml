@@ -239,7 +239,7 @@
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">At or below 10% battery, unplugged, the ladder slows to its longest step so the last percent is not spent on a burst.</string>
     <string name="protection_snatch_sound">Siren</string>
-    <string name="protection_snatch_sound_desc">Off by default: the challenge vibrates and shows the notice. Turn this on to add a loud generated siren that ignores the ringer\'s silent mode.</string>
+    <string name="protection_snatch_sound_desc">Off by default: the challenge vibrates for the whole proof window (5 to 30 minutes) and shows the notice. Turn this on to add a loud generated siren, 30 seconds per burst, that ignores the ringer\'s silent mode.</string>
     <string name="protection_countdown_title">Periodic signal</string>
     <string name="protection_countdown_enable">Send a periodic signal</string>
     <string name="protection_countdown_desc">A photo, location and battery, over and over, until you stop it.</string>

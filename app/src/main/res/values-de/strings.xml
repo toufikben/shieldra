@@ -238,7 +238,7 @@
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">Bei oder unter 10 % Akkuladung verlangsamt sich die Leiter, wenn der Netzstecker gezogen ist, bis zur längsten Stufe, sodass das letzte Prozent nicht für einen Stoß aufgewendet wird.</string>
     <string name="protection_snatch_sound">Sirene</string>
-    <string name="protection_snatch_sound_desc">Standardmäßig aus: Die Aufforderung vibriert und zeigt den Hinweis. Einschalten für eine laute erzeugte Sirene, die den Lautlosmodus des Klingeltons ignoriert.</string>
+    <string name="protection_snatch_sound_desc">Standardmäßig aus: Die Aufforderung vibriert über das gesamte Beweisfenster (5 bis 30 Minuten) und zeigt den Hinweis. Einschalten für eine laute erzeugte Sirene, jeweils 30 Sekunden lang, die den Lautlosmodus des Klingeltons ignoriert.</string>
     <string name="protection_countdown_title">Periodisches Signal</string>
     <string name="protection_countdown_enable">Senden Sie ein periodisches Signal</string>
     <string name="protection_countdown_desc">Ein Foto, Standort und Akku, immer und immer wieder, bis Sie es stoppen.</string>

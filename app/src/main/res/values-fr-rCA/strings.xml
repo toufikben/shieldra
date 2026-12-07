@@ -238,7 +238,7 @@
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">À 10 % ou moins de batterie, débranchée, l\'échelle ralentit jusqu\'à son pas le plus long afin que le dernier pourcentage ne soit pas dépensé en rafale.</string>
     <string name="protection_snatch_sound">Sirène</string>
-    <string name="protection_snatch_sound_desc">Désactivée par défaut : le défi vibre et affiche l\'avis. Activez-la pour ajouter une sirène forte générée qui ignore le mode silencieux de la sonnerie.</string>
+    <string name="protection_snatch_sound_desc">Désactivée par défaut : le défi vibre pendant toute la fenêtre de preuve (5 à 30 minutes) et affiche l\'avis. Activez-la pour ajouter une sirène forte générée, 30 secondes par salve, qui ignore le mode silencieux de la sonnerie.</string>
     <string name="protection_countdown_title">Signal périodique</string>
     <string name="protection_countdown_enable">Envoyer un signal périodique</string>
     <string name="protection_countdown_desc">Une photo, un emplacement et une batterie, encore et encore, jusqu\'à ce que vous l\'arrêtiez.</string>

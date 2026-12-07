@@ -220,7 +220,7 @@
     <!-- عرض فقط، ليست سلسلة تنسيق: علامة % هنا نص لا مُحدِّد تحويل. -->
     <string name="protection_snatch_battery_note" formatted="false">عند 10% من البطارية أو أقل، وهي غير موصولة، يتباطأ السلّم إلى أطول خطوة كي لا يُصرف آخر في المئة على دفعة واحدة.</string>
     <string name="protection_snatch_sound">الصفّارة</string>
-    <string name="protection_snatch_sound_desc">معطّلة افتراضيًا: يتضمّن التحدّي اهتزازًا وإشعارًا. شغّلها لإضافة صفّارة عالية مولَّدة تتجاوز الوضع الصامت للرنّة.</string>
+    <string name="protection_snatch_sound_desc">معطّلة افتراضيًا: يهتزّ التحدّي طوال نافذة الإثبات (5 إلى 30 دقيقة) ويُظهر الإشعار. شغّلها لإضافة صفّارة عالية مولَّدة تدوم 30 ثانية في كل دفعة وتتجاوز الوضع الصامت للرنّة.</string>
     <string name="protection_countdown_title">إشارة دورية</string>
     <string name="protection_countdown_enable">إرسال إشارة دورية</string>
     <string name="protection_countdown_desc">صورة وموقع وبطارية، مراراً، حتى توقفها.</string>

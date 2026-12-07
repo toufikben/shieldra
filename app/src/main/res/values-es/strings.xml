@@ -238,7 +238,7 @@
     <!-- Display only, never formatted: the literal % is text, not a conversion. -->
     <string name="protection_snatch_battery_note" formatted="false">Con un 10% de batería o menos, desenchufada, la escalera se desacelera hasta su escalón más largo para que el último porcentaje no se gaste en una ráfaga.</string>
     <string name="protection_snatch_sound">Sirena</string>
-    <string name="protection_snatch_sound_desc">Desactivada de forma predeterminada: el desafío vibra y muestra el aviso. Actívala para añadir una sirena fuerte generada que ignora el modo silencioso del timbre.</string>
+    <string name="protection_snatch_sound_desc">Desactivada de forma predeterminada: el desafío vibra durante toda la ventana de prueba (5 a 30 minutos) y muestra el aviso. Actívala para añadir una sirena fuerte generada, de 30 segundos por ráfaga, que ignora el modo silencioso del timbre.</string>
     <string name="protection_countdown_title">señal periódica</string>
     <string name="protection_countdown_enable">Enviar una señal periódica</string>
     <string name="protection_countdown_desc">Una foto, ubicación y batería, una y otra vez, hasta detenerlo.</string>
