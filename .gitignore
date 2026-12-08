@@ -16,3 +16,13 @@ docs/store/graphics/
 # Release signing material — CI writes these into the workspace, never commits them.
 key.properties
 *.jks
+
+# Device evidence captured from the owner's phone: UI dumps, screenshots, logcat and notification
+# dumps. It is working material for a local inspection, and it routinely contains the owner's own
+# event history and screen contents, so it never enters the repository. The CI job writes its own
+# evidence file into this directory inside the runner, which is discarded with the runner.
+evidence/*.png
+evidence/*.txt
+evidence/**/*.png
+evidence/**/*.txt
+evidence/**/*.xml
