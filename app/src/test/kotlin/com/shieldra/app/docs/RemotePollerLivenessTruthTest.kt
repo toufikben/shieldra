@@ -36,12 +36,24 @@ class RemotePollerLivenessTruthTest {
             ?: error("no app module above ${File("").absolutePath}")
     }
 
+    /**
+     * Source text with line endings normalised to `\n`.
+     *
+     * The checkpoints below are written with `\n` because that is what the source looks like in git.
+     * On a Windows checkout `readText()` returns `\r\n`, so an anchor like `"\n    @Synchronized\n"`
+     * never matched and `indexOf` returned -1 — the test then failed on the substring bounds, on a
+     * file the finding has nothing to do with. Normalising once here keeps the assertions about the
+     * code rather than about how the checkout happened to encode it.
+     */
+    private fun readSource(relativePath: String): String =
+        File(root, relativePath).readText().replace("\r\n", "\n")
+
     private val poller: String by lazy {
-        File(root, "app/src/main/kotlin/com/shieldra/protection/RemoteCommandPoller.kt").readText()
+        readSource("app/src/main/kotlin/com/shieldra/protection/RemoteCommandPoller.kt")
     }
 
     private val nav: String by lazy {
-        File(root, "app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt").readText()
+        readSource("app/src/main/kotlin/com/shieldra/app/navigation/ShieldraNavHost.kt")
     }
 
     /** The `start` body, where the field decides whether a thread is made. */
@@ -103,7 +115,13 @@ class RemotePollerLivenessTruthTest {
     fun p4_28_a_finished_track_thread_is_not_recorded_as_running() {
         val start = poller.indexOf("private fun startTrack(")
         assertTrue(start > 0, "the location stream is gone, so this finding must be re-measured")
-        val body = poller.substring(start, poller.indexOf("\n    @Synchronized\n    private fun stopTrack(", start))
+        val stop = poller.indexOf("\n    @Synchronized\n    private fun stopTrack(", start)
+        assertTrue(
+            stop > start,
+            "stopTrack no longer follows startTrack in the expected shape, so this finding must be " +
+                "re-measured before it can be believed",
+        )
+        val body = poller.substring(start, stop)
         assertTrue(
             body.contains("isAlive"),
             "the location stream refuses on a field its own loop left set when the plan or the switch " +

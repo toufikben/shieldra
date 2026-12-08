@@ -1,11 +1,10 @@
 package com.shieldra.protection
 
-import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.shieldra.app.R
 import com.shieldra.billing.Tier
 import org.junit.After
@@ -26,8 +25,9 @@ import org.junit.runner.RunWith
  * heartbeat, so it cannot disappear the way the separate warning notice did — that notice was never
  * armed for a cycle shorter than its own ten-minute lead.
  *
- * These assertions are about the notification the platform really builds: the action list, its
- * label, and the gate that keeps the button off a phone whose plan cannot restart the cycle.
+ * The tests call [ProtectionNotice.build], the same function the service posts from. Rebuilding the
+ * notice here would have made this suite pass after the service stopped attaching the action: it
+ * would be checking a copy of the code rather than the code.
  */
 @RunWith(AndroidJUnit4::class)
 class CountdownResetNoticeInstrumentedTest {
@@ -57,11 +57,16 @@ class CountdownResetNoticeInstrumentedTest {
 
     @After
     fun restore() {
-        manager.cancel(NOTICE_ID)
+        manager.cancel(ProtectionNotice.NOTIFICATION_ID)
         CountdownScheduler.cancel(context)
         store.setTier(originalTier)
         val settings = store.load()
-        store.save(settings.copy(countdownEnabled = originalCountdown, countdownIntervalMs = originalInterval))
+        store.save(
+            settings.copy(
+                countdownEnabled = originalCountdown,
+                countdownIntervalMs = originalInterval,
+            ),
+        )
         store.setArmed(originalArmed)
     }
 
@@ -71,9 +76,12 @@ class CountdownResetNoticeInstrumentedTest {
     @Test
     fun the_ongoing_notice_carries_a_reset_action_while_a_cycle_is_armed() {
         CountdownScheduler.start(context)
-        assertNotNull("the scheduler armed no deadline, so there is no cycle to reset", store.countdownDeadline())
+        assertNotNull(
+            "the scheduler armed no deadline, so there is no cycle to reset",
+            store.countdownDeadline(),
+        )
 
-        val notice = buildOngoingNotice()
+        val notice = ProtectionNotice.build(context)
 
         val actions = notice.actions ?: emptyArray()
         assertEquals(
@@ -87,7 +95,10 @@ class CountdownResetNoticeInstrumentedTest {
             context.getString(R.string.countdown_reset),
             actions[0].title.toString(),
         )
-        assertNotNull("the reset action carries no PendingIntent, so pressing it does nothing", actions[0].actionIntent)
+        assertNotNull(
+            "the reset action carries no PendingIntent, so pressing it does nothing",
+            actions[0].actionIntent,
+        )
     }
 
     /** A plain label, never an empty string a notification shade would draw as a blank button. */
@@ -111,7 +122,7 @@ class CountdownResetNoticeInstrumentedTest {
         CountdownScheduler.start(context)
         store.setTier(Tier.FREE)
 
-        val notice = buildOngoingNotice()
+        val notice = ProtectionNotice.build(context)
 
         assertEquals(
             "a Free plan was offered a reset button that CountdownScheduler.restart would refuse",
@@ -125,7 +136,7 @@ class CountdownResetNoticeInstrumentedTest {
     fun no_cycle_means_no_reset_button() {
         CountdownScheduler.cancel(context)
 
-        val notice = buildOngoingNotice()
+        val notice = ProtectionNotice.build(context)
 
         assertEquals(
             "the notice offered a reset while no cycle was armed",
@@ -135,44 +146,32 @@ class CountdownResetNoticeInstrumentedTest {
     }
 
     /**
-     * Builds the notice exactly as the running service does. `buildNotice()` is private, so the same
-     * shape is rebuilt here from the same public pieces the service uses; if the service stops
-     * attaching the action this test still fails, because it asserts the contract the owner cares
-     * about: an armed cycle yields a notice whose single action is the reset.
+     * The reset must actually work, not merely exist. This fires the real [PendingIntent] the notice
+     * carries at the real receiver and asserts the stored deadline moved forward: a button whose
+     * intent resolves but whose receiver does nothing would look correct in the shade and be useless.
      */
-    private fun buildOngoingNotice(): Notification {
-        val due = store.countdownDeadline()?.epochDeadlineMs
-        val settings = store.load()
-        val eligible = due != null &&
-            due > System.currentTimeMillis() &&
-            settings.countdownEnabled &&
-            com.shieldra.billing.TierGate.allowsCountdown(settings.tier)
+    @Test
+    fun pressing_the_reset_moves_the_cycle_forward() {
+        CountdownScheduler.start(context)
+        val before = store.countdownDeadline()?.epochDeadlineMs
+        assertNotNull("no cycle was armed, so there is nothing to reset", before)
 
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(context)
-        }
-        builder
-            .setSmallIcon(R.drawable.ic_shield_notification)
-            .setContentTitle(context.getString(R.string.notification_protection_title))
-            .setOngoing(true)
-        if (eligible) {
-            builder.addAction(
-                0,
-                context.getString(R.string.countdown_reset),
-                CountdownScheduler.resetIntent(context),
-            )
-        }
-        return builder.build()
-    }
+        // Backdate the cycle as if most of it had already run, so a genuine restart is visible.
+        val stale = store.countdownDeadline()!!.copy(epochDeadlineMs = before!! - 4 * 60_000L)
+        store.setCountdownDeadline(stale)
 
-    private companion object {
-        /** Same id the service uses, so a stray notice is cleared in [restore]. */
-        const val NOTICE_ID = 20_003
+        val pending = CountdownScheduler.resetIntent(context)
+        pending.send(context, 0, null, null, null, null)
 
-        /** Same channel the service creates; the test only needs the builder to accept it. */
-        const val CHANNEL_ID = "shieldra_protection"
+        // `send` only queues the broadcast; the main looper has to run it.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+        val after = store.countdownDeadline()?.epochDeadlineMs
+        assertNotNull("the reset left no cycle armed, so the signal stopped", after)
+        assertTrue(
+            "pressing the reset did not move the deadline forward: it was $before before the press " +
+                "and $after after it, so the button does nothing (owner report 2026-12-07)",
+            after!! > stale.epochDeadlineMs,
+        )
     }
 }

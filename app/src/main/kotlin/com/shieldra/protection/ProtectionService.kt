@@ -1,9 +1,6 @@
 package com.shieldra.protection
 
-import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -691,13 +688,13 @@ class ProtectionService : Service() {
 
     private fun promote(): Boolean {
         if (promoted) return true
-        val notice = buildNotice()
+        val notice = ProtectionNotice.build(this)
         val type = foregroundType()
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && type != 0) {
-                ServiceCompat.startForeground(this, NOTIFICATION_ID, notice, type)
+                ServiceCompat.startForeground(this, ProtectionNotice.NOTIFICATION_ID, notice, type)
             } else {
-                ServiceCompat.startForeground(this, NOTIFICATION_ID, notice, 0)
+                ServiceCompat.startForeground(this, ProtectionNotice.NOTIFICATION_ID, notice, 0)
             }
             promoted = true
             // P4-5: liveness means "this instance really holds the camera and the location type",
@@ -732,85 +729,11 @@ class ProtectionService : Service() {
     private fun hasPermission(permission: String): Boolean =
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
-    private fun buildNotice(): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    getString(com.shieldra.app.R.string.notification_channel_protection),
-                    NotificationManager.IMPORTANCE_MIN,
-                ).apply {
-                    setShowBadge(false)
-                    // A channel's lock-screen visibility overrides the one set on the notification, so
-                    // the secrecy has to be declared here as well. An already-created channel keeps the
-                    // settings it was created with, which is why the public version above is the
-                    // upgrade-path safety net.
-                    lockscreenVisibility = Notification.VISIBILITY_SECRET
-                },
-            )
-        }
-        val launch = packageManager.getLaunchIntentForPackage(packageName)
-        val pending = launch?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
-        // The notice says which app is holding the camera and, while a countdown runs, when the next
-        // signal leaves the phone. That is a map of the owner's defences, and a thief glancing at a
-        // locked screen should not get it (audit report §4, the recon leak). VISIBILITY_SECRET keeps
-        // the whole notification off the lock screen. The public version is the fallback for a skin
-        // that draws a body anyway: it can only ever say the app's name and that the content is
-        // hidden, never the title, the camera holder or the countdown.
-        val hidden = Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(com.shieldra.app.R.drawable.ic_shield_notification)
-            .setContentTitle(getString(com.shieldra.app.R.string.app_name))
-            .setContentText(getString(com.shieldra.app.R.string.notification_hidden_body))
-            .build()
-        return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(com.shieldra.app.R.drawable.ic_shield_notification)
-            .setContentTitle(getString(com.shieldra.app.R.string.notification_protection_title))
-            .setContentText(getString(com.shieldra.app.R.string.notification_protection_text))
-            .setOngoing(true)
-            .setVisibility(Notification.VISIBILITY_SECRET)
-            .setPublicVersion(hidden)
-            .apply {
-                countdownDeadlineEpochMs()?.let { due ->
-                    // Plain text re-posted every heartbeat: some skins do not draw a notification chronometer.
-                    setContentText(
-                        getString(
-                            com.shieldra.app.R.string.notification_next_signal,
-                            RemainingTimeText.of(this@ProtectionService, due - System.currentTimeMillis()),
-                        ),
-                    )
-                    // Owner report 2026-12-07: the cycle had no reset outside the app. This notice is
-                    // re-posted every heartbeat, so the button cannot go missing the way the separate
-                    // ten-minute warning could — it was never armed for a cycle shorter than its lead.
-                    // VISIBILITY_SECRET already keeps the whole notice off the lock screen, so the
-                    // action is reachable only on an unlocked phone.
-                    addAction(
-                        0,
-                        getString(com.shieldra.app.R.string.countdown_reset),
-                        CountdownScheduler.resetIntent(this@ProtectionService),
-                    )
-                }
-            }
-            .apply { pending?.let { setContentIntent(it) } }
-            .build()
-    }
-
-    /** The stored next-signal time, only while the periodic signal is on and a cycle is running. */
-    private fun countdownDeadlineEpochMs(): Long? {
-        val store = ProtectionSettingsStore(applicationContext)
-        val settings = store.load()
-        // A-33 + P4-23: the deadline and the reset button are one promise. `restart` refuses a
-        // switched-off signal and a plan without the countdown, so showing either on a phone that
-        // cannot restart would be a button that does nothing — the same defect the dashboard card was
-        // fixed against, checked here with the same two questions.
-        if (!settings.countdownEnabled) return null
-        if (!com.shieldra.billing.TierGate.allowsCountdown(settings.tier)) return null
-        return store.countdownDeadline()?.epochDeadlineMs?.takeIf { it > System.currentTimeMillis() }
-    }
 
     private fun refreshNoticeNow() {
         if (!promoted) return
-        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, buildNotice())
+        getSystemService(NotificationManager::class.java)
+            ?.notify(ProtectionNotice.NOTIFICATION_ID, ProtectionNotice.build(this))
     }
 
     private fun acquireWakeLock(): PowerManager.WakeLock? = runCatching {
@@ -831,8 +754,6 @@ class ProtectionService : Service() {
 
     companion object {
         private const val TAG = "ProtectionService"
-        private const val CHANNEL_ID = "shieldra_protection"
-        private const val NOTIFICATION_ID = 20_003
         private const val HEARTBEAT_MS = 60_000L
         private const val NETWORK_LOST_CONFIRM_CHECKS = 2
     /** Cap for the escalation / composite-tamper siren so it can never loop until the battery dies. */
