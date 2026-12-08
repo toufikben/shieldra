@@ -349,19 +349,24 @@ jobs:
         run: |
           set -uo pipefail
           summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-          shopt -s globstar nullglob
-          files=(app/build/outputs/androidTest-results/**/*.xml)
+          # `find` rather than a globstar: the results tree is written by AGP, whose exact depth is
+          # not ours to assume, and a glob that matches nothing reports "no result" for a run that
+          # really produced 90 tests. This was measured: the first green emulator run published a
+          # zero table because the glob found no file at the depth it guessed.
+          mapfile -t files < <(find app/build/outputs/androidTest-results -name '*.xml' -type f 2>/dev/null)
           if [ ${#files[@]} -eq 0 ]; then
             printf '### Instrumented tests\n\nNo JUnit XML was produced, so the run did not report a result.\n' >> "$summary"
             exit 0
           fi
+          # One suite can be split across several XML files, each holding a subset of the cases, so the
+          # per-file counts are summed rather than read from the first file alone.
           total=0; failures=0; errors=0; skipped=0
           for f in "${files[@]}"; do
-            t=$(grep -o 'tests="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)
-            fa=$(grep -o 'failures="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)
-            er=$(grep -o 'errors="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)
-            sk=$(grep -o 'skipped="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)
+            t=$(sed -n 's/.*tests="\([0-9]*\)".*/\1/p' "$f" | head -1); t=${t:-0}
+            fa=$(sed -n 's/.*failures="\([0-9]*\)".*/\1/p' "$f" | head -1); fa=${fa:-0}
+            er=$(sed -n 's/.*errors="\([0-9]*\)".*/\1/p' "$f" | head -1); er=${er:-0}
+            sk=$(sed -n 's/.*skipped="\([0-9]*\)".*/\1/p' "$f" | head -1); sk=${sk:-0}
             total=$((total + t)); failures=$((failures + fa)); errors=$((errors + er)); skipped=$((skipped + sk))
           done
-          printf '### Instrumented tests on the emulator\n\n| tests | failures | errors | skipped |\n|---|---|---|---|\n| %s | %s | %s | %s |\n' \
-            "$total" "$failures" "$errors" "$skipped" >> "$summary"
+          printf '### Instrumented tests on the emulator\n\n| tests | failures | errors | skipped | files |\n|---|---|---|---|---|\n| %s | %s | %s | %s | %s |\n' \
+            "$total" "$failures" "$errors" "$skipped" "${#files[@]}" >> "$summary"
