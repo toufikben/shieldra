@@ -53,6 +53,10 @@ class CountdownResetNoticeInstrumentedTest {
 
         store.setTier(Tier.PREMIUM)
         store.save(settings.copy(countdownEnabled = true, countdownIntervalMs = 10 * 60_000L))
+        // P1-2: arming the periodic signal now requires the armed flag. The emulator under CI has
+        // protection disarmed by default, and `save()` never writes `armed` (A-44), so without this
+        // the scheduler would refuse every cycle — which is what these tests exercise.
+        store.setArmed(true)
     }
 
     @After
