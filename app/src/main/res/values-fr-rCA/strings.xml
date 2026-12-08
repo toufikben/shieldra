@@ -162,6 +162,7 @@
     <string name="countdown_warning_title">Signal périodique</string>
     <string name="countdown_warning_text">Le prochain signal est attendu en %1$s.</string>
     <string name="countdown_snooze">Reporter</string>
+    <string name="countdown_reset">Redémarrer le cycle</string>
     <!-- The dashboard's periodic-signal card (A-33): the time left on the armed cycle, and what a tap gives back. -->
     <string name="periodic_signal_card_title">Signal périodique — %1$s gauche</string>
     <string name="periodic_signal_card_hint">Appuyez pour redémarrer le cycle : %1$s à partir de maintenant</string>

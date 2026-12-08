@@ -162,6 +162,7 @@
     <string name="countdown_warning_title">Periodisches Signal</string>
     <string name="countdown_warning_text">Das nächste Signal ist in %1$s fällig.</string>
     <string name="countdown_snooze">Verschieben</string>
+    <string name="countdown_reset">Zyklus neu starten</string>
     <!-- The dashboard's periodic-signal card (A-33): the time left on the armed cycle, and what a tap gives back. -->
     <string name="periodic_signal_card_title">Periodisches Signal – %1$s übrig</string>
     <string name="periodic_signal_card_hint">Tippen Sie, um den Zyklus neu zu starten: %1$s von jetzt an</string>

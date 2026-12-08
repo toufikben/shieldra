@@ -162,6 +162,7 @@
     <string name="countdown_warning_title">señal periódica</string>
     <string name="countdown_warning_text">La próxima señal llegará en %1$s.</string>
     <string name="countdown_snooze">Posponer</string>
+    <string name="countdown_reset">Reiniciar el ciclo</string>
     <!-- The dashboard's periodic-signal card (A-33): the time left on the armed cycle, and what a tap gives back. -->
     <string name="periodic_signal_card_title">Señal periódica: queda %1$s</string>
     <string name="periodic_signal_card_hint">Toque para reiniciar el ciclo: %1$s a partir de ahora</string>

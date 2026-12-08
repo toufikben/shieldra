@@ -779,6 +779,16 @@ class ProtectionService : Service() {
                             RemainingTimeText.of(this@ProtectionService, due - System.currentTimeMillis()),
                         ),
                     )
+                    // Owner report 2026-12-07: the cycle had no reset outside the app. This notice is
+                    // re-posted every heartbeat, so the button cannot go missing the way the separate
+                    // ten-minute warning could — it was never armed for a cycle shorter than its lead.
+                    // VISIBILITY_SECRET already keeps the whole notice off the lock screen, so the
+                    // action is reachable only on an unlocked phone.
+                    addAction(
+                        0,
+                        getString(com.shieldra.app.R.string.countdown_reset),
+                        CountdownScheduler.resetIntent(this@ProtectionService),
+                    )
                 }
             }
             .apply { pending?.let { setContentIntent(it) } }
@@ -788,7 +798,13 @@ class ProtectionService : Service() {
     /** The stored next-signal time, only while the periodic signal is on and a cycle is running. */
     private fun countdownDeadlineEpochMs(): Long? {
         val store = ProtectionSettingsStore(applicationContext)
-        if (!store.load().countdownEnabled) return null
+        val settings = store.load()
+        // A-33 + P4-23: the deadline and the reset button are one promise. `restart` refuses a
+        // switched-off signal and a plan without the countdown, so showing either on a phone that
+        // cannot restart would be a button that does nothing — the same defect the dashboard card was
+        // fixed against, checked here with the same two questions.
+        if (!settings.countdownEnabled) return null
+        if (!com.shieldra.billing.TierGate.allowsCountdown(settings.tier)) return null
         return store.countdownDeadline()?.epochDeadlineMs?.takeIf { it > System.currentTimeMillis() }
     }
 

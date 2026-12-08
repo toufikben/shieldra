@@ -162,6 +162,7 @@
     <string name="countdown_warning_title">आवधिक संकेत</string>
     <string name="countdown_warning_text">अगला सिग्नल %1$s में आने वाला है।</string>
     <string name="countdown_snooze">स्थगित करना</string>
+    <string name="countdown_reset">चक्र फिर से शुरू करें</string>
     <!-- The dashboard's periodic-signal card (A-33): the time left on the armed cycle, and what a tap gives back. -->
     <string name="periodic_signal_card_title">आवधिक संकेत - %1$s बाएँ</string>
     <string name="periodic_signal_card_hint">चक्र को पुनः आरंभ करने के लिए टैप करें: %1$s अभी से</string>

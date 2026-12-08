@@ -60,6 +60,17 @@ class CountdownReceiver : BroadcastReceiver() {
                 appContext.getSystemService(NotificationManager::class.java)?.cancel(CountdownScheduler.WARNING_NOTIFICATION_ID)
                 CountdownScheduler.restart(appContext)
             }
+            ACTION_RESET -> {
+                // Owner report 2026-12-07: the cycle could only be moved from inside the app, so a
+                // phone in someone's pocket went on signalling with no way to push it back without
+                // unlocking it. This is the same weakening act the snooze button already performs
+                // without an owner check, reached the same way — the ongoing notice is
+                // VISIBILITY_SECRET, so the action is only ever tappable with the phone unlocked.
+                // Both notices that carry it are dismissed here, because the reset makes them stale.
+                appContext.getSystemService(NotificationManager::class.java)
+                    ?.cancel(CountdownScheduler.WARNING_NOTIFICATION_ID)
+                CountdownScheduler.restart(appContext)
+            }
         }
     }
 
@@ -67,6 +78,9 @@ class CountdownReceiver : BroadcastReceiver() {
         const val ACTION_EXPIRED = "com.shieldra.protection.COUNTDOWN_EXPIRED"
         const val ACTION_WARNING = "com.shieldra.protection.COUNTDOWN_WARNING"
         const val ACTION_SNOOZE = "com.shieldra.protection.COUNTDOWN_SNOOZE"
+
+        /** Restarts the armed cycle from now, from the ongoing notice's own action button. */
+        const val ACTION_RESET = "com.shieldra.protection.COUNTDOWN_RESET"
     }
 }
 
@@ -76,7 +90,11 @@ object CountdownScheduler {
     private const val WARNING_REQUEST = 20_011
     private const val EXPIRED_REQUEST = 20_012
     private const val SNOOZE_REQUEST = 20_013
+    private const val RESET_REQUEST = 20_014
     private const val WARNING_LEAD_MS = 10 * 60_000L
+
+    /** Floor for the warning lead, so a one-minute cycle still arms a real alarm in the future. */
+    private const val MIN_WARNING_LEAD_MS = 10_000L
 
     /** Starts a fresh cycle from the owner's interval and schedules its alarms. */
     fun start(context: Context) {
@@ -142,16 +160,46 @@ object CountdownScheduler {
         ProtectionService.refreshNotice()
     }
 
+    /**
+     * Owner report 2026-12-07: the reset the ongoing notice carries.
+     *
+     * The same act [CountdownReceiver] performs for the snooze button, exposed as a
+     * [PendingIntent] so `ProtectionService.buildNotice()` can hang it on the one notice that is
+     * always up while protection runs. That notice is re-posted every heartbeat, so this action
+     * cannot go missing the way the separate ten-minute warning notice did — it was suppressed
+     * inside a safe zone and was never scheduled at all for a cycle shorter than its own lead time.
+     */
+    fun resetIntent(context: Context): PendingIntent = pending(context, CountdownReceiver.ACTION_RESET, RESET_REQUEST)
+
     private fun schedule(context: Context, deadline: CountdownDeadline) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         val now = System.currentTimeMillis()
-        val fireAt = deadline.epochDeadlineMs.coerceAtLeast(now + 1_000L)
-        setExact(alarmManager, fireAt, pending(context, CountdownReceiver.ACTION_EXPIRED, EXPIRED_REQUEST))
-        val warnAt = deadline.epochDeadlineMs - WARNING_LEAD_MS
-        if (warnAt > now + 30_000L) {
+        setExact(
+            alarmManager,
+            deadline.epochDeadlineMs.coerceAtLeast(now + 1_000L),
+            pending(context, CountdownReceiver.ACTION_EXPIRED, EXPIRED_REQUEST),
+        )
+        // Owner report 2026-12-07: the warning was pinned to a ten-minute lead, so a cycle the owner
+        // set to ten minutes or shorter never got one at all — the alarm was simply never armed, and
+        // the reset the notice carries never reached the phone.
+        val interval = ProtectionSettingsStore(context).load().countdownIntervalMs
+        val warnAt = deadline.epochDeadlineMs - warningLeadMs(interval)
+        if (warnAt > now + 5_000L) {
             setExact(alarmManager, warnAt, pending(context, CountdownReceiver.ACTION_WARNING, WARNING_REQUEST))
         }
     }
+
+    /**
+     * How long before a cycle fires its warning notice is posted.
+     *
+     * At most half the cycle, so the notice never appears before the cycle it is about has barely
+     * started, and at least [MIN_WARNING_LEAD_MS] so a one-minute cycle still arms an alarm that is
+     * genuinely in the future. The old code used the fixed [WARNING_LEAD_MS] alone, which is why a
+     * cycle of ten minutes or less never armed a warning at all (owner report 2026-12-07). Pure, so
+     * the arithmetic is unit-tested without an alarm manager.
+     */
+    fun warningLeadMs(intervalMs: Long): Long =
+        WARNING_LEAD_MS.coerceAtMost(intervalMs / 2).coerceAtLeast(MIN_WARNING_LEAD_MS)
 
     private fun setExact(alarmManager: AlarmManager, triggerAtMs: Long, operation: PendingIntent) {
         try {

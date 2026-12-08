@@ -48,4 +48,41 @@ class CountdownTimerTest {
         assertEquals(7 * 24 * 60 * 60_000L, CountdownDeadline.PRESETS_MS.last())
         assertEquals(CountdownDeadline.PRESETS_MS.sorted(), CountdownDeadline.PRESETS_MS)
     }
+
+    /**
+     * Owner report 2026-12-07: "when ten minutes are left on the periodic signal, the reset button
+     * does not appear". The separate warning notice was pinned to a fixed ten-minute lead, so a cycle
+     * of ten minutes or shorter never armed its warning alarm at all — the button could not appear
+     * because nothing ever posted the notice that carried it.
+     */
+    @Test
+    fun a_ten_minute_cycle_gets_a_warning_lead_shorter_than_the_cycle_itself() {
+        val lead = CountdownScheduler.warningLeadMs(10 * 60_000L)
+
+        assertTrue(
+            lead < 10 * 60_000L,
+            "a ten-minute cycle armed a $lead ms warning lead, so the warning alarm was never in the " +
+                "future and never fired (owner report 2026-12-07)",
+        )
+        assertEquals(5 * 60_000L, lead, "the lead is half the cycle it warns about")
+    }
+
+    @Test
+    fun a_short_cycle_still_arms_a_warning_in_the_future() {
+        // The one-minute floor is the shortest cycle the app allows.
+        val lead = CountdownScheduler.warningLeadMs(CountdownDeadline.MIN_DURATION_MS)
+
+        assertTrue(lead > 0L, "a one-minute cycle armed no warning at all, so the reset never reached the phone")
+        assertTrue(lead < CountdownDeadline.MIN_DURATION_MS, "the warning was due before the cycle even started")
+    }
+
+    @Test
+    fun a_long_cycle_keeps_the_ten_minute_lead() {
+        assertEquals(
+            10 * 60_000L,
+            CountdownScheduler.warningLeadMs(60 * 60_000L),
+            "an hour-long cycle lost its ten-minute warning lead",
+        )
+        assertEquals(10 * 60_000L, CountdownScheduler.warningLeadMs(7 * 24 * 60 * 60_000L))
+    }
 }
