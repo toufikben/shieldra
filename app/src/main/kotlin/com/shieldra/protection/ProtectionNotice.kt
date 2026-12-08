@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import com.shieldra.app.R
 
 /**
@@ -90,6 +91,21 @@ object ProtectionNotice {
                         CountdownScheduler.resetIntent(context),
                     )
                 }
+            }
+            .apply {
+                // Owner decision 2026-12-07: the silent panic press, reachable from the shade without
+                // unlocking the phone. It is never conditioned on a cycle or a plan: panic is the one
+                // press that must work in every state, including on a phone where nothing is armed.
+                addAction(
+                    0,
+                    context.getString(R.string.silent_panic),
+                    PendingIntent.getBroadcast(
+                        context,
+                        PanicReceiver.PANIC_REQUEST,
+                        Intent(context, PanicReceiver::class.java).setAction(PanicReceiver.ACTION_PANIC),
+                        PendingIntent.FLAG_IMMUTABLE,
+                    ),
+                )
             }
             .apply { pending?.let { setContentIntent(it) } }
             .build()

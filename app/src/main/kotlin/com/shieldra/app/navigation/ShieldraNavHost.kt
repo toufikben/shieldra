@@ -77,7 +77,6 @@ import com.shieldra.app.presentation.model.NetworkStatus
 import kotlinx.coroutines.delay
 import com.shieldra.app.presentation.model.EventDetailUiModel
 import com.shieldra.domain.EventState
-import com.shieldra.domain.PanicIncidentCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -117,14 +116,16 @@ import com.shieldra.protection.ProtectionService
 import com.shieldra.protection.ProtectionChange
 import com.shieldra.protection.ProtectionSettings
 import com.shieldra.protection.ProtectionSettingsStore
+import com.shieldra.domain.PanicActivation
+import com.shieldra.domain.PanicIncidentCoordinator
 import com.shieldra.protection.LockGuardAdmin
+import com.shieldra.protection.PanicTrigger
 import com.shieldra.protection.CountdownDeadline
 import com.shieldra.protection.CountdownScheduler
 import com.shieldra.protection.RemainingTime
 import com.shieldra.billing.TierGate
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
-import com.shieldra.domain.PanicActivation
 import com.shieldra.notification.LocalEventNotifier
 import com.shieldra.notification.LocalPostResult
 import com.shieldra.runtime.MotionEventWrites
@@ -672,15 +673,19 @@ fun ShieldraNavHost(
                                         }
                                         if (activation !is PanicActivation.Rejected) {
                                             panicActivations += 1
-                                            // A-32: every press reaches the owner's channels, in the
-                                            // background, with nothing shown on this screen.
+                                            // A-32: every press reaches the owner's channels and asks
+                                            // for evidence, in the background, with nothing shown on
+                                            // this screen. Shared with the notice's panic action, so
+                                            // the same press cannot mean two things.
                                             val pressedEvent = when (activation) {
                                                 is PanicActivation.Recorded -> activation.event
                                                 is PanicActivation.BoundToActive -> activation.event
                                                 is PanicActivation.Rejected -> null
                                             }
                                             pressedEvent?.let {
-                                                AlertRuntime.alert(context, AlertKind.PANIC, it.id.value.toString())
+                                                withContext(Dispatchers.IO) {
+                                                    PanicTrigger.reachOwner(context, it.id.value.toString())
+                                                }
                                             }
                                         }
                                     } finally {

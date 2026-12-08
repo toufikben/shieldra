@@ -1,5 +1,6 @@
 package com.shieldra.protection
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -84,20 +85,17 @@ class CountdownResetNoticeInstrumentedTest {
         val notice = ProtectionNotice.build(context)
 
         val actions = notice.actions ?: emptyArray()
-        assertEquals(
-            "the ongoing notice carried ${actions.size} action(s); the reset button the owner asked " +
-                "for is not on it (owner report 2026-12-07)",
-            1,
-            actions.size,
-        )
-        assertEquals(
-            "the action is not the reset the owner asked for",
-            context.getString(R.string.countdown_reset),
-            actions[0].title.toString(),
+        val reset = actions.firstOrNull {
+            it.title.toString() == context.getString(R.string.countdown_reset)
+        }
+        assertNotNull(
+            "the ongoing notice carried ${actions.size} action(s) and none of them is the reset the " +
+                "owner asked for (owner report 2026-12-07)",
+            reset,
         )
         assertNotNull(
             "the reset action carries no PendingIntent, so pressing it does nothing",
-            actions[0].actionIntent,
+            reset!!.actionIntent,
         )
     }
 
@@ -116,6 +114,9 @@ class CountdownResetNoticeInstrumentedTest {
     /**
      * The button and the countdown text are one promise: `restart` refuses a plan without the
      * countdown, so a phone that cannot restart must not be shown a button that does nothing.
+     *
+     * Counted by label rather than by total, because the notice always carries the silent-panic
+     * action (owner decision 2026-12-07) — panic is not conditional on a plan or a cycle.
      */
     @Test
     fun a_phone_that_cannot_restart_the_cycle_is_not_offered_the_button() {
@@ -127,11 +128,11 @@ class CountdownResetNoticeInstrumentedTest {
         assertEquals(
             "a Free plan was offered a reset button that CountdownScheduler.restart would refuse",
             0,
-            notice.actions?.size ?: 0,
+            resetActions(notice),
         )
     }
 
-    /** And with no cycle armed there is nothing to reset, so no button either. */
+    /** And with no cycle armed there is nothing to reset, so no reset button either. */
     @Test
     fun no_cycle_means_no_reset_button() {
         CountdownScheduler.cancel(context)
@@ -141,7 +142,53 @@ class CountdownResetNoticeInstrumentedTest {
         assertEquals(
             "the notice offered a reset while no cycle was armed",
             0,
-            notice.actions?.size ?: 0,
+            resetActions(notice),
+        )
+    }
+
+    /** The count of actions whose label is the reset, whichever other actions the notice carries. */
+    private fun resetActions(notice: android.app.Notification): Int {
+        val reset = context.getString(R.string.countdown_reset)
+        return notice.actions.orEmpty().count { it.title.toString() == reset }
+    }
+
+    /**
+     * Owner decision 2026-12-07: the silent panic press must be reachable from the shade without
+     * unlocking the phone, in every state — including a phone where nothing is armed and the plan
+     * cannot run the countdown. It is the one press that must never be gated.
+     */
+    @Test
+    fun the_ongoing_notice_always_carries_the_silent_panic() {
+        // Deliberately the least privileged state: no cycle, Free plan.
+        CountdownScheduler.cancel(context)
+        store.setTier(Tier.FREE)
+
+        val notice = ProtectionNotice.build(context)
+
+        val label = context.getString(R.string.silent_panic)
+        val panic = notice.actions.orEmpty().firstOrNull { it.title.toString() == label }
+        assertNotNull(
+            "the ongoing notice has no silent-panic action, so panic is unreachable without opening " +
+                "the app (owner decision 2026-12-07)",
+            panic,
+        )
+        assertNotNull(
+            "the silent-panic action carries no PendingIntent, so pressing it does nothing",
+            panic!!.actionIntent,
+        )
+    }
+
+    /** A press must never make a sound: the notice is on a channel that cannot. */
+    @Test
+    fun the_notice_channel_cannot_make_a_sound() {
+        ProtectionNotice.ensureChannel(context)
+
+        val channel = manager.getNotificationChannel(ProtectionNotice.CHANNEL_ID)
+        assertNotNull("the ongoing notice channel was never created", channel)
+        assertEquals(
+            "the ongoing notice channel is no longer IMPORTANCE_MIN, so a heartbeat could ring",
+            NotificationManager.IMPORTANCE_MIN,
+            channel!!.importance,
         )
     }
 
@@ -172,6 +219,44 @@ class CountdownResetNoticeInstrumentedTest {
             "pressing the reset did not move the deadline forward: it was $before before the press " +
                 "and $after after it, so the button does nothing (owner report 2026-12-07)",
             after!! > stale.epochDeadlineMs,
+        )
+    }
+
+    /**
+     * A4 (fix f988d12): the notice used to show "protection active, next signal in ..." on the lock
+     * screen, which told a thief when the phone would next report and how much time they had. The
+     * whole notice is VISIBILITY_SECRET and the public version says only the app's name.
+     *
+     * This is asserted here because the builder moved into [ProtectionNotice]; a refactor must not be
+     * able to quietly drop the secrecy while the rest of the suite stays green.
+     */
+    @Test
+    fun the_notice_stays_hidden_on_the_lock_screen() {
+        CountdownScheduler.start(context)
+
+        val notice = ProtectionNotice.build(context)
+
+        assertEquals(
+            "the ongoing notice is no longer VISIBILITY_SECRET, so its title and countdown show on a " +
+                "locked screen (A4 regression)",
+            Notification.VISIBILITY_SECRET,
+            notice.visibility,
+        )
+        val public = notice.publicVersion
+        assertNotNull(
+            "the notice has no public version, so a skin that draws a body anyway would show the " +
+                "real text on the lock screen (A4 regression)",
+            public,
+        )
+        assertEquals(
+            "the lock-screen version still names the protection state instead of only the app",
+            context.getString(R.string.app_name),
+            public!!.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+        )
+        assertFalse(
+            "the lock-screen version leaks the next-signal countdown",
+            public.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                ?.contains(context.getString(R.string.notification_protection_title)) == true,
         )
     }
 }

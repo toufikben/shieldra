@@ -181,6 +181,16 @@
             android:exported="false" />
 
         <!--
+          Owner decision 2026-12-07: the silent-panic button on the ongoing notice. The panic press
+          must be reachable without unlocking the phone, and the notice is always there. Not exported:
+          the only sender is SHIELDRA's own PendingIntent, and exported="false" keeps another app from
+          firing a panic on the owner's phone.
+        -->
+        <receiver
+            android:name="com.shieldra.protection.PanicReceiver"
+            android:exported="false" />
+
+        <!--
           A-33 capture path: retries the captures that were queued when a background trigger could not
           start the service. Not exported: it only receives the one short alarm SHIELDRA itself scheduled.
         -->
