@@ -294,6 +294,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Start the adb server before the emulator boots
+        shell: bash
+        # The emulator action waits on adb, and on this image the daemon is not running yet when the
+        # emulator starts: the first attempt failed with "Unable to connect to adb daemon on port:
+        # 5037" and every subsequent `adb` call exited 1. Starting it here, once, is the fix.
+        run: |
+          set -euo pipefail
+          adb start-server
+          adb version
+          adb devices
+
       - name: Run the instrumented suite on an API 36 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -311,8 +322,11 @@ jobs:
             -camera-back none -camera-front none -memory 3072
           # `--tests` is deliberately not used: the whole suite runs, and the JUnit XML below is what
           # says which of it passed.
+          #
+          # No `set -o pipefail` here on purpose: the action runs this script with /usr/bin/sh (dash),
+          # which rejects it ("Illegal option -o pipefail"), and that is what failed the first run
+          # after the emulator itself was up.
           script: |
-            set -euo pipefail
             adb logcat -c
             ./gradlew connectedDebugAndroidTest --stacktrace
             adb logcat -d > logcat-instrumented.txt || true
