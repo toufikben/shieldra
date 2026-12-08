@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.WarningAmber
@@ -33,14 +32,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import android.os.SystemClock
-import kotlinx.coroutines.delay
-import com.shieldra.protection.CountdownDeadline
-import com.shieldra.protection.RemainingTime
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.shieldra.app.R
@@ -54,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shieldra.app.design.components.domain.GuardTile
 import com.shieldra.app.design.components.domain.LiveStatusStrip
+import com.shieldra.app.design.components.domain.PeriodicSignalTile
 import com.shieldra.app.design.components.domain.ShieldCore
 import com.shieldra.app.design.components.foundation.GlassCard
 import com.shieldra.app.design.components.foundation.ShieldraAdSlot
@@ -236,6 +230,19 @@ fun DashboardScreen(
                 GuardsGrid(
                     guards = model.guards,
                     onGuardClick = callbacks.onGuardClick,
+                    // The periodic signal's cycle is the one running thing on this screen whose
+                    // deadline the owner can move, so its reset is one of the guard cards (owner
+                    // request 2026-12-07) — and only while a cycle really is armed.
+                    trailing = model.periodicSignal?.let { cycle ->
+                        { cellModifier ->
+                            PeriodicSignalTile(
+                                deadline = cycle,
+                                intervalMs = model.periodicSignalIntervalMs,
+                                onClick = callbacks.onPeriodicSignalReset,
+                                modifier = cellModifier,
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -258,21 +265,6 @@ fun DashboardScreen(
                 onTapHint = callbacks.onPanicTapHint,
                 modifier = Modifier.padding(horizontal = spacing.l),
             )
-        }
-
-        // The periodic signal's cycle is the one running thing on this screen whose deadline the owner
-        // can move, so it gets its own card beside Panic — and only when a cycle really is armed.
-        item {
-            val cycle = model.periodicSignal
-            if (cycle != null) {
-                Spacer(Modifier.height(spacing.m))
-                PeriodicSignalAction(
-                    deadline = cycle,
-                    intervalMs = model.periodicSignalIntervalMs,
-                    onReset = callbacks.onPeriodicSignalReset,
-                    modifier = Modifier.padding(horizontal = spacing.l),
-                )
-            }
         }
 
         if (model.showAds) {
@@ -446,55 +438,6 @@ private fun PanicQuickAction(onPanic: () -> Unit, onTapHint: () -> Unit, modifie
 }
 
 /**
- * The periodic signal's own card (A-33): the time left on the running cycle, and a tap that restarts
- * it from now. It is the same card shape and height as Panic and the Motion control, so it reads as
- * one of the dashboard's actions rather than a status panel.
- *
- * The countdown is computed on the monotonic clock, from the deadline the scheduler stored, so moving
- * the system clock cannot make this card show more time than the cycle really has left. Nothing here
- * can start a cycle: the card only exists because a deadline exists, and a press only re-arms the one
- * the owner already switched on.
- */
-@Composable
-private fun PeriodicSignalAction(
-    deadline: CountdownDeadline,
-    intervalMs: Long,
-    onReset: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var nowElapsedMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(deadline) {
-        nowElapsedMs = SystemClock.elapsedRealtime()
-        while (true) {
-            delay(1_000L)
-            nowElapsedMs = SystemClock.elapsedRealtime()
-        }
-    }
-    val day = stringResource(R.string.unit_day)
-    val hour = stringResource(R.string.unit_hour)
-    val minute = stringResource(R.string.unit_minute)
-    val lessThanMinute = stringResource(R.string.unit_less_than_minute)
-    PulseActionCard(
-        accent = ShieldraTheme.semantic.protection,
-        icon = Icons.Filled.Timer,
-        title = stringResource(
-            R.string.periodic_signal_card_title,
-            RemainingTime.format(deadline.remainingMs(nowElapsedMs), day, hour, minute, lessThanMinute),
-        ),
-        hint = stringResource(
-            R.string.periodic_signal_card_hint,
-            RemainingTime.format(
-                intervalMs.coerceAtLeast(CountdownDeadline.MIN_DURATION_MS),
-                day, hour, minute, lessThanMinute,
-            ),
-        ),
-        pulsing = true,
-        onClick = onReset,
-        modifier = modifier,
-    )
-}
-
-/**
  * The owner's Start/Stop control for Motion monitoring. It asks for the transition and nothing more:
  * whether the card says Start or Stop is derived from the guard tile above, which is itself derived
  * from the state the service publishes, so a press can never make the screen claim monitoring. It
@@ -522,20 +465,37 @@ private fun GuardsGrid(
     guards: List<GuardUiModel>,
     onGuardClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Owner request 2026-12-07: the periodic signal's reset sits in the grid as one more card, so it
+     * is the same shape and size as the guards rather than a full-width panel of its own. It takes the
+     * empty cell the odd guard count leaves at the end of the last row.
+     */
+    trailing: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val spacing = ShieldraTheme.spacing
+    val totalCells = guards.size + if (trailing != null) 1 else 0
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.m)) {
-        guards.chunked(2).forEach { row ->
+        var index = 0
+        while (index < totalCells) {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
-                row.forEach { guard ->
-                    GuardTile(
-                        guard = guard,
-                        onClick = { onGuardClick(guard.kind.name) },
-                        modifier = Modifier.weight(1f),
-                    )
+                for (slot in 0 until 2) {
+                    val cell = index + slot
+                    when {
+                        cell >= totalCells -> Spacer(Modifier.weight(1f))
+                        cell < guards.size -> {
+                            val guard = guards[cell]
+                            GuardTile(
+                                guard = guard,
+                                onClick = { onGuardClick(guard.kind.name) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        else -> trailing?.invoke(Modifier.weight(1f))
+                    }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
+            index += 2
         }
     }
 }
