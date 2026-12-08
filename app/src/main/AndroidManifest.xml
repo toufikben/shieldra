@@ -118,11 +118,15 @@
             android:foregroundServiceType="camera|location|microphone" />
 
         <!--
-          A-33 Lock guard (restored 2026-11-07 by owner order) + A-46 (owner decision 2026-11-10):
-          the one device-admin receiver. Its XML declares `<watch-login />` and `<force-lock />`, and
-          those two are the whole grant: the platform reports wrong unlock attempts, and a confirmed
-          snatch may close the screen. Wipe, password reset and keyguard change stay unavailable, and
-          DeviceScreenLock is the only caller of lockNow(). Exported because the system is the sender;
+          A-33 Lock guard (restored 2026-11-07 by owner order) + A-46 (owner decision 2026-11-10),
+          extended by P2-3 (owner decision 2026-11-27):
+          the one device-admin receiver. Its XML declares `<watch-login />`, `<force-lock />` and
+          `<wipe-data />`. The first two are the lock-guard grant: the platform reports wrong unlock
+          attempts, and a confirmed snatch may close the screen. The third exists for the owner's own
+          remote /wipe: Android honors a wipe request only when SHIELDRA is the device owner, so on a
+          normal install the erase is refused and nothing is erased. Password reset and keyguard change
+          stay unavailable. DeviceScreenLock is the only caller of lockNow(); DeviceRemoteWipe is the
+          only caller of the erase. Exported because the system is the sender;
           BIND_DEVICE_ADMIN is required, so no other app can drive it. The owner grants the role from
           Settings and can revoke it at any time.
 

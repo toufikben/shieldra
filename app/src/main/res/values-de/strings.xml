@@ -33,7 +33,7 @@
     <string name="intro_control_title">Was Sie aus der Ferne tun können</string>
     <string name="intro_control_body" formatted="false">From your own Telegram chat, on Pro: /locate for a map pin, /photo for a front-camera photo, /status for battery and network, /alarm for a siren of 2 min, and /track on to stream the position. Only your chat id is obeyed, so a stranger who finds the phone cannot command it. The siren stops itself at 2 min, and tracking widens its interval as the battery drops.</string>
     <string name="intro_wipe_title">Fernlöschung und warum sie wartet</string>
-    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it.</string>
+    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it. Android honors that request only when SHIELDRA is set up as the device owner; otherwise it is refused and nothing is erased.</string>
     <string name="tab_dashboard">Heim</string>
     <string name="tab_history">Geschichte</string>
     <string name="tab_settings">Einstellungen</string>
@@ -196,7 +196,7 @@
     <string name="protection_guard_battery_desc">Ein letzter Ort, bevor das Telefon stirbt.</string>
     <string name="guard_lock_needs_admin">Gewähren Sie dem Geräteadministrator im Schutz, falsche Entsperrungen zu hören.</string>
     <string name="device_admin_label">SHIELDRA-Schutz</string>
-    <string name="device_admin_description">Lässt SHIELDRA falsche Entsperrversuche bemerken und nach einem bestätigten Entsperren den Bildschirm sofort schließen. Es kann Ihr Passwort nicht zurücksetzen, das Telefon nicht löschen oder lesen, was eingegeben wurde.</string>
+    <string name="device_admin_description">Lässt SHIELDRA falsche Entsperrversuche bemerken und nach einem bestätigten Entreißen den Bildschirm sofort schließen. Es kann Ihr Passwort nicht zurücksetzen und nicht lesen, was eingegeben wurde. Die Löschbefugnis hält es nur, damit der eigene /wipe-Befehl des Besitzers ausgeführt werden kann, und Android erkennt ihn nur an, wenn SHIELDRA als Geräteadministrator (Device Owner) eingerichtet ist.</string>
     <string name="device_admin_disable_warning">Durch Deaktivieren dieser Funktion wird verhindert, dass SHIELDRA falsche Entsperrversuche bemerkt.</string>
     <string name="protection_battery_level">Bei %1$d%% Batterie</string>
     <string name="protection_evidence_title">Beweis</string>
@@ -254,7 +254,7 @@
     <string name="protection_remote_help">Senden Sie an Ihren Bot: /locate für eine Kartenmarkierung, /photo für ein Frontkamerafoto, /alarm für eine 2-minütige Sirene (bei /stopalarm wird diese vorzeitig stummgeschaltet), /status für Akku und Netzwerk, /lost und /found, um Ihren Kontakt auf dem Sperrbildschirm anzuzeigen.</string>
     <string name="protection_remote_wipe_enable">Erlaube das Löschen dieses Telefons aus Telegram</string>
     <string name="protection_remote_wipe_desc">Standardmäßig deaktiviert und von der Fernbedienung getrennt. Ein Befehl wird nie gelöscht: Sie müssen ihn innerhalb von zehn Minuten bestätigen, und durch das Entsperren des Telefons wird er abgebrochen.</string>
-    <string name="protection_remote_wipe_help">This cannot be undone. Send /wipe, then /wipe confirm within 10 minutes. Unlocking the phone, or /wipe cancel, stops it. Needs the device administrator role.</string>
+    <string name="protection_remote_wipe_help">Dies kann nicht rückgängig gemacht werden. Senden Sie /wipe und innerhalb von 10 Minuten /wipe confirm. Das Entsperren des Telefons oder /wipe cancel stoppt den Vorgang. Android erkennt dies nur an, wenn SHIELDRA als Geräteadministrator (Device Owner) eingerichtet ist — sonst wird nichts gelöscht.</string>
     <string name="protection_owner_contact">Ihr Kontakt (wird auf dem Sperrbildschirm angezeigt)</string>
     <string name="protection_lost_message">Meldung „Bildschirmverlust“ (optional)</string>
     <!--
@@ -483,6 +483,7 @@
     <string name="alert_channel_email">E-Mail</string>
     <string name="alert_telegram_token">Bot-Token</string>
     <string name="alert_telegram_chat">Chat-ID</string>
+    <string name="alert_telegram_chat_id_invalid">Geben Sie die numerische Chat-ID aus @userinfobot ein — Benutzernamen mit @ funktionieren nicht.</string>
     <string name="alert_email_account">E-Mail-Adresse</string>
     <string name="alert_email_app_password">App-Passwort</string>
     <string name="alert_email_recipient">Senden Sie Benachrichtigungen an</string>
@@ -631,7 +632,7 @@
     <string name="panic_evidence_title">Die einzige Kopie, die nicht auf dem Telefon ist</string>
     <string name="panic_evidence_body">Shieldra hat keinen Server und kein eigenes Konto, sodass alles, was es aufgezeichnet hat, auf dem gestohlenen Mobiltelefon gespeichert ist. Die Kopie außerhalb davon ist das, was die Warnungen bereits übermittelt haben – an den von Ihnen erstellten Telegram-Bot und das von Ihnen konfigurierte Postfach. Diese Nachrichten enthalten die Uhrzeit, den Akku, einen Kartenlink und ein Foto, wann eines aufgenommen werden konnte, und sie überleben einen Löschvorgang, weil sie bereits gegangen sind.</string>
     <string name="panic_limits_title">Was Shieldra nicht für Sie tun kann</string>
-    <string name="panic_limits_body">Es ist nicht möglich, das Gerät zu löschen oder die PIN anderer Personen zu lesen, und es ist nicht möglich, den Bildschirm bei Bedarf zu sperren. Es kann kein Telefon finden, das ausgeschaltet ist oder über kein Netzwerk verfügt, Ihre Befehle werden nicht in die Warteschlange gestellt und es wird nie eine Position gemeldet, die es nicht gemessen hat. Durch ein Zurücksetzen auf die Werkseinstellungen, eine Deinstallation oder das Löschen des App-Speichers werden die auf dem Mobilteil gespeicherten Daten entfernt.</string>
+    <string name="panic_limits_body">Gelöscht wird nur über Ihr eigenes bestätigtes /wipe, und Android erkennt das nur an, wenn SHIELDRA als Geräteadministrator (Device Owner) eingerichtet ist — sonst wird nichts gelöscht. Sie kann die PIN anderer nicht lesen und den Bildschirm nicht auf Zuruf sperren. Sie kann kein Telefon finden, das ausgeschaltet ist oder über kein Netz verfügt, Ihre Befehle werden nicht in die Warteschlange gestellt, und es wird nie ein Ort gemeldet, der nicht gemessen wurde. Ein Zurücksetzen auf die Werkseinstellungen, eine Deinstallation oder das Löschen des App-Speichers entfernt die auf dem Gerät gespeicherten Daten.</string>
     <!-- The vendor battery-manager guide (audit development ب). The paths are the literal ColorOS menu
          names, and the app label inside them is the launcher name this locale shows. -->
     <string name="survival_guide_button">Batteriemanager: Was zu ändern ist</string>
@@ -746,7 +747,7 @@
     <string name="compare_offline_title">Offline-Suche</string>
     <string name="compare_offline_body">Auf Hardware, die dies unterstützt, kann das Telefon auch nach dem Ausschalten noch gefunden werden, indem in der Nähe befindliche Telefone es über Bluetooth hören und melden, was sie gehört haben. Dies ist eine echte Antwort auf den ältesten Trick der Welt: das Ausschalten des Telefons.</string>
     <string name="compare_attempts_title">Das Warten zwischen den Versuchen</string>
-    <string name="compare_attempts_body">Nach wiederholten Ausfällen wartet Android immer länger auf die Tastatur, und ein Gerät, dem das Recht gegeben wurde, sich selbst zu löschen, kann bei einer Reihe von Ausfällen die Daten löschen. Bei dieser Löschfunktion handelt es sich um eine Administratorbefugnis: Shieldra verfügt nicht über diese Befugnis, daher löscht Shieldra niemals die Daten auf Ihrem Telefon – die angebotene Löschfunktion ist diejenige, die Sie selbst auswählen.</string>
+    <string name="compare_attempts_body">Nach wiederholten Fehlversuchen legt Android eine wachsende Wartezeit auf die Tastatur, und ein Gerät, dem das Recht gegeben wurde, sich selbst zu löschen, kann bei einer Reihe von Fehlversuchen löschen. Dieses Löschen ist eine Administratorbefugnis: Shieldra hält sie nur, damit Ihr eigener /wipe-Befehl sie nutzen kann. Android erkennt die Anfrage nur an, wenn Shieldra als Geräteadministrator (Device Owner) eingerichtet ist; bei einer normalen Installation wird sie abgelehnt. Das angebotene Löschen ist dasjenige, das Sie selbst wählen.</string>
     <string name="compare_find_title">Finden Sie mein Gerät</string>
     <string name="compare_find_body">Der eigene Finder des Telefons zeigt eine Position auf einer Karte an, lässt es klingeln, sperrt es und löscht es. Es gehört zu dem Konto, bei dem das Telefon angemeldet ist, also kommuniziert es mit dem Dienst dieses Kontos und nicht mit einem Kanal Ihrer Wahl.</string>
     <string name="compare_shieldra_title">Was Shieldra noch hinzufügt</string>

@@ -343,6 +343,15 @@ class ProtectionService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
+                // P1-2: Android can restart a service whose wakeup arrived after the owner disarmed.
+                // The heartbeat would stop it a minute later, but the capture would already have
+                // run — a photo and a location off a phone the owner switched off protection for.
+                // Refuse to start the guards or take the request at all.
+                if (!ProtectionSettingsStore(applicationContext).load().armed) {
+                    Log.i(TAG, "start requested while protection is disarmed: standing down without capturing")
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
                 val kindName = intent?.getStringExtra(EXTRA_KIND)
                 val eventId = intent?.getStringExtra(EXTRA_EVENT_ID)
                 val failedAttempts = intent?.getIntExtra(EXTRA_FAILED_ATTEMPTS, -1)?.takeIf { it >= 0 }

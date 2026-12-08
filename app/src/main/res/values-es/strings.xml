@@ -33,7 +33,7 @@
     <string name="intro_control_title">Qué puedes hacer desde la distancia</string>
     <string name="intro_control_body" formatted="false">From your own Telegram chat, on Pro: /locate for a map pin, /photo for a front-camera photo, /status for battery and network, /alarm for a siren of 2 min, and /track on to stream the position. Only your chat id is obeyed, so a stranger who finds the phone cannot command it. The siren stops itself at 2 min, and tracking widens its interval as the battery drops.</string>
     <string name="intro_wipe_title">Borrado remoto y por qué espera</string>
-    <string name="intro_wipe_body" formatted="false">El borrado está desactivado de forma predeterminada y es independiente de todos los demás botones, porque no se puede deshacer. /wipe nunca se borra solo: abre una ventana de 10 minutos y te dice qué enviar. Sólo /wipe confirma dentro de esa ventana que se borra. Desbloquear el teléfono con tu propia credencial, o /wipe cancelar, lo detiene. Si la ventana se cierra, no pasa nada y el interruptor permanece como lo dejaste.</string>
+    <string name="intro_wipe_body" formatted="false">El borrado está desactivado de forma predeterminada y es independiente de todos los demás botones, porque no se puede deshacer. /wipe nunca se borra solo: abre una ventana de 10 minutos y te dice qué enviar. Sólo /wipe confirma dentro de esa ventana que se borra. Desbloquear el teléfono con tu propia credencial, o /wipe cancelar, lo detiene. Si la ventana se cierra, no pasa nada y el interruptor permanece como lo dejaste. Android solo lo acepta cuando SHIELDRA está configurada como propietaria del dispositivo; de lo contrario se rechaza y no se borra nada.</string>
     <string name="tab_dashboard">Hogar</string>
     <string name="tab_history">Historia</string>
     <string name="tab_settings">Ajustes</string>
@@ -196,7 +196,7 @@
     <string name="protection_guard_battery_desc">Una última ubicación antes de que el teléfono muera.</string>
     <string name="guard_lock_needs_admin">Otorgue al administrador del dispositivo en Protección para escuchar desbloqueos incorrectos.</string>
     <string name="device_admin_label">Protección SHIELDRA</string>
-    <string name="device_admin_description">Permite que SHIELDRA detecte intentos de desbloqueo incorrectos y, después de un arranque confirmado, cierre la pantalla de inmediato. No puede restablecer su contraseña, borrar el teléfono ni leer lo que se escribió.</string>
+    <string name="device_admin_description">Permite que SHIELDRA detecte intentos de desbloqueo incorrectos y, tras un arrebato confirmado, cierre la pantalla de inmediato. No puede restablecer tu contraseña ni leer lo que escribas. Solo conserva el poder de borrado para que pueda ejecutarse el comando /wipe del propio dueño, y Android solo lo honra cuando SHIELDRA está configurada como propietaria del dispositivo.</string>
     <string name="device_admin_disable_warning">Desactivar esto evita que SHIELDRA detecte intentos de desbloqueo incorrectos.</string>
     <string name="protection_battery_level">Al %1$d%% de batería</string>
     <string name="protection_evidence_title">Evidencia</string>
@@ -254,7 +254,7 @@
     <string name="protection_remote_help">Envía a tu bot: /locate para un pin en el mapa, /photo para una foto de la cámara frontal, /alarm para una sirena de 2 minutos (/stopalarm la silencia antes), /status para batería y red, /lost y /found para mostrar tu contacto en la pantalla de bloqueo.</string>
     <string name="protection_remote_wipe_enable">Permitir borrar este teléfono de Telegram</string>
     <string name="protection_remote_wipe_desc">Desactivado de forma predeterminada y separado del control remoto. Un comando nunca se borra: debes confirmarlo en diez minutos y al desbloquear el teléfono se cancela.</string>
-    <string name="protection_remote_wipe_help">This cannot be undone. Send /wipe, then /wipe confirm within 10 minutes. Unlocking the phone, or /wipe cancel, stops it. Needs the device administrator role.</string>
+    <string name="protection_remote_wipe_help">Esto no se puede deshacer. Envía /wipe y luego /wipe confirm en 10 minutos. Desbloquear el teléfono o /wipe cancel lo detiene. Android solo lo honra cuando SHIELDRA está configurada como propietaria del dispositivo; de lo contrario se rechaza y no se borra nada.</string>
     <string name="protection_owner_contact">Su contacto (que se muestra en la pantalla de bloqueo)</string>
     <string name="protection_lost_message">Mensaje de pantalla perdida (opcional)</string>
     <!--
@@ -483,6 +483,7 @@
     <string name="alert_channel_email">Correo electrónico</string>
     <string name="alert_telegram_token">ficha de robot</string>
     <string name="alert_telegram_chat">ID de chat</string>
+    <string name="alert_telegram_chat_id_invalid">Introduce el ID numérico del chat desde @userinfobot; los nombres con @ no funcionan.</string>
     <string name="alert_email_account">Dirección de correo electrónico</string>
     <string name="alert_email_app_password">Contraseña de la aplicación</string>
     <string name="alert_email_recipient">Enviar alertas a</string>
@@ -631,7 +632,7 @@
     <string name="panic_evidence_title">La única copia que no está en el teléfono.</string>
     <string name="panic_evidence_body">Shieldra no tiene servidor ni cuenta propia, por lo que todo lo que registró se encuentra en el teléfono robado. La copia exterior es lo que sus alertas ya entregaron: al bot de Telegram que creó y al buzón que configuró. Esos mensajes llevan la hora, la batería, un enlace al mapa y una foto de cuándo se pudo tomar, y sobreviven a un borrado porque ya se fueron.</string>
     <string name="panic_limits_title">Lo que Shieldra no puede hacer por ti</string>
-    <string name="panic_limits_body">No puede borrar el dispositivo ni leer el PIN de nadie, y no puede bloquear la pantalla a pedido. No puede localizar un teléfono que está apagado o que no tiene red, no pone en cola sus comandos y nunca informa una posición que no midió. Un restablecimiento de fábrica, una desinstalación o un borrado del almacenamiento de la aplicación eliminan lo que guardaba en el teléfono.</string>
+    <string name="panic_limits_body">El borrado solo ocurre mediante tu propio /wipe confirmado, y Android lo acepta solo cuando SHIELDRA está configurada como propietaria del dispositivo; de lo contrario, no se borra nada. No puede leer el PIN de nadie ni bloquear la pantalla a petición. No puede localizar un teléfono apagado o sin red, no pone tus comandos en cola y nunca informa de una posición que no haya medido. Un restablecimiento de fábrica, una desinstalación o el borrado del almacenamiento de la app eliminan lo que guardaba en el teléfono.</string>
     <!-- The vendor battery-manager guide (audit development ب). The paths are the literal ColorOS menu
          names, and the app label inside them is the launcher name this locale shows. -->
     <string name="survival_guide_button">Administrador de batería: que cambiar</string>
@@ -746,7 +747,7 @@
     <string name="compare_offline_title">Búsqueda sin conexión</string>
     <string name="compare_offline_body">En el hardware que lo admite, el teléfono aún se puede encontrar después de apagarlo, permitiendo que los teléfonos cercanos lo escuchen a través de Bluetooth e informen lo que escucharon. Esta es una respuesta real al truco más antiguo del libro: apagar el teléfono.</string>
     <string name="compare_attempts_title">La espera entre intentos</string>
-    <string name="compare_attempts_body">Android pone una espera cada vez mayor en el teclado después de fallas repetidas, y un dispositivo al que se le ha otorgado el derecho de borrarse a sí mismo puede borrarse tras una serie de fallas. Ese borrado es un poder del administrador: Shieldra no lo posee, por lo que Shieldra nunca borra su teléfono; el borrado que ofrece es el que usted elige.</string>
+    <string name="compare_attempts_body">Android pone una espera creciente en el teclado tras fallos repetidos, y un dispositivo al que se le dio derecho a borrarse puede borrarse tras una racha de fallos. Ese borrado es un poder de administrador: Shieldra solo lo conserva para que tu propio comando /wipe pueda usarlo. Android acepta la solicitud solo cuando Shieldra está configurada como propietaria del dispositivo; en una instalación normal se rechaza. El borrado que ofrece es el que tú eliges.</string>
     <string name="compare_find_title">Encontrar mi dispositivo</string>
     <string name="compare_find_body">El propio buscador del teléfono muestra una posición en un mapa, lo hace sonar, lo bloquea y lo borra. Pertenece a la cuenta en la que inició sesión el teléfono, por lo que se comunica con el servicio de esa cuenta y no con un canal de su elección.</string>
     <string name="compare_shieldra_title">Lo que Shieldra añade encima</string>

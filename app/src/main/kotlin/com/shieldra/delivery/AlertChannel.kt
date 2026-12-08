@@ -119,7 +119,11 @@ data class TelegramConfig(val botToken: String, val chatId: String) {
 
     private companion object {
         val TOKEN = Regex("[0-9]{5,}:[A-Za-z0-9_-]{30,}")
-        val CHAT_ID = Regex("-?[0-9]{3,}|@[A-Za-z0-9_]{5,}")
+        // P1-5: a numeric id only. The old pattern also accepted @name, which passes this check but
+        // never matches `chat.id` in the poller (RemoteCommandPoller compares digits to whatever was
+        // stored), so every remote command was dropped silently. Telegram chat ids are numeric;
+        // group ids carry a leading minus.
+        val CHAT_ID = Regex("-?[0-9]{3,}")
     }
 }
 

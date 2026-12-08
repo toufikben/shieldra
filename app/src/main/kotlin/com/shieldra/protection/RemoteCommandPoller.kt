@@ -72,9 +72,21 @@ class RemoteCommandPoller(context: Context) {
             com.shieldra.billing.TierGate.allowsRemote(it.tier)
     }
 
+    /**
+     * A chat id saved before validation existed may be a @username. Telegram updates always carry the
+     * numeric id, so such a value matches nothing and every command is dropped silently — the log is
+     * the only place the owner will ever hear about it without opening the Alert channels screen.
+     */
+    private fun logIfChatIdNotNumeric(chatId: String) {
+        if (!NUMERIC_CHAT_ID.matches(chatId.trim())) {
+            Log.w(TAG, "the saved Telegram chat id is not a numeric id; remote commands will not match any chat. Fix it under Alert channels.")
+        }
+    }
+
     private fun loop() {
         val initial = DeliverySettingsStore(app).load()
         if (!initial.telegramEnabled || !initial.telegram.isComplete) return
+        logIfChatIdNotNumeric(initial.telegram.chatId)
         var client = TelegramCommandClient(initial.telegram)
         var ownerChat = initial.telegram.chatId.trim()
         // P2-4: one command per update. Telegram redelivers an update whose offset it never saw
@@ -96,6 +108,7 @@ class RemoteCommandPoller(context: Context) {
             if (current.telegram != initial.telegram) {
                 client = TelegramCommandClient(current.telegram)
                 ownerChat = current.telegram.chatId.trim()
+                logIfChatIdNotNumeric(current.telegram.chatId)
                 // A different bot has its own update ids, so an offset from the old one means nothing.
                 offset = client.poll(0, timeoutSeconds = 0)?.lastOrNull()?.let { it.updateId + 1 } ?: 0L
                 Log.i(TAG, "the bot credentials changed: the poller is using the new ones")
@@ -305,5 +318,6 @@ class RemoteCommandPoller(context: Context) {
         const val TAG = "RemoteCommandPoller"
         /** Cap for the owner-initiated `/alarm` siren so a leaked token cannot loop it forever. */
         const val REMOTE_ALARM_MAX_MS = 120_000L
+        val NUMERIC_CHAT_ID = Regex("-?[0-9]{3,}")
     }
 }

@@ -33,7 +33,7 @@
     <string name="intro_control_title">आप दूर से क्या कर सकते हैं</string>
     <string name="intro_control_body" formatted="false">From your own Telegram chat, on Pro: /locate for a map pin, /photo for a front-camera photo, /status for battery and network, /alarm for a siren of 2 min, and /track on to stream the position. Only your chat id is obeyed, so a stranger who finds the phone cannot command it. The siren stops itself at 2 min, and tracking widens its interval as the battery drops.</string>
     <string name="intro_wipe_title">रिमोट मिटाना, और यह प्रतीक्षा क्यों करता है</string>
-    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it.</string>
+    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it. Android honors that request only when SHIELDRA is set up as the device owner; otherwise it is refused and nothing is erased.</string>
     <string name="tab_dashboard">घर</string>
     <string name="tab_history">इतिहास</string>
     <string name="tab_settings">सेटिंग्स</string>
@@ -196,7 +196,7 @@
     <string name="protection_guard_battery_desc">फ़ोन बंद होने से पहले का अंतिम स्थान.</string>
     <string name="guard_lock_needs_admin">गलत अनलॉक सुनने के लिए सुरक्षा में डिवाइस व्यवस्थापक को अनुदान दें।</string>
     <string name="device_admin_label">शील्ड्रा सुरक्षा</string>
-    <string name="device_admin_description">SHIELDRA को गलत अनलॉक प्रयासों पर ध्यान देने दें और, पुष्टिकृत स्नैच के बाद, स्क्रीन को तुरंत बंद कर दें। यह आपका पासवर्ड रीसेट नहीं कर सकता, फ़ोन मिटा नहीं सकता या जो टाइप किया गया था उसे पढ़ नहीं सकता।</string>
+    <string name="device_admin_description">SHIELDRA को गलत अनलॉक प्रयासों पर ध्यान देने और, पुष्टिकृत स्नैच के बाद, स्क्रीन तुरंत बंद करने देता है। यह आपका पासवर्ड रीसेट नहीं कर सकता और न टाइप किया गया पढ़ सकता है। यह मिटाने की शक्ति केवल इस लिए रखता है कि मालिक का अपना /wipe आदेश चल सके, और Android इसे तभी स्वीकार करता है जब SHIELDRA डिवाइस के मालिक के रूप में सेट हो।</string>
     <string name="device_admin_disable_warning">इसे बंद करने से SHIELDRA को गलत अनलॉक प्रयासों पर ध्यान देना बंद हो जाता है।</string>
     <string name="protection_battery_level">%1$d%% बैटरी पर</string>
     <string name="protection_evidence_title">प्रमाण</string>
@@ -254,7 +254,7 @@
     <string name="protection_remote_help">अपने बॉट को भेजें: /locate मैप पिन के लिए, /photo फ्रंट-कैमरा फ़ोटो के लिए, /alarm 2 मिनट के सायरन के लिए (/stopalarm इसे पहले ही शांत कर देता है), /status बैटरी और नेटवर्क के लिए, /lost और /found लॉक स्क्रीन पर अपना संपर्क दिखाने के लिए।</string>
     <string name="protection_remote_wipe_enable">इस फ़ोन को टेलीग्राम से मिटाने की अनुमति दें</string>
     <string name="protection_remote_wipe_desc">डिफ़ॉल्ट रूप से बंद, और रिमोट कंट्रोल से अलग। एक आदेश कभी नहीं मिटता: आपको दस मिनट के भीतर पुष्टि करनी होगी, और फ़ोन को अनलॉक करने से यह रद्द हो जाता है।</string>
-    <string name="protection_remote_wipe_help">This cannot be undone. Send /wipe, then /wipe confirm within 10 minutes. Unlocking the phone, or /wipe cancel, stops it. Needs the device administrator role.</string>
+    <string name="protection_remote_wipe_help">यह पूर्ववत नहीं बदला जा सकता। /wipe भेजें, फिर 10 मिनट के अंदर /wipe confirm भेजें। फ़ोन अनलॉक करने या /wipe cancel से यह रुक जाता है। Android इसे तभी स्वीकार करता है जब SHIELDRA डिवाइस के मालिक के रूप में सेट हो; अन्यथा इसे अस्वीकार कर दिया जाता है और कुछ नहीं मिटता।</string>
     <string name="protection_owner_contact">आपका संपर्क (लॉक स्क्रीन पर दिखाया गया)</string>
     <string name="protection_lost_message">खोया हुआ स्क्रीन संदेश (वैकल्पिक)</string>
     <!--
@@ -483,6 +483,7 @@
     <string name="alert_channel_email">ईमेल</string>
     <string name="alert_telegram_token">बॉट टोकन</string>
     <string name="alert_telegram_chat">चैट आईडी</string>
+    <string name="alert_telegram_chat_id_invalid">@userinfobot से संख्यात्मक चैट आईडी डालें — @ से शुरू होने वाले उपयोगकर्ता नाम काम नहीं करते।</string>
     <string name="alert_email_account">मेल पता</string>
     <string name="alert_email_app_password">ऐप पासवर्ड</string>
     <string name="alert_email_recipient">को अलर्ट भेजें</string>
@@ -631,7 +632,7 @@
     <string name="panic_evidence_title">एकमात्र प्रति जो फ़ोन पर नहीं है</string>
     <string name="panic_evidence_body">शील्ड्रा के पास कोई सर्वर नहीं है और उसका अपना कोई खाता नहीं है, इसलिए उसने जो कुछ भी रिकॉर्ड किया वह चोरी हुए हैंडसेट पर रहता है। इसके बाहर की प्रतिलिपि वह है जो इसके अलर्ट पहले ही वितरित हो चुके हैं - आपके द्वारा बनाए गए टेलीग्राम बॉट और आपके द्वारा कॉन्फ़िगर किए गए मेलबॉक्स तक। उन संदेशों में समय, बैटरी, एक मानचित्र लिंक और एक फोटो होता है जब कोई लिया जा सकता था, और वे मिटाए जाने से बच जाते हैं क्योंकि वे पहले ही चले गए थे।</string>
     <string name="panic_limits_title">शील्ड्रा आपके लिए क्या नहीं कर सकती</string>
-    <string name="panic_limits_body">यह डिवाइस को मिटा नहीं सकता है या किसी का पिन नहीं पढ़ सकता है, और यह मांग पर स्क्रीन को लॉक नहीं कर सकता है। यह उस फ़ोन का पता नहीं लगा सकता जो बंद है या जिसमें कोई नेटवर्क नहीं है, यह आपके आदेशों को कतारबद्ध नहीं करता है, और यह कभी भी उस स्थिति की रिपोर्ट नहीं करता है जिसे उसने नहीं मापा है। फ़ैक्टरी रीसेट, अनइंस्टॉल या ऐप स्टोरेज को साफ़ करने से हैंडसेट में रखी चीज़ें हट जाती हैं।</string>
+    <string name="panic_limits_body">मिटाया तभी जाता है जब आपका अपना पुष्ट /wipe आए, और Android इसे तभी स्वीकार करता है जब SHIELDRA डिवाइस के मालिक के रूप में सेट हो — अन्यथा कुछ नहीं मिटता। यह किसी का पिन नहीं पढ़ सकता और मांग पर स्क्रीन लॉक नहीं कर सकता। यह उस फ़ोन का पता नहीं लगा सकता जो बंद है या जिसमें कोई नेटवर्क नहीं है, यह आपके आदेशों को कतारबद्ध नहीं करता है, और यह कभी भी उस स्थिति की रिपोर्ट नहीं करता है जिसे उसने नहीं मापा है। फ़ैक्टरी रीसेट, अनइंस्टॉल या ऐप स्टोरेज साफ़ करने से हैंडसेट पर रखी चीज़ें हट जाती हैं।</string>
     <!-- The vendor battery-manager guide (audit development ب). The paths are the literal ColorOS menu
          names, and the app label inside them is the launcher name this locale shows. -->
     <string name="survival_guide_button">बैटरी मैनेजर: क्या बदलना है</string>
@@ -746,7 +747,7 @@
     <string name="compare_offline_title">ऑफ़लाइन खोज</string>
     <string name="compare_offline_body">इसका समर्थन करने वाले हार्डवेयर पर, फोन को स्विच ऑफ होने के बाद भी पाया जा सकता है, आस-पास के फोन को ब्लूटूथ पर सुनने और उन्होंने जो सुना है उसे रिपोर्ट करने की अनुमति देकर। यह किताब की सबसे पुरानी युक्ति का वास्तविक उत्तर है: फ़ोन को बंद करना।</string>
     <string name="compare_attempts_title">प्रयासों के बीच प्रतीक्षा करें</string>
-    <string name="compare_attempts_body">एंड्रॉइड बार-बार विफलताओं के बाद कीपैड पर बढ़ती प्रतीक्षा डालता है, और जिस डिवाइस को खुद को मिटाने का अधिकार दिया गया है वह विफलताओं के दौर में मिटा सकता है। वह मिटाना एक प्रशासकीय शक्ति है: शील्ड्रा इसे धारण नहीं करता है, इसलिए शील्ड्रा आपके फोन को कभी नहीं मिटाता है - यह जो मिटाने की पेशकश करता है वह वह है जिसे आप स्वयं चुनते हैं।</string>
+    <string name="compare_attempts_body">बार-बार विफलताओं के बाद Android कीपैड पर बढ़ती प्रतीक्षा डालता है, और जिस डिवाइस को खुद को मिटाने का अधिकार दिया गया है वह विफलताओं के दौर में मिट सकता है। वह मिटाना एक प्रशासकीय शक्ति है: शील्ड्रा इसे केवल इसलिए रखती है ताकि आपका अपना /wipe आदेश इसका उपयोग कर सके। Android यह अनुरोध तभी स्वीकार करता है जब शील्ड्रा डिवाइस के मालिक के रूप में सेट हो; सामान्य इंस्टॉल पर इसे अस्वीकार कर दिया जाता है। यह जो मिटाने की पेशकश करता है वह वह है जिसे आप स्वयं चुनते हैं।</string>
     <string name="compare_find_title">मेरा डिवाइस ढूंढें</string>
     <string name="compare_find_body">फ़ोन का स्वयं का खोजकर्ता मानचित्र पर एक स्थिति दिखाता है, उसे रिंग कराता है, उसे लॉक करता है और उसे मिटा देता है। यह उस खाते से संबंधित है जिसमें फ़ोन साइन इन है, इसलिए यह उस खाते की सेवा से बात करता है न कि आपके द्वारा चुने गए चैनल से।</string>
     <string name="compare_shieldra_title">शील्ड्रा शीर्ष पर क्या जोड़ती है</string>

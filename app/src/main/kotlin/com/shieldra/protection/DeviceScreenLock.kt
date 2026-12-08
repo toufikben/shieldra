@@ -12,7 +12,8 @@ import android.util.Log
  * owner wants the phone to close its screen immediately, before anything is photographed — a thief who
  * is running with the phone does not need a picture of the sky. The device-admin declaration therefore
  * gains `<force-lock />` beside `<watch-login />`, and this object is the only place that may call it.
- * The app still cannot reset the password, wipe the phone or read what was typed.
+ * The app still cannot reset the password or read what was typed; it holds erase power only so the
+ * owner's own `/wipe` command can run when SHIELDRA is the device owner (see DeviceRemoteWipe).
  *
  * An administrator granted before this policy existed does **not** silently gain it: the platform keeps
  * the policies it was granted with. The owner has to switch the role off and on once, which is why the

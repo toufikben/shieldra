@@ -32,13 +32,20 @@ class CountdownReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         when (intent?.action) {
             ACTION_EXPIRED -> {
+                // P2-1: the snooze notice may still be standing from a cycle the owner ignored. A
+                // finished cycle clears it, whatever happens below, so the shade never shows a stale
+                // countdown for a cycle that is over.
+                appContext.getSystemService(NotificationManager::class.java)
+                    ?.cancel(CountdownScheduler.WARNING_NOTIFICATION_ID)
                 // P4-23: the alarm in the clock was armed when the plan allowed the countdown, and it
                 // does not know the plan changed. A subscription that lapsed mid-cycle would otherwise
                 // still send one full capture-and-alert on the free plan, and every later reboot would
-                // repeat it from the stored deadline. The switch and the plan are asked here, at the
-                // moment the cycle fires, and a cycle that may not run clears what would bring it back.
+                // repeat it from the stored deadline. The switch, the plan and the armed flag are asked
+                // here, at the moment the cycle fires, and a cycle that may not run clears what would
+                // bring it back.
                 val settings = ProtectionSettingsStore(appContext).load()
-                if (!settings.countdownEnabled ||
+                if (!settings.armed ||
+                    !settings.countdownEnabled ||
                     !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)
                 ) {
                     CountdownScheduler.cancel(appContext)
@@ -52,9 +59,13 @@ class CountdownReceiver : BroadcastReceiver() {
                 CountdownScheduler.restart(appContext)
             }
             ACTION_WARNING -> {
-                // The notice asks the plan too, so it never invites the owner to snooze a countdown
-                // he no longer has (P4-23).
-                if (!ProtectionRuntime.quietInSafeZone(appContext)) CountdownScheduler.postSnoozeNotice(appContext)
+                // The notice asks the plan as well as the switch and the armed flag, so it never
+                // invites the owner to snooze a cycle that may no longer run (P4-23), nor one on a
+                // phone whose protection the owner switched off.
+                val armed = ProtectionSettingsStore(appContext).load().armed
+                if (armed && !ProtectionRuntime.quietInSafeZone(appContext)) {
+                    CountdownScheduler.postSnoozeNotice(appContext)
+                }
             }
             ACTION_SNOOZE -> {
                 appContext.getSystemService(NotificationManager::class.java)?.cancel(CountdownScheduler.WARNING_NOTIFICATION_ID)
@@ -100,7 +111,13 @@ object CountdownScheduler {
     fun start(context: Context) {
         val store = ProtectionSettingsStore(context)
         val settings = store.load()
-        if (!settings.countdownEnabled || !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)) {
+        // P1-2: arming the periodic signal while protection is disarmed would run a capture on a
+        // phone the owner stopped watching. Every caller is already expected to be armed; this is
+        // the choke point that keeps a future caller from re-opening the hole.
+        if (!settings.armed ||
+            !settings.countdownEnabled ||
+            !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)
+        ) {
             // P4-23: a cycle that may not be armed must also not leave a deadline behind for the boot
             // path to fire. Clearing here keeps the stored value in step with the plan, so a lapsed
             // subscription cannot keep resurrecting a countdown nobody is paying for.
@@ -124,11 +141,17 @@ object CountdownScheduler {
     fun rescheduleAfterBoot(context: Context) {
         val store = ProtectionSettingsStore(context)
         val settings = store.load()
-        // P4-23: alarms survive nothing, but the stored deadline does, and this path fires it. A phone
-        // whose plan lapsed keeps a deadline it may no longer run, so the plan is asked before the
-        // stored value is trusted — and a deadline the plan forbids is dropped rather than kept for
-        // the next reboot to fire again.
-        if (!settings.countdownEnabled || !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)) {
+        // P1-2: a reboot is not a reason to bring back what the owner switched off. The armed flag is
+        // asked first, exactly as for the ordinary fire path, so a phone that was disarmed before the
+        // reboot never has a cycle re-armed behind the owner's back.
+        if (!settings.armed ||
+            !settings.countdownEnabled ||
+            !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)
+        ) {
+            // P4-23: alarms survive nothing, but the stored deadline does, and this path fires it. A
+            // phone whose plan lapsed keeps a deadline it may no longer run, so the plan is asked
+            // before the stored value is trusted — and a deadline the plan forbids is dropped rather
+            // than kept for the next reboot to fire again.
             cancel(context)
             return
         }

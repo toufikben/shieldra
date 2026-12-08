@@ -34,7 +34,7 @@
     <string name="intro_control_title">What you can do from a distance</string>
     <string name="intro_control_body" formatted="false">From your own Telegram chat, on Pro: /locate for a map pin, /photo for a front-camera photo, /status for battery and network, /alarm for a siren of 2 min, and /track on to stream the position. Only your chat id is obeyed, so a stranger who finds the phone cannot command it. The siren stops itself at 2 min, and tracking widens its interval as the battery drops.</string>
     <string name="intro_wipe_title">Remote erase, and why it waits</string>
-    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it.</string>
+    <string name="intro_wipe_body" formatted="false">The erase is off by default and separate from every other switch, because it cannot be undone. /wipe never erases on its own: it opens a 10 min window and tells you what to send. Only /wipe confirm inside that window erases. Unlocking the phone with your own credential, or /wipe cancel, stops it. If the window closes, nothing happens and the switch stays as you left it. Android honors that request only when SHIELDRA is set up as the device owner; otherwise it is refused and nothing is erased.</string>
     <string name="tab_dashboard">Home</string>
     <string name="tab_history">History</string>
     <string name="tab_settings">Settings</string>
@@ -198,7 +198,7 @@
     <string name="protection_guard_battery_desc">A last location before the phone dies.</string>
     <string name="guard_lock_needs_admin">Grant device admin in Protection to hear wrong unlocks.</string>
     <string name="device_admin_label">SHIELDRA protection</string>
-    <string name="device_admin_description">Lets SHIELDRA notice wrong unlock attempts and, after a confirmed snatch, close the screen at once. It cannot reset your password, wipe the phone or read what was typed.</string>
+    <string name="device_admin_description">Lets SHIELDRA notice wrong unlock attempts and, after a confirmed snatch, close the screen at once. It cannot reset your password or read what was typed. It holds erase power only so the owner\'s own /wipe command can run, and Android only honors that command when SHIELDRA is set up as the device owner.</string>
     <string name="device_admin_disable_warning">Turning this off stops SHIELDRA from noticing wrong unlock attempts.</string>
     <string name="protection_battery_level">At %1$d%% battery</string>
     <string name="protection_evidence_title">Evidence</string>
@@ -256,7 +256,7 @@
     <string name="protection_remote_help">Send to your bot: /locate for a map pin, /photo for a front-camera photo, /alarm for a siren of 2 minutes (/stopalarm silences it early), /status for battery and network, /lost and /found to show your contact on the lock screen.</string>
     <string name="protection_remote_wipe_enable">Allow erasing this phone from Telegram</string>
     <string name="protection_remote_wipe_desc">Off by default, and separate from remote control. One command never erases: you must confirm within ten minutes, and unlocking the phone cancels it.</string>
-    <string name="protection_remote_wipe_help">This cannot be undone. Send /wipe, then /wipe confirm within 10 minutes. Unlocking the phone, or /wipe cancel, stops it. Needs the device administrator role.</string>
+    <string name="protection_remote_wipe_help">This cannot be undone. Send /wipe, then /wipe confirm within 10 minutes. Unlocking the phone, or /wipe cancel, stops it. On Android 14 and later it also needs SHIELDRA set up as the device owner — a normal administrator grant is refused, and then nothing is erased.</string>
     <string name="protection_owner_contact">Your contact (shown on the lock screen)</string>
     <string name="protection_lost_message">Lost-screen message (optional)</string>
     <!--
@@ -485,6 +485,7 @@
     <string name="alert_channel_email">Email</string>
     <string name="alert_telegram_token">Bot token</string>
     <string name="alert_telegram_chat">Chat ID</string>
+    <string name="alert_telegram_chat_id_invalid">Enter the numeric chat ID from @userinfobot — usernames starting with @ don\'t work.</string>
     <string name="alert_email_account">Email address</string>
     <string name="alert_email_app_password">App password</string>
     <string name="alert_email_recipient">Send alerts to</string>
@@ -633,7 +634,7 @@
     <string name="panic_evidence_title">The only copy that is not on the phone</string>
     <string name="panic_evidence_body">Shieldra has no server and no account of its own, so everything it recorded lives on the stolen handset. The copy outside it is what its alerts already delivered — to the Telegram bot you created and the mailbox you configured. Those messages carry the time, the battery, a map link and a photo when one could be taken, and they survive a wipe because they already left.</string>
     <string name="panic_limits_title">What Shieldra cannot do for you</string>
-    <string name="panic_limits_body">It cannot wipe the device or read anyone\'s PIN, and it cannot lock the screen on demand. It cannot locate a phone that is switched off or has no network, it does not queue your commands, and it never reports a position it did not measure. A factory reset, an uninstall or clearing the app storage removes what it kept on the handset.</string>
+    <string name="panic_limits_body">Erasing happens only through your own confirmed /wipe, and Android honors it only when SHIELDRA is set up as the device owner — otherwise nothing is erased. It cannot read anyone\'s PIN, and it cannot lock the screen on demand. It cannot locate a phone that is switched off or has no network, it does not queue your commands, and it never reports a position it did not measure. A factory reset, an uninstall or clearing the app storage removes what it kept on the handset.</string>
     <!-- The vendor battery-manager guide (audit development ب). The paths are the literal ColorOS menu
          names, and the app label inside them is the launcher name this locale shows. -->
     <string name="survival_guide_button">Battery manager: what to change</string>
@@ -752,7 +753,7 @@
     <string name="compare_offline_title">Offline Finding</string>
     <string name="compare_offline_body">On hardware that supports it, the phone can still be found after it has been switched off, by letting nearby phones hear it over Bluetooth and report what they heard. This is a real answer to the oldest trick in the book: powering the phone down.</string>
     <string name="compare_attempts_title">The wait between attempts</string>
-    <string name="compare_attempts_body">Android puts a growing wait on the keypad after repeated failures, and a device that has been given the right to erase itself can wipe on a run of failures. That erase is an administrator power: Shieldra does not hold it, so Shieldra never wipes your phone — the erase it offers is the one you choose yourself.</string>
+    <string name="compare_attempts_body">Android puts a growing wait on the keypad after repeated failures, and a device that has been given the right to erase itself can wipe on a run of failures. That erase is an administrator power: Shieldra holds it only so your own /wipe command can use it. Android honors the request only when Shieldra is the device owner; on a regular install it is refused. The erase it offers is the one you choose yourself.</string>
     <string name="compare_find_title">Find My Device</string>
     <string name="compare_find_body">The phone\'s own finder shows a position on a map, makes it ring, locks it and erases it. It belongs to the account the phone is signed in to, so it speaks to that account\'s service and not to a channel of your choosing.</string>
     <string name="compare_shieldra_title">What Shieldra adds on top</string>

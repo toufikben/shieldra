@@ -98,6 +98,9 @@ fun AlertChannelsScreen(
     var telegramResult by remember { mutableStateOf<ChannelResult?>(null) }
     var emailResult by remember { mutableStateOf<ChannelResult?>(null) }
     var testing by remember { mutableStateOf(false) }
+    // P1-5: a pasted @username passes no check and makes every command unreachable — Telegram's
+    // updates always carry the numeric id, so a stored username never matches. Refuse it out loud.
+    val chatIdInvalid = chatId.isNotBlank() && !CHAT_ID_PATTERN.matches(chatId.trim())
 
     // A blank secret field means "keep the one already saved".
     fun current(): DeliverySettings = DeliverySettings(
@@ -183,6 +186,12 @@ fun AlertChannelsScreen(
                 value = chatId,
                 onValueChange = { chatId = it },
                 label = stringResource(R.string.alert_telegram_chat),
+                isError = chatIdInvalid,
+                supportingText = if (chatIdInvalid) {
+                    stringResource(R.string.alert_telegram_chat_id_invalid)
+                } else {
+                    null
+                },
             )
             HelpBlock(
                 title = stringResource(R.string.alert_telegram_help_title),
@@ -396,6 +405,9 @@ private fun ChannelCard(
         if (enabled) content()
     }
 }
+
+// Telegram chat ids are numeric; groups and channels carry a leading minus.
+private val CHAT_ID_PATTERN = Regex("-?[0-9]{3,}")
 
 @Composable
 private fun TestRow(result: ChannelResult?, enabled: Boolean, onTest: () -> Unit) {

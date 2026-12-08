@@ -814,6 +814,12 @@ fun ShieldraNavHost(
                     onToggleGeofence = { enabled ->
                         val apply: () -> Unit = {
                             ProtectionRuntime.setGeofenceEnabled(context, enabled)
+                            // P1-3: the map's switch writes the store directly, and this screen's
+                            // copy of the settings was read once — a later Save on the Protection
+                            // screen would carry the stale geofenceEnabled back and switch the guard
+                            // off silently. Re-read what was just stored so the snapshot the Save
+                            // sends stays true.
+                            protectionSettings = protectionStore.load()
                             geofenceRefresh++
                         }
                         if (enabled) {

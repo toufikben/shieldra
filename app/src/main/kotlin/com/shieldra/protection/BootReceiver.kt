@@ -90,7 +90,9 @@ class BootReceiver : BroadcastReceiver() {
                 }
                 // Alarms do not survive a reboot, so the patrol is re-armed with the guards it watches.
                 runCatching { GuardWatchdog.schedule(appContext) }
-                if (settings.countdownEnabled) CountdownScheduler.rescheduleAfterBoot(appContext)
+                // A phone that was disarmed before the reboot must not have a cycle re-armed behind
+                // the owner's back (P1-2); rescheduleAfterBoot re-checks, this keeps the call honest.
+                if (settings.armed && settings.countdownEnabled) CountdownScheduler.rescheduleAfterBoot(appContext)
             } catch (error: Exception) {
                 Log.e(TAG, "the boot resume failed: ${error.message}", error)
             } finally {

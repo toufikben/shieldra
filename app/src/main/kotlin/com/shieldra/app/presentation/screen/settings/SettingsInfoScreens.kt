@@ -381,7 +381,8 @@ fun PrivacyScreen(
  * The screen states its own conditions and its own limits, in the same place as the steps. This is the
  * moment an over-claim costs an hour that cannot be recovered, so the commands say what they need to
  * answer at all (armed, Premium, Telegram switched on, the phone online) and the last card says plainly
- * that SHIELDRA never locks or wipes the handset and never reports a position it did not measure.
+ * that SHIELDRA never locks the screen on demand, that its own erase runs only through the owner's
+ * confirmed /wipe — and only when Android lets it — and never reports a position it did not measure.
  */
 @Composable
 fun PanicGuideScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {

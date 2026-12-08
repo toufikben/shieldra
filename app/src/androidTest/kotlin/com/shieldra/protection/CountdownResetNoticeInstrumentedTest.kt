@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.shieldra.app.R
 import com.shieldra.billing.Tier
 import org.junit.After
@@ -210,10 +209,21 @@ class CountdownResetNoticeInstrumentedTest {
         val pending = CountdownScheduler.resetIntent(context)
         pending.send(context, 0, null, null, null, null)
 
-        // `send` only queues the broadcast; the main looper has to run it.
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        // The broadcast does not land synchronously: send() hands the intent to the system, which
+        // dispatches it to CountdownReceiver through its own queue. A single waitForIdleSync() can
+        // return before the receiver has run, which read the pre-reset deadline and failed here with
+        // a correct button (observed on the API 36 emulator, 2026-12-08). Poll the store instead.
+        val pollStart = System.currentTimeMillis()
+        var after: Long? = null
+        while (System.currentTimeMillis() - pollStart < 10_000L) {
+            val current = store.countdownDeadline()?.epochDeadlineMs
+            if (current != null && current != stale.epochDeadlineMs) {
+                after = current
+                break
+            }
+            Thread.sleep(50)
+        }
 
-        val after = store.countdownDeadline()?.epochDeadlineMs
         assertNotNull("the reset left no cycle armed, so the signal stopped", after)
         assertTrue(
             "pressing the reset did not move the deadline forward: it was $before before the press " +
