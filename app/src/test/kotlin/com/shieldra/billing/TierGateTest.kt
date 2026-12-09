@@ -13,8 +13,6 @@ class TierGateTest {
     @Test
     fun the_free_plan_sends_the_location_and_the_front_photo() {
         val free = Tier.FREE
-        assertTrue(TierGate.allowsEmail(free))
-        assertTrue(TierGate.allowsLocation(free))
         assertTrue(
             TierGate.allowsPhoto(free),
             "the free plan no longer carries the front-camera photo, so a free owner receives a pin " +
@@ -32,7 +30,7 @@ class TierGateTest {
     fun the_paid_plan_unlocks_everything() {
         val paid = Tier.PREMIUM
         listOf(
-            TierGate.allowsEmail(paid), TierGate.allowsLocation(paid), TierGate.allowsPhoto(paid),
+            TierGate.allowsPhoto(paid),
             TierGate.allowsBackCamera(paid), TierGate.allowsAudio(paid), TierGate.allowsTelegram(paid),
             TierGate.allowsCountdown(paid), TierGate.allowsTracking(paid), TierGate.allowsRemote(paid),
         ).forEach { assertTrue(it) }

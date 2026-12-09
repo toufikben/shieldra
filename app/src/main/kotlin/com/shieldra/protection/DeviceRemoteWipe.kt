@@ -46,7 +46,8 @@ object DeviceRemoteWipe {
         return settings.armed &&
             settings.remoteWipeEnabled &&
             com.shieldra.billing.TierGate.allowsRemoteWipe(settings.tier) &&
-            DeviceRemoteWipePower.isGranted(app)
+            DeviceRemoteWipePower.isGranted(app) &&
+            DeviceRemoteWipePower.isDeviceOwnerApp(app)
     }
 
     /**
@@ -76,14 +77,22 @@ object DeviceRemoteWipe {
             ?: return@runCatching Outcome.Refused("the device administrator is not available")
         val admin = LockGuardAdmin.component(app)
         if (!manager.isAdminActive(admin) ||
-            !DeviceRemoteWipePower.isGranted(app)
+            !DeviceRemoteWipePower.isGranted(app) ||
+            !DeviceRemoteWipePower.isDeviceOwnerApp(app)
         ) {
-            return@runCatching Outcome.Refused("the device administrator does not hold the wipe power")
+            return@runCatching Outcome.Refused("SHIELDRA is not set up as the device owner, so the platform will refuse the erase")
         }
         // The window is spent the moment the erase is handed over: a second confirmation that races
         // this one must find nothing waiting rather than erase twice.
         RemoteWipeStore(app).clear()
-        manager.wipeData(0)
+        // P0-1 research (owner decision 2026-12-09): on apps targeting API 34+ the platform
+        // throws IllegalStateException from wipeData on the primary user; wipeDevice is the
+        // documented full-erase path and requires exactly the device-owner state gated above.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            manager.wipeDevice(0)
+        } else {
+            manager.wipeData(0)
+        }
         Log.w(TAG, "the owner's remote wipe was accepted by the platform")
         Outcome.Erased
     }.getOrElse { error ->

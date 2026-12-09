@@ -1,19 +1,14 @@
 package com.shieldra.app
 
 import android.content.Context
-import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performLongClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -102,9 +97,8 @@ class ManualWalkthroughInstrumentedTest {
 
     private fun shot(name: String) {
         try {
-            val bmp = composeRule.onRoot().captureToImage().asAndroidBitmap()
             val dir = File(ctx.getExternalFilesDir(null), "walkthrough").apply { mkdirs() }
-            File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.Compress.PNG, 100, it) }
+            device().takeScreenshot(File(dir, "$name.png"))
             notes.add("shot $name")
         } catch (t: Throwable) {
             notes.add("shot $name failed: ${t.message}")
@@ -288,7 +282,9 @@ class ManualWalkthroughInstrumentedTest {
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
             composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
-            composeRule.onNodeWithText(s(R.string.silent_panic)).performLongClick()
+            val panicNode = composeRule.onNodeWithText(s(R.string.silent_panic)).fetchSemanticsNode()
+            val pc = panicNode.boundsInRoot.center
+            device().swipe(pc.x.toInt(), pc.y.toInt(), pc.x.toInt(), pc.y.toInt(), 300)
             composeRule.waitForIdle()
             dismissPermissionDialogs()
             shot("23-panic-after")

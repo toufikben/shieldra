@@ -68,12 +68,18 @@ data class ProtectionSettings(
 }
 
 class ProtectionSettingsStore(context: Context) {
-    /** Until Play has said what the owner owns, a Play install starts on Free; a sideload keeps Premium for testing. */
+    /**
+     * Until Play has said what the owner owns, an install starts on Free. P1-7 (owner decision
+     * 2026-12-09, option B): the old sideload-keeps-Premium rule made every leaked APK a free Pro,
+     * so Premium-by-default now exists only in debug builds, where testing needs it.
+     */
     private val defaultTier: com.shieldra.billing.Tier =
         if (com.shieldra.billing.InstallSource.isGooglePlay(context.applicationContext)) {
             com.shieldra.billing.Tier.FREE
-        } else {
+        } else if (com.shieldra.app.BuildConfig.DEBUG) {
             com.shieldra.billing.Tier.PREMIUM
+        } else {
+            com.shieldra.billing.Tier.FREE
         }
 
     private val prefs: SharedPreferences =

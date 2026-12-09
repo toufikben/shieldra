@@ -11,8 +11,6 @@ enum class Tier { FREE, PREMIUM }
  * unit-tested and every enforcement point asks the same question.
  */
 object TierGate {
-    fun allowsEmail(tier: Tier): Boolean = true
-    fun allowsLocation(tier: Tier): Boolean = true
     fun allowsPhoto(tier: Tier): Boolean = true
     fun allowsBackCamera(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsAudio(tier: Tier): Boolean = tier == Tier.PREMIUM

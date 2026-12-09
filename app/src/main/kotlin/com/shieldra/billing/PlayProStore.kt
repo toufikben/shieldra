@@ -17,6 +17,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
+import com.shieldra.app.BuildConfig
 import com.shieldra.protection.ProtectionSettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -190,6 +191,16 @@ class PlayProStore(context: Context) : ProStore {
             ProCatalog.PRODUCT_ID in it.products || ProCatalog.LIFETIME_PRODUCT_ID in it.products
         }
         val owned = pro.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+            .filter { purchase ->
+                // P1-7 (owner decision 2026-12-09, option B): in release builds a purchase counts
+                // only when Google Play's own signature over its data verifies with the configured
+                // public key; debug builds skip, having no real Play purchase to verify.
+                BuildConfig.DEBUG || BillingSignatureVerifier.verify(
+                    BuildConfig.PLAY_SIGNING_PUBLIC_KEY,
+                    purchase.originalJson,
+                    purchase.signature,
+                )
+            }
         val pending = pro.any { it.purchaseState == Purchase.PurchaseState.PENDING }
         // Play refunds a purchase that is not acknowledged within three days, so acknowledge at once.
         owned.filterNot { it.isAcknowledged }.forEach { purchase ->

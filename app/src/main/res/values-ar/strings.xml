@@ -238,7 +238,7 @@
     <string name="protection_remote_wipe_desc">مطفأ افتراضياً، ومنفصل عن التحكّم عن بُعد. أمر واحد لا يمحو أبداً: يلزمك التأكيد خلال عشر دقائق، وفتح الهاتف يُلغيه.</string>
     <string name="protection_remote_wipe_help">هذا الإجراء لا رجعة فيه. أرسل /wipe ثم /wipe confirm خلال 10 دقائق. فتح الهاتف بمعرّفك أو /wipe cancel يوقفه. ولا ينفّذه أندرويد إلا إذا أُعِدَّت SHIELDRA كمالك للجهاز؛ وعلى التثبيت العادي يُرفض، ولا يُمحى شيء.</string>
     <string name="protection_remote_wipe_ready">تحمل SHIELDRA الآن صلاحية مشرف الجهاز اللازمة لمسح هذا الهاتف.</string>
-    <string name="protection_remote_wipe_not_ready">لا تحمل SHIELDRA صلاحية المسح الآن — سيُرفض أمر المسح. امنح دور مشرف الجهاز مع سياسة المسح أولاً.</string>
+    <string name="protection_remote_wipe_not_ready">لا تستطيع SHIELDRA مسح هذا الهاتف الآن — سيُرفض أمر المسح. منح دور مشرف الجهاز وحده لا يكفي: يجب إعداد SHIELDRA كمالك للجهاز أولاً.</string>
     <string name="protection_owner_contact">جهة اتصالك (تظهر على شاشة القفل)</string>
     <string name="protection_lost_message">رسالة شاشة الفقدان (اختياري)</string>
     <!-- التصميم B (2026-11-06): لم يعد ثمة إشعار مطالبة على شاشة القفل، فالتطبيق لا يملك قفلًا. هذان الحقلان يغذّيان إشعار الفقدان الذي يطلقه المالك (/lost). -->

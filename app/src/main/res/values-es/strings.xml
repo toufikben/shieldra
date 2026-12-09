@@ -256,7 +256,7 @@
     <string name="protection_remote_wipe_desc">Desactivado de forma predeterminada y separado del control remoto. Un comando nunca se borra: debes confirmarlo en diez minutos y al desbloquear el teléfono se cancela.</string>
     <string name="protection_remote_wipe_help">Esto no se puede deshacer. Envía /wipe y luego /wipe confirm en 10 minutos. Desbloquear el teléfono o /wipe cancel lo detiene. Android solo lo honra cuando SHIELDRA está configurada como propietaria del dispositivo; de lo contrario se rechaza y no se borra nada.</string>
     <string name="protection_remote_wipe_ready">SHIELDRA tiene ahora el poder de borrado como administradora del dispositivo para este teléfono.</string>
-    <string name="protection_remote_wipe_not_ready">SHIELDRA no tiene el poder de borrado ahora: el comando de borrado será rechazado. Conceda primero el rol de administrador del dispositivo con la política de borrado.</string>
+    <string name="protection_remote_wipe_not_ready">SHIELDRA no puede borrar este teléfono ahora: el comando de borrado será rechazado. La concesión normal de administrador no basta: primero debe configurarse SHIELDRA como propietaria del dispositivo.</string>
     <string name="protection_owner_contact">Su contacto (que se muestra en la pantalla de bloqueo)</string>
     <string name="protection_lost_message">Mensaje de pantalla perdida (opcional)</string>
     <!--

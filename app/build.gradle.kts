@@ -32,6 +32,14 @@ android {
         // classes (Keystore evidence, Room migrations, factory-reset key destruction) were being
         // built and never executed.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // P1-7 (owner decision 2026-12-09, option B): Google Play's RSA public key for verifying
+        // purchase signatures on-device, supplied by the PLAY_SIGNING_PUBLIC_KEY CI secret. Empty
+        // in local builds; release verification then fails closed, debug builds skip verification.
+        buildConfigField(
+            "String",
+            "PLAY_SIGNING_PUBLIC_KEY",
+            "\"" + providers.environmentVariable("PLAY_SIGNING_PUBLIC_KEY").getOrElse("") + "\"",
+        )
     }
 
     signingConfigs {

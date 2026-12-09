@@ -142,6 +142,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PLAY_SIGNING_PUBLIC_KEY: ${{ secrets.PLAY_SIGNING_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           if [ -z "$KEYSTORE_BASE64" ]; then

@@ -256,7 +256,7 @@
     <string name="protection_remote_wipe_desc">Désactivé par défaut et séparé de la télécommande. Une commande ne s\'efface jamais : il faut confirmer dans les dix minutes, et le déverrouillage du téléphone l\'annule.</string>
     <string name="protection_remote_wipe_help">Ceci est irréversible. Envoyez /wipe puis /wipe confirm dans les 10 minutes. Déverrouiller le téléphone ou /wipe cancel arrête l\'opération. Android ne l\'honore que lorsque SHIELDRA est configurée comme propriétaire de l\'appareil ; sinon, c\'est refusé et rien n\'est effacé.</string>
     <string name="protection_remote_wipe_ready">SHIELDRA détient actuellement le pouvoir d\'effacement d\'administrateur d\'appareil pour ce téléphone.</string>
-    <string name="protection_remote_wipe_not_ready">SHIELDRA ne détient pas le pouvoir d\'effacement actuellement : la commande d\'effacement sera refusée. Accordez d\'abord le rôle d\'administrateur d\'appareil avec la stratégie d\'effacement.</string>
+    <string name="protection_remote_wipe_not_ready">SHIELDRA ne peut pas effacer ce téléphone actuellement : la commande d\'effacement sera refusée. L\'octroi normal d\'administrateur ne suffit pas : SHIELDRA doit d\'abord être configurée comme propriétaire de l\'appareil.</string>
     <string name="protection_owner_contact">Votre contact (affiché sur l\'écran de verrouillage)</string>
     <string name="protection_lost_message">Message d\'écran perdu (facultatif)</string>
     <!--
