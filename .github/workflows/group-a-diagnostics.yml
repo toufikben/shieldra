@@ -330,7 +330,9 @@ jobs:
           script: |
             adb logcat -c
             ./gradlew connectedDebugAndroidTest --stacktrace; ec=$?
-            adb pull /sdcard/Android/data/com.shieldra.app/files/walkthrough ./walkthrough-shots || true
+            adb exec-out run-as com.shieldra.app tar -cf - -C files walkthrough > walkthrough.tar || true
+            mkdir -p walkthrough-shots
+            tar -xf walkthrough.tar -C walkthrough-shots || true
             adb logcat -d > logcat-instrumented.txt || true
             exit $ec
 

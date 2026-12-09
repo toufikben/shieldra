@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.shieldra.billing.Tier
 import com.shieldra.protection.ProtectionSettingsStore
 import java.io.File
@@ -91,7 +92,8 @@ class ManualWalkthroughInstrumentedTest {
     private fun shot(name: String) {
         try {
             val dir = File(ctx.getExternalFilesDir(null), "walkthrough").apply { mkdirs() }
-            device().takeScreenshot(File(dir, "$name.png"))
+            val ok = device().takeScreenshot(File(dir, "$name.png"))
+            if (!ok) notes.add("shot $name returned false")
             notes.add("shot $name")
         } catch (t: Throwable) {
             notes.add("shot $name failed: ${t.message}")
@@ -132,6 +134,16 @@ class ManualWalkthroughInstrumentedTest {
     @Test
     fun manualWalkthrough() {
         shot("00-launch")
+        try {
+            val w = device().wait(Until.findObject(By.text(s(R.string.welcome_title))), 15_000)
+            val d = device().wait(Until.findObject(By.text(s(R.string.tab_dashboard))), 5_000)
+            notes.add(
+                "uiautomator probe welcome=${w != null} dashboardTab=${d != null} " +
+                    "package=${device().currentPackageName}",
+            )
+        } catch (t: Throwable) {
+            notes.add("uiautomator probe failed: ${t.message}")
+        }
         step("welcome") {
             // First composition on a cold emulator can take far longer than a warm launch.
             composeRule.waitUntil(timeoutMillis = 60_000) {
