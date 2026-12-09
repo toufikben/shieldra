@@ -64,6 +64,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Play installs only the language splits that match the phone's own language. A phone set to
