@@ -1151,7 +1151,7 @@ fun ShieldraNavHost(
                     },
                     // Owner decision 2026-12-09: the erase exists only while the platform grants the
                     // wipe policy, so the screen shows that truth live instead of implying a promise.
-                    remoteWipeReady = remember(permissionRefresh) {
+                    remoteWipeReady = remember(permissionRefresh, permissionRequests) {
                         com.shieldra.protection.DeviceRemoteWipePower.isGranted(context)
                     },
                     planSwitchAllowed = !com.shieldra.billing.InstallSource.isGooglePlay(context),
