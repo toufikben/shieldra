@@ -84,23 +84,16 @@ class ManualWalkthroughInstrumentedTest {
     }
 
     private fun scrollFindText(text: String, maxSwipes: Int = 12): androidx.test.uiautomator.UiObject2 {
-        // UiScrollable drives flings with proper window-update waits; the manual swipe loop
-        // raced stale hierarchy snapshots on the CI emulator (observed 2026-12-09).
-        try {
-            val scrollable = UiScrollable(UiSelector().scrollable(true))
-            if (scrollable.scrollTextIntoView(text)) {
-                device().wait(Until.findObject(By.text(text)), 2_000)?.let { return it }
-            }
-        } catch (t: Throwable) {
-            notes.add("UiScrollable failed for '$text': ${t.message}")
-        }
+        // Shell-input swipes in short increments, polling with window updates between them:
+        // a half-screen fling overshoots mid-list rows, and UiAutomator injection was inert.
         val metrics = ctx.resources.displayMetrics
         val w = metrics.widthPixels
         val h = metrics.heightPixels
         repeat(maxSwipes + 1) {
             device().wait(Until.findObject(By.text(text)), 900)?.let { return it }
-            // Short increments: a half-screen fling overshoots mid-list rows between polls.
-            device().swipe(w / 2, (h * 0.65).toInt(), w / 2, (h * 0.45).toInt(), 20)
+            device().executeShellCommand(
+                "input swipe ${w / 2} ${(h * 0.65).toInt()} ${w / 2} ${(h * 0.45).toInt()} 300",
+            )
             Thread.sleep(500)
         }
         throw AssertionError("text not found after scrolling: $text")
@@ -108,9 +101,10 @@ class ManualWalkthroughInstrumentedTest {
 
     private fun clickTextUi(text: String, scroll: Boolean) {
         val obj = if (scroll) scrollFindText(text) else waitTextObj(text, 15_000)
-        // Coordinate tap: ACTION_CLICK on a bare label node is a no-op in this hierarchy.
+        // Shell input tap: UiAutomator's own injection was inert on the CI emulator (observed
+        // 2026-12-09: buttons and tabs never responded), while `input tap` via shell lands.
         val b = obj.visibleBounds
-        device().click(b.centerX(), b.centerY())
+        device().executeShellCommand("input tap ${b.centerX()} ${b.centerY()}")
         Thread.sleep(700)
     }
 
@@ -175,7 +169,7 @@ class ManualWalkthroughInstrumentedTest {
         val target = switches.minByOrNull { kotlin.math.abs(it.visibleBounds.centerY() - cy) }
             ?: throw AssertionError("no switch near '${s(id)}'")
         val tb = target.visibleBounds
-        device().click(tb.centerX(), tb.centerY())
+        device().executeShellCommand("input tap ${tb.centerX()} ${tb.centerY()}")
         Thread.sleep(700)
     }
 
@@ -190,21 +184,15 @@ class ManualWalkthroughInstrumentedTest {
                 clickText(R.string.welcome_skip)
             } else {
                 // Shared install state: onboarding may already be completed, leaving the intro
-                // tour (Step 1 of 5) as the start destination — walk it like a new owner would.
-                val next = device().wait(Until.findObject(By.text(s(R.string.intro_action_next))), 30_000)
-                if (next != null) {
+                // tour (Step 1 of 5) as the start destination. Its Skip lands on Welcome.
+                val skip = device().wait(Until.findObject(By.text(s(R.string.action_skip))), 30_000)
+                if (skip != null) {
                     shot("01-intro-tour")
-                    repeat(6) {
-                        val done = findTextObj(s(R.string.intro_action_done))
-                        if (done != null) {
-                            val b = done.visibleBounds
-                            device().click(b.centerX(), b.centerY())
-                            return@repeat
-                        }
-                        val nx = findTextObj(s(R.string.intro_action_next)) ?: return@repeat
-                        val b = nx.visibleBounds
-                        device().click(b.centerX(), b.centerY())
-                        Thread.sleep(900)
+                    val b = skip.visibleBounds
+                    device().executeShellCommand("input tap ${b.centerX()} ${b.centerY()}")
+                    Thread.sleep(1_200)
+                    if (findTextObj(s(R.string.welcome_skip)) != null) {
+                        clickText(R.string.welcome_skip)
                     }
                 } else {
                     notes.add("welcome already passed in this install; onboarding walk skipped")
@@ -225,7 +213,7 @@ class ManualWalkthroughInstrumentedTest {
             val back = device().findObject(By.desc(s(R.string.nav_back)))
                 ?: throw AssertionError("back button not found")
             val bb = back.visibleBounds
-            device().click(bb.centerX(), bb.centerY())
+            device().executeShellCommand("input tap ${bb.centerX()} ${bb.centerY()}")
             Thread.sleep(700)
             waitText(R.string.tab_dashboard)
         }
@@ -331,7 +319,9 @@ class ManualWalkthroughInstrumentedTest {
             clickText(R.string.tab_dashboard)
             val panic = scrollFindText(s(R.string.silent_panic))
             val pb = panic.visibleBounds
-            device().swipe(pb.centerX(), pb.centerY(), pb.centerX(), pb.centerY(), 300)
+            device().executeShellCommand(
+                "input swipe ${pb.centerX()} ${pb.centerY()} ${pb.centerX()} ${pb.centerY()} 600",
+            )
             Thread.sleep(700)
             dismissPermissionDialogs()
             shot("23-panic-after")
