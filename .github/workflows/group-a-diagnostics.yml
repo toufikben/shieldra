@@ -330,8 +330,12 @@ jobs:
           script: |
             adb logcat -c
             ./gradlew connectedDebugAndroidTest --stacktrace; ec=$?
-            adb exec-out run-as com.shieldra.app tar -cf - files/walkthrough > walkthrough.tar || true
+            adb root || true
+            adb wait-for-device || true
+            adb pull /data/data/com.shieldra.app/files/walkthrough ./walkthrough-shots || true
             mkdir -p walkthrough-shots
+            for f in 00-launch 00-first-frame 01-welcome 02-dashboard 03-dashboard-guards 04-pro 05-history 06-map 07-settings-rows 08-alert-channels 09-chatid-invalid 10-after-alert-save 11-protection-free 12-wipe-status 13-free-telegram-card 14-free-save-snackbar 15-health 16-panic-guide 17-storage 18-retention 19-about 20-help 21-privacy 22-compare 23-panic-after 24-language-list 25-arabic 26-english-restored; do adb exec-out run-as com.shieldra.app cat files/walkthrough/$f.png > walkthrough-shots/$f.png 2>/dev/null || true; done
+            adb exec-out run-as com.shieldra.app tar -cf - files/walkthrough > walkthrough.tar || true
             tar -xf walkthrough.tar -C walkthrough-shots || true
             adb logcat -d > logcat-instrumented.txt || true
             exit $ec

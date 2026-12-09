@@ -7,6 +7,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import com.shieldra.billing.Tier
 import com.shieldra.protection.ProtectionSettingsStore
@@ -82,10 +84,19 @@ class ManualWalkthroughInstrumentedTest {
     }
 
     private fun scrollFindText(text: String, maxSwipes: Int = 12): androidx.test.uiautomator.UiObject2 {
+        // UiScrollable drives flings with proper window-update waits; the manual swipe loop
+        // raced stale hierarchy snapshots on the CI emulator (observed 2026-12-09).
+        try {
+            val scrollable = UiScrollable(UiSelector().scrollable(true))
+            if (scrollable.scrollTextIntoView(text)) {
+                device().wait(Until.findObject(By.text(text)), 2_000)?.let { return it }
+            }
+        } catch (t: Throwable) {
+            notes.add("UiScrollable failed for '$text': ${t.message}")
+        }
         val w = device().displayWidth
         val h = device().displayHeight
         repeat(maxSwipes + 1) {
-            // Poll with window updates: the hierarchy snapshot right after a fling is stale.
             device().wait(Until.findObject(By.text(text)), 900)?.let { return it }
             device().swipe(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.35).toInt(), 35)
             Thread.sleep(500)
