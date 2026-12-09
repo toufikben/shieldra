@@ -455,6 +455,15 @@ fun ShieldraNavHost(
     LaunchedEffect(playProState.entitled) {
         protectionSettings = protectionSettings.copy(tier = protectionStore.load().tier)
     }
+    // P1-6 (owner decision 2026-12-09): a channel the plan gates out is not a live channel. Every
+    // "is an alert channel wired up?" answer in the app goes through this one check — dashboard
+    // health, the health screen, the settings row — so the free plan can never be shown green.
+    val alertChannelsLive = deliverySettings?.let { s ->
+        val telegram = s.telegramEnabled && s.telegram.isComplete &&
+            com.shieldra.billing.TierGate.allowsTelegram(protectionSettings.tier)
+        val email = s.emailEnabled && s.email.isComplete
+        telegram || email
+    } == true
     var permissionRefresh by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { ProtectionRuntime.refresh(context) }
     val protectionPermissionLauncher = rememberLauncherForActivityResult(
@@ -579,7 +588,7 @@ fun ShieldraNavHost(
                     context = context,
                     notifier = notifier,
                     armed = protectionArmed,
-                    channel = deliverySettings?.activeChannels()?.isNotEmpty() == true,
+                    channel = alertChannelsLive,
                     motionMonitoring = motionClaim.claimsProtection,
                     deviceAdmin = deviceAdminGranted,
                 )
@@ -887,7 +896,7 @@ fun ShieldraNavHost(
                     context = context,
                     notifier = notifier,
                     armed = protectionArmed,
-                    channel = deliverySettings?.activeChannels()?.isNotEmpty() == true,
+                    channel = alertChannelsLive,
                     motionMonitoring = motionClaim.claimsProtection,
                     deviceAdmin = deviceAdminGranted,
                 )
@@ -924,12 +933,7 @@ fun ShieldraNavHost(
                         notificationState = remember(permissionRequests) { notifier.permissionState() },
                         // P1-6 (owner decision 2026-12-09): the row must not claim channels are live
                         // when the plan drops them. Telegram counts only when the gate lets it out.
-                        alertChannelsActive = deliverySettings?.let { s ->
-                            val telegram = s.telegramEnabled && s.telegram.isComplete &&
-                                com.shieldra.billing.TierGate.allowsTelegram(protectionSettings.tier)
-                            val email = s.emailEnabled && s.email.isComplete
-                            telegram || email
-                        } == true,
+                        alertChannelsActive = alertChannelsLive,
                         protectionArmed = protectionArmed,
                         themeMode = themeMode,
                         language = language,
