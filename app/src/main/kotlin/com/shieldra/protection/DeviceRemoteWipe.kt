@@ -88,7 +88,7 @@ object DeviceRemoteWipe {
         // P0-1 research (owner decision 2026-12-09): on apps targeting API 34+ the platform
         // throws IllegalStateException from wipeData on the primary user; wipeDevice is the
         // documented full-erase path and requires exactly the device-owner state gated above.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             manager.wipeDevice(0)
         } else {
             manager.wipeData(0)

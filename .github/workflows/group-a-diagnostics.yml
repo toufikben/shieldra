@@ -329,9 +329,10 @@ jobs:
           # after the emulator itself was up.
           script: |
             adb logcat -c
-            ./gradlew connectedDebugAndroidTest --stacktrace
+            ./gradlew connectedDebugAndroidTest --stacktrace; ec=$?
             adb pull /sdcard/Android/data/com.shieldra.app/files/walkthrough ./walkthrough-shots || true
             adb logcat -d > logcat-instrumented.txt || true
+            exit $ec
 
       - name: Upload instrumented results
         if: always()
