@@ -202,7 +202,7 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             app/build/outputs/bundle/release/app-release.aab
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: error
 
       - name: Upload JVM test result reports
@@ -349,6 +349,7 @@ jobs:
             app/build/reports/androidTests/**
             logcat-instrumented.txt
             walkthrough-shots/**
+          retention-days: 1
           if-no-files-found: warn
 
       - name: Publish the instrumented counts to the job summary
