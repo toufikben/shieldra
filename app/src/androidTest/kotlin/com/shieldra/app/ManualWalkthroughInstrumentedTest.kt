@@ -81,12 +81,14 @@ class ManualWalkthroughInstrumentedTest {
         waitTextObj(s(id), timeoutMs)
     }
 
-    private fun scrollFindText(text: String, maxSwipes: Int = 10): androidx.test.uiautomator.UiObject2 {
+    private fun scrollFindText(text: String, maxSwipes: Int = 12): androidx.test.uiautomator.UiObject2 {
         val w = device().displayWidth
         val h = device().displayHeight
         repeat(maxSwipes + 1) {
-            findTextObj(text)?.let { return it }
-            device().swipe(w / 2, (h * 0.8).toInt(), w / 2, (h * 0.3).toInt(), 25)
+            // Poll with window updates: the hierarchy snapshot right after a fling is stale.
+            device().wait(Until.findObject(By.text(text)), 900)?.let { return it }
+            device().swipe(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.35).toInt(), 35)
+            Thread.sleep(500)
         }
         throw AssertionError("text not found after scrolling: $text")
     }
@@ -181,7 +183,7 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("settings tab and rows present") {
             clickText(R.string.tab_settings)
-            waitText(R.string.settings_alerts_and_notifications)
+            scrollFindText(s(R.string.settings_alerts_and_notifications))
             listOf(
                 R.string.protection_title, R.string.health_title, R.string.panic_guide_row,
                 R.string.settings_storage, R.string.settings_retention, R.string.settings_about_shieldra,
