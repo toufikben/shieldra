@@ -94,11 +94,13 @@ class ManualWalkthroughInstrumentedTest {
         } catch (t: Throwable) {
             notes.add("UiScrollable failed for '$text': ${t.message}")
         }
-        val w = device().displayWidth
-        val h = device().displayHeight
+        val metrics = ctx.resources.displayMetrics
+        val w = metrics.widthPixels
+        val h = metrics.heightPixels
         repeat(maxSwipes + 1) {
             device().wait(Until.findObject(By.text(text)), 900)?.let { return it }
-            device().swipe(w / 2, (h * 0.85).toInt(), w / 2, (h * 0.35).toInt(), 35)
+            // Short increments: a half-screen fling overshoots mid-list rows between polls.
+            device().swipe(w / 2, (h * 0.65).toInt(), w / 2, (h * 0.45).toInt(), 20)
             Thread.sleep(500)
         }
         throw AssertionError("text not found after scrolling: $text")
@@ -117,8 +119,31 @@ class ManualWalkthroughInstrumentedTest {
     private fun shot(name: String) {
         try {
             val dir = File(ctx.filesDir, "walkthrough").apply { mkdirs() }
-            val ok = device().takeScreenshot(File(dir, "$name.png"))
+            val file = File(dir, "$name.png")
+            val ok = device().takeScreenshot(file)
             notes.add(if (ok) "shot $name" else "shot $name returned false")
+            // Mirror into Pictures via MediaStore: Android/data pulls and run-as both proved
+            // unreliable on the CI emulator; Pictures pulls plainly with adb pull.
+            if (ok && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
+                    put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ShieldraWalkthrough")
+                    put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = ctx.contentResolver.insert(
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    values,
+                )
+                if (uri != null) {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                        file.inputStream().use { it.copyTo(out) }
+                    }
+                    values.clear()
+                    values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
+                    ctx.contentResolver.update(uri, values, null, null)
+                }
+            }
         } catch (t: Throwable) {
             notes.add("shot $name failed: ${t.message}")
         }
