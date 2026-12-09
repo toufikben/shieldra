@@ -108,7 +108,9 @@ class ManualWalkthroughInstrumentedTest {
 
     private fun clickTextUi(text: String, scroll: Boolean) {
         val obj = if (scroll) scrollFindText(text) else waitTextObj(text, 15_000)
-        obj.click()
+        // Coordinate tap: ACTION_CLICK on a bare label node is a no-op in this hierarchy.
+        val b = obj.visibleBounds
+        device().click(b.centerX(), b.centerY())
         Thread.sleep(700)
     }
 
@@ -172,7 +174,8 @@ class ManualWalkthroughInstrumentedTest {
         if (switches.isEmpty()) switches = device().findObjects(By.checkable(true))
         val target = switches.minByOrNull { kotlin.math.abs(it.visibleBounds.centerY() - cy) }
             ?: throw AssertionError("no switch near '${s(id)}'")
-        target.click()
+        val tb = target.visibleBounds
+        device().click(tb.centerX(), tb.centerY())
         Thread.sleep(700)
     }
 
@@ -180,16 +183,34 @@ class ManualWalkthroughInstrumentedTest {
     fun manualWalkthrough() {
         shot("00-launch")
         step("welcome") {
-            val welcome = device().wait(Until.findObject(By.text(s(R.string.welcome_title))), 30_000)
+            val welcome = device().wait(Until.findObject(By.text(s(R.string.welcome_title))), 20_000)
             if (welcome != null) {
                 waitText(R.string.welcome_subtitle, 10_000)
                 shot("01-welcome")
                 clickText(R.string.welcome_skip)
             } else {
-                // Shared install state: an earlier class may already have completed onboarding.
-                notes.add("welcome already passed in this install; onboarding walk skipped")
+                // Shared install state: onboarding may already be completed, leaving the intro
+                // tour (Step 1 of 5) as the start destination — walk it like a new owner would.
+                val next = device().wait(Until.findObject(By.text(s(R.string.intro_action_next))), 30_000)
+                if (next != null) {
+                    shot("01-intro-tour")
+                    repeat(6) {
+                        val done = findTextObj(s(R.string.intro_action_done))
+                        if (done != null) {
+                            val b = done.visibleBounds
+                            device().click(b.centerX(), b.centerY())
+                            return@repeat
+                        }
+                        val nx = findTextObj(s(R.string.intro_action_next)) ?: return@repeat
+                        val b = nx.visibleBounds
+                        device().click(b.centerX(), b.centerY())
+                        Thread.sleep(900)
+                    }
+                } else {
+                    notes.add("welcome already passed in this install; onboarding walk skipped")
+                }
             }
-            waitText(R.string.tab_dashboard, 60_000)
+            waitText(R.string.app_tagline, 60_000)
             dismissPermissionDialogs()
             shot("02-dashboard")
         }
@@ -203,7 +224,8 @@ class ManualWalkthroughInstrumentedTest {
             shot("04-pro")
             val back = device().findObject(By.desc(s(R.string.nav_back)))
                 ?: throw AssertionError("back button not found")
-            back.click()
+            val bb = back.visibleBounds
+            device().click(bb.centerX(), bb.centerY())
             Thread.sleep(700)
             waitText(R.string.tab_dashboard)
         }
@@ -308,7 +330,8 @@ class ManualWalkthroughInstrumentedTest {
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
             val panic = scrollFindText(s(R.string.silent_panic))
-            panic.longClick()
+            val pb = panic.visibleBounds
+            device().swipe(pb.centerX(), pb.centerY(), pb.centerX(), pb.centerY(), 300)
             Thread.sleep(700)
             dismissPermissionDialogs()
             shot("23-panic-after")
