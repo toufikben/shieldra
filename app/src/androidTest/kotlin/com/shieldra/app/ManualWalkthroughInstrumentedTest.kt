@@ -1,6 +1,7 @@
 package com.shieldra.app
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
@@ -73,8 +74,10 @@ class ManualWalkthroughInstrumentedTest {
         try {
             block()
             notes.add("$name OK")
+            Log.i("ShieldraWalkthrough", "STEP OK: $name")
         } catch (t: Throwable) {
             failures.add("$name: ${t.message}")
+            Log.i("ShieldraWalkthrough", "STEP FAIL: $name: ${t.message}")
         }
     }
 
@@ -186,12 +189,15 @@ class ManualWalkthroughInstrumentedTest {
         // idling resource makes fetches/actions dispatch directly (observed 2026-12-09: the
         // frozen-clock variant burned the whole 75-minute job timeout on blocked fetches).
         try {
-            IdlingRegistry.getInstance().registeredIdlingResources
-                .filter { it.javaClass.name.contains("ComposeIdling") }
-                .forEach {
-                    IdlingRegistry.getInstance().unregister(it)
-                    notes.add("unregistered compose idling resource")
-                }
+            val registry = IdlingRegistry.getInstance()
+            val method = registry.javaClass.methods.firstOrNull { it.name.contains("RegisteredIdlingResources") }
+            val resources = method?.invoke(registry) as? Collection<*>
+            var removed = 0
+            resources?.filter { it.javaClass.name.contains("ComposeIdling") }?.forEach {
+                registry.unregister(it as androidx.test.espresso.IdlingResource)
+                removed++
+            }
+            notes.add("unregistered compose idling resources: $removed")
         } catch (t: Throwable) {
             notes.add("idling unregister failed: ${t.message}")
         }
