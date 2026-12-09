@@ -78,7 +78,11 @@ class ManualWalkthroughInstrumentedTest {
 
     private fun clickText(id: Int, scroll: Boolean = false) {
         val node = composeRule.onNodeWithText(s(id))
-        if (scroll) node.performScrollTo()
+        if (scroll) {
+            node.performScrollTo()
+        } else {
+            waitText(id, 15_000)
+        }
         node.assertIsDisplayed()
         node.performClick()
         composeRule.waitForIdle()
@@ -127,13 +131,18 @@ class ManualWalkthroughInstrumentedTest {
 
     @Test
     fun manualWalkthrough() {
+        shot("00-launch")
         step("welcome") {
+            // First composition on a cold emulator can take far longer than a warm launch.
+            composeRule.waitUntil(timeoutMillis = 60_000) {
+                existsText(R.string.welcome_title) || existsText(R.string.tab_dashboard)
+            }
+            shot("00-first-frame")
             if (existsText(R.string.welcome_title)) {
                 composeRule.onNodeWithText(s(R.string.welcome_subtitle)).assertIsDisplayed()
                 shot("01-welcome")
             } else {
                 // Shared install state: an earlier class may already have completed onboarding.
-                waitText(R.string.tab_dashboard)
                 notes.add("welcome already passed in this install; onboarding walk skipped")
             }
         }
@@ -142,7 +151,7 @@ class ManualWalkthroughInstrumentedTest {
                 composeRule.onNodeWithText(s(R.string.welcome_skip)).performClick()
                 composeRule.waitForIdle()
             }
-            waitText(R.string.tab_dashboard)
+            waitText(R.string.tab_dashboard, 60_000)
             dismissPermissionDialogs()
             shot("02-dashboard")
         }
