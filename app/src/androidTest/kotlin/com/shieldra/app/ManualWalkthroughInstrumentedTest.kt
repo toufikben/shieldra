@@ -193,7 +193,7 @@ class ManualWalkthroughInstrumentedTest {
             val method = registry.javaClass.methods.firstOrNull { it.name.contains("RegisteredIdlingResources") }
             val resources = method?.invoke(registry) as? Collection<*>
             var removed = 0
-            resources?.filter { it.javaClass.name.contains("ComposeIdling") }?.forEach {
+            resources?.filterNotNull()?.filter { it.javaClass.name.contains("ComposeIdling") }?.forEach {
                 registry.unregister(it as androidx.test.espresso.IdlingResource)
                 removed++
             }
