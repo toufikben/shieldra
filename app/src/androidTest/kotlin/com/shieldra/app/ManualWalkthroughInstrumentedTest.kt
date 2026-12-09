@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.IdlingRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -40,10 +41,10 @@ import org.junit.runner.RunWith
  * MediaStore (pulled by CI into the instrumented-results artifact) for the owner to see.
  *
  * Two environment findings shape the driving (observed 2026-12-09):
- *  1. Compose semantics queries returned no nodes while UiAutomator saw the same screens: the
- *     dashboard's continuous device polling and infinite animations keep Compose idle-sync from
- *     completing. Freezing the test main clock (`autoAdvance = false`) stops that — fetches
- *     complete, and clicks/scrolls go through semantics actions directly.
+ *  1. Compose semantics queries cannot complete their idle-sync here: the dashboard polls
+ *     device state forever, so sync never finishes (the frozen-clock variant burned the whole
+ *     75-minute job timeout on blocked fetches). Unregistering the compose idling resource
+ *     makes fetches/actions dispatch directly, and clicks/scrolls go through semantics actions.
  *  2. UiAutomator input injection (node clicks, coordinate taps, swipes, shell `input`) was
  *     inert on the CI emulator: buttons never responded to any of them. Semantics actions need
  *     no injection at all, which is why this walk uses them.
@@ -93,13 +94,13 @@ class ManualWalkthroughInstrumentedTest {
             if (System.currentTimeMillis() > deadline) {
                 throw AssertionError("text not found within ${timeoutMs}ms: ${s(id)}")
             }
-            composeRule.mainClock.advanceTimeByFrame()
             Thread.sleep(100)
         }
     }
 
     private fun advance(ms: Long) {
-        composeRule.mainClock.advanceTimeBy(ms)
+        // Real-time settle: transitions run on the default auto-advancing clock in this walk.
+        Thread.sleep(ms)
     }
 
     private fun clickText(id: Int, scroll: Boolean = false) {
@@ -180,9 +181,20 @@ class ManualWalkthroughInstrumentedTest {
 
     @Test
     fun manualWalkthrough() {
-        // Freeze the frame clock: infinite animations (welcome pulse, dashboard breathing) and
-        // continuous polling otherwise keep Compose idle-sync from ever completing.
-        composeRule.mainClock.autoAdvance = false
+        // The dashboard polls device state forever, so Compose idle-sync never completes and
+        // every semantics fetch blocks until Espresso's sync timeout. Unregistering the compose
+        // idling resource makes fetches/actions dispatch directly (observed 2026-12-09: the
+        // frozen-clock variant burned the whole 75-minute job timeout on blocked fetches).
+        try {
+            IdlingRegistry.getInstance().registeredIdlingResources
+                .filter { it.javaClass.name.contains("ComposeIdling") }
+                .forEach {
+                    IdlingRegistry.getInstance().unregister(it)
+                    notes.add("unregistered compose idling resource")
+                }
+        } catch (t: Throwable) {
+            notes.add("idling unregister failed: ${t.message}")
+        }
         shot("00-launch")
         step("welcome") {
             val deadline = System.currentTimeMillis() + 60_000
@@ -193,7 +205,6 @@ class ManualWalkthroughInstrumentedTest {
                     break
                 }
                 if (existsText(R.string.app_tagline) || existsText(R.string.action_skip)) break
-                composeRule.mainClock.advanceTimeByFrame()
                 Thread.sleep(200)
             }
             shot("00-first-frame")
