@@ -430,6 +430,9 @@ fun ShieldraNavHost(
         deliverySettings = withContext(Dispatchers.IO) { deliveryStore.load() }
     }
     val channelsSavedMessage = stringResource(R.string.alert_channels_saved)
+    // P1-6 (owner decision 2026-12-09): the free plan keeps Telegram silently; the upgrade note is
+    // the message the owner gets instead of silence, in the language of the screen they are on.
+    val telegramUpgradeMessage = stringResource(R.string.alert_telegram_needs_pro)
     // A-33/A-34: the protection guards. Armed state is read from the stored flag the service and
     // boot recovery share; the settings draft and the live permission states drive the setup screen.
     val protectionArmed by ProtectionRuntime.armed.collectAsState()
@@ -919,7 +922,14 @@ fun ShieldraNavHost(
                     rows = honestSettingsRows(
                         storageInstalled = storageInstalled,
                         notificationState = remember(permissionRequests) { notifier.permissionState() },
-                        alertChannelsActive = deliverySettings?.activeChannels()?.isNotEmpty() == true,
+                        // P1-6 (owner decision 2026-12-09): the row must not claim channels are live
+                        // when the plan drops them. Telegram counts only when the gate lets it out.
+                        alertChannelsActive = deliverySettings?.let { s ->
+                            val telegram = s.telegramEnabled && s.telegram.isComplete &&
+                                com.shieldra.billing.TierGate.allowsTelegram(protectionSettings.tier)
+                            val email = s.emailEnabled && s.email.isComplete
+                            telegram || email
+                        } == true,
                         protectionArmed = protectionArmed,
                         themeMode = themeMode,
                         language = language,
@@ -1059,7 +1069,18 @@ fun ShieldraNavHost(
                                     // exactly that moment.
                                     runCatching { ProtectionService.syncRemoteControl(context) }
                                     navController.popBackStack()
-                                    snackbarHostState.showSnackbar(channelsSavedMessage)
+                                    // P1-6 (owner decision 2026-12-09): saving a switched-on Telegram
+                                    // while on the free plan must answer with the upgrade note, not a
+                                    // silent "saved" over channels that will never send.
+                                    val savedMessage =
+                                        if (updated.telegramEnabled &&
+                                            !com.shieldra.billing.TierGate.allowsTelegram(protectionSettings.tier)
+                                        ) {
+                                            telegramUpgradeMessage
+                                        } else {
+                                            channelsSavedMessage
+                                        }
+                                    snackbarHostState.showSnackbar(savedMessage)
                                 }
                             }
                         },
@@ -1123,6 +1144,11 @@ fun ShieldraNavHost(
                         )
                         permissionRefresh += 1
                         scope.launch { snackbarHostState.showSnackbar(snatchStoppedMessage) }
+                    },
+                    // Owner decision 2026-12-09: the erase exists only while the platform grants the
+                    // wipe policy, so the screen shows that truth live instead of implying a promise.
+                    remoteWipeReady = remember(permissionRefresh) {
+                        com.shieldra.protection.DeviceRemoteWipePower.isGranted(context)
                     },
                     planSwitchAllowed = !com.shieldra.billing.InstallSource.isGooglePlay(context),
                     onOpenPro = { navController.navigate(ShieldraRoutes.PRO) },

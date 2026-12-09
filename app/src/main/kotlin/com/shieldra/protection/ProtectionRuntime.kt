@@ -232,6 +232,13 @@ object ProtectionRuntime {
         val app = context.applicationContext
         val store = ProtectionSettingsStore(app)
         store.save(settings)
+        // Owner decision 2026-12-09 (3-أ): saving the protection screen with the zone guard off
+        // drops the last "inside" reading exactly as the Map switch does — otherwise a stale
+        // reading keeps vouching for a place the owner stopped trusting. The freshness semantics
+        // of insideKnownSafeZone stay untouched (owner decision 2026-12-03).
+        if (!settings.geofenceEnabled) {
+            runCatching { ZoneStateStore(app).clear() }
+        }
         val armed = store.load().armed
         runCatching { BootFlags(app).sync(armed) }
         if (armed && settings.countdownEnabled) {

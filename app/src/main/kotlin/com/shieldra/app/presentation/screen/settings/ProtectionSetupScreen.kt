@@ -142,6 +142,12 @@ fun ProtectionSetupScreen(
      */
     snatchActive: Boolean = false,
     onConfirmOwner: () -> Unit = {},
+    /**
+     * Owner decision 2026-12-09: whether the wipe power is really held right now
+     * ([DeviceRemoteWipePower.isGranted]). The switch below promises nothing by itself, so the
+     * screen says so instead of letting the owner count on an erase the platform will refuse.
+     */
+    remoteWipeReady: Boolean = false,
 ) {
     val spacing = ShieldraTheme.spacing
     // G-8/G-9: saveable, so a language switch (which recreates the activity) keeps the draft, and no
@@ -549,6 +555,25 @@ fun ProtectionSetupScreen(
                     text = stringResource(R.string.protection_remote_wipe_help),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
+                )
+                Spacer(Modifier.height(spacing.xs))
+                // Owner decision 2026-12-09: the erase only exists while the platform grants the
+                // wipe policy. This line is the live truth of that, so the switch never reads as
+                // a promise the phone cannot keep.
+                Text(
+                    text = stringResource(
+                        if (remoteWipeReady) {
+                            R.string.protection_remote_wipe_ready
+                        } else {
+                            R.string.protection_remote_wipe_not_ready
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (remoteWipeReady) {
+                        ShieldraTheme.semantic.protection
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
                 )
             }
         }

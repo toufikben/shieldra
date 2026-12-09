@@ -255,6 +255,8 @@
     <string name="protection_remote_wipe_enable">इस फ़ोन को टेलीग्राम से मिटाने की अनुमति दें</string>
     <string name="protection_remote_wipe_desc">डिफ़ॉल्ट रूप से बंद, और रिमोट कंट्रोल से अलग। एक आदेश कभी नहीं मिटता: आपको दस मिनट के भीतर पुष्टि करनी होगी, और फ़ोन को अनलॉक करने से यह रद्द हो जाता है।</string>
     <string name="protection_remote_wipe_help">यह पूर्ववत नहीं बदला जा सकता। /wipe भेजें, फिर 10 मिनट के अंदर /wipe confirm भेजें। फ़ोन अनलॉक करने या /wipe cancel से यह रुक जाता है। Android इसे तभी स्वीकार करता है जब SHIELDRA डिवाइस के मालिक के रूप में सेट हो; अन्यथा इसे अस्वीकार कर दिया जाता है और कुछ नहीं मिटता।</string>
+    <string name="protection_remote_wipe_ready">SHIELDRA के पास इस फ़ोन के लिए डिवाइस एडमिन की वाइप शक्ति अभी है।</string>
+    <string name="protection_remote_wipe_not_ready">SHIELDRA के पास अभी वाइप शक्ति नहीं है — वाइप कमांड अस्वीकार कर दिया जाएगा। पहले वाइप नीति के साथ डिवाइस एडमिन की भूमिका दें।</string>
     <string name="protection_owner_contact">आपका संपर्क (लॉक स्क्रीन पर दिखाया गया)</string>
     <string name="protection_lost_message">खोया हुआ स्क्रीन संदेश (वैकल्पिक)</string>
     <!--

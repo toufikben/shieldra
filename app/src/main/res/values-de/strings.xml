@@ -255,6 +255,8 @@
     <string name="protection_remote_wipe_enable">Erlaube das Löschen dieses Telefons aus Telegram</string>
     <string name="protection_remote_wipe_desc">Standardmäßig deaktiviert und von der Fernbedienung getrennt. Ein Befehl wird nie gelöscht: Sie müssen ihn innerhalb von zehn Minuten bestätigen, und durch das Entsperren des Telefons wird er abgebrochen.</string>
     <string name="protection_remote_wipe_help">Dies kann nicht rückgängig gemacht werden. Senden Sie /wipe und innerhalb von 10 Minuten /wipe confirm. Das Entsperren des Telefons oder /wipe cancel stoppt den Vorgang. Android erkennt dies nur an, wenn SHIELDRA als Geräteadministrator (Device Owner) eingerichtet ist — sonst wird nichts gelöscht.</string>
+    <string name="protection_remote_wipe_ready">SHIELDRA besitzt derzeit die Löschberechtigung des Geräteinhabers für dieses Telefon.</string>
+    <string name="protection_remote_wipe_not_ready">SHIELDRA besitzt die Löschberechtigung derzeit nicht — der Löschbefehl wird abgelehnt. Erteilen Sie zuerst die Geräteinhaber-Rolle mit der Löschrichtlinie.</string>
     <string name="protection_owner_contact">Ihr Kontakt (wird auf dem Sperrbildschirm angezeigt)</string>
     <string name="protection_lost_message">Meldung „Bildschirmverlust“ (optional)</string>
     <!--

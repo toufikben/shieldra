@@ -1,6 +1,7 @@
 package com.shieldra.protection
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -15,7 +16,8 @@ import com.shieldra.domain.SecurityEventType
  * The owner's periodic signal (A-33): a "dead man's switch" that keeps sending until the owner
  * stops it. Each cycle ends in a capture-and-alert, then the next cycle is armed at once, so it
  * never stops on its own. A snooze notification appears before a cycle fires, letting the owner
- * postpone one cycle; whoever else holds the phone sees nothing but that neutral notification.
+ * postpone one cycle; it is posted on a VISIBILITY_SECRET channel and notice (owner decision
+ * 2026-12-09), so it is not readable — or actionable — from the lock screen at all.
  *
  * Inside a fresh safe zone the cycle stays quiet (owner decision 2026-11-08): it re-arms as always,
  * so the signal resumes the moment the phone leaves the zone, but it does not capture, send or post
@@ -241,11 +243,19 @@ object CountdownScheduler {
         // switch — the same question `start` asks before it arms the cycle it is about.
         val settings = ProtectionSettingsStore(context).load()
         if (!settings.countdownEnabled || !com.shieldra.billing.TierGate.allowsCountdown(settings.tier)) return
-        val channelId = "shieldra_countdown"
+        // P4-23 / owner decision 2026-12-09 (ب): channels are immutable once created, so the
+        // lock-screen visibility of the old "shieldra_countdown" channel could not be repaired in
+        // place — a new id is required. The snooze action moves the warning cycle, so the whole
+        // notice now lives at the same lock-screen level as the reset action it mirrors.
+        val channelId = "shieldra_countdown_v2"
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        runCatching { manager.deleteNotificationChannel("shieldra_countdown") }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(channelId) == null) {
             manager.createNotificationChannel(
-                android.app.NotificationChannel(channelId, context.getString(com.shieldra.app.R.string.countdown_channel), NotificationManager.IMPORTANCE_DEFAULT),
+                android.app.NotificationChannel(channelId, context.getString(com.shieldra.app.R.string.countdown_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    setShowBadge(false)
+                    lockscreenVisibility = Notification.VISIBILITY_SECRET
+                },
             )
         }
         val snooze = PendingIntent.getBroadcast(
@@ -268,6 +278,7 @@ object CountdownScheduler {
                 ),
             )
             .addAction(0, context.getString(com.shieldra.app.R.string.countdown_snooze), snooze)
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .setAutoCancel(true)
             .build()
         manager.notify(WARNING_NOTIFICATION_ID, notice)
