@@ -1,15 +1,25 @@
 package com.shieldra.app
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
-import androidx.test.uiautomator.Until
 import com.shieldra.billing.Tier
 import com.shieldra.protection.ProtectionSettingsStore
 import java.io.File
@@ -22,18 +32,22 @@ import org.junit.runner.RunWith
 /**
  * Owner-ordered manual walkthrough (2026-12-09): the emulator on GitHub Actions is the device.
  *
- * One adaptive pass over the app as a person would drive it: onboarding skip, dashboard, every
- * bottom tab, the Pro screen, every Settings row, the alert-channels validation and save, the
- * protection screen (plan switch + the live remote-wipe status line), the free-plan Telegram
+ * One adaptive pass over the app as a person would drive it: intro tour / welcome skip, dashboard,
+ * every bottom tab, the Pro screen, every Settings row, the alert-channels validation and save,
+ * the protection screen (plan switch + the live remote-wipe status line), the free-plan Telegram
  * upgrade note on save (P1-6), every info screen behind a Settings row, a panic long-press, and a
  * language round-trip. Each step is attempted even when an earlier one failed; failures are
- * collected and reported together at the end, and a PNG per screen lands in the app's internal
- * files (pulled by CI via run-as tar into the instrumented-results artifact) for the owner to see.
+ * collected and reported together at the end, and a PNG per screen lands in Pictures via
+ * MediaStore (pulled by CI into the instrumented-results artifact) for the owner to see.
  *
- * Navigation goes through UiAutomator, not Compose semantics: observed on the CI emulator
- * (2026-12-09), Compose semantics queries returned no nodes for screens UiAutomator could see
- * plainly (the dashboard's continuous device polling keeps Compose idle-sync from completing),
- * while UiAutomator found the same texts immediately.
+ * Two environment findings shape the driving (observed 2026-12-09):
+ *  1. Compose semantics queries returned no nodes while UiAutomator saw the same screens: the
+ *     dashboard's continuous device polling and infinite animations keep Compose idle-sync from
+ *     completing. Freezing the test main clock (`autoAdvance = false`) stops that — fetches
+ *     complete, and clicks/scrolls go through semantics actions directly.
+ *  2. UiAutomator input injection (node clicks, coordinate taps, swipes, shell `input`) was
+ *     inert on the CI emulator: buttons never responded to any of them. Semantics actions need
+ *     no injection at all, which is why this walk uses them.
  *
  * Deliberately NOT done here: an actual purchase (no Play billing on the emulator), sending a real
  * Telegram/email alert (fake credentials only), granting the device-admin role, and an actual
@@ -67,49 +81,40 @@ class ManualWalkthroughInstrumentedTest {
     private fun device(): UiDevice =
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
-    private fun findTextObj(text: String) = try {
-        device().findObject(By.text(text))
+    private fun existsText(id: Int): Boolean = try {
+        composeRule.onAllNodesWithText(s(id)).fetchSemanticsNodes().isNotEmpty()
     } catch (t: Throwable) {
-        null
+        false
     }
-
-    private fun existsText(id: Int): Boolean = findTextObj(s(id)) != null
-
-    private fun waitTextObj(text: String, timeoutMs: Long) =
-        device().wait(Until.findObject(By.text(text)), timeoutMs)
-            ?: throw AssertionError("text not found within ${timeoutMs}ms: $text")
 
     private fun waitText(id: Int, timeoutMs: Long = 15_000) {
-        waitTextObj(s(id), timeoutMs)
-    }
-
-    private fun scrollFindText(text: String, maxSwipes: Int = 12): androidx.test.uiautomator.UiObject2 {
-        // Shell-input swipes in short increments, polling with window updates between them:
-        // a half-screen fling overshoots mid-list rows, and UiAutomator injection was inert.
-        val metrics = ctx.resources.displayMetrics
-        val w = metrics.widthPixels
-        val h = metrics.heightPixels
-        repeat(maxSwipes + 1) {
-            device().wait(Until.findObject(By.text(text)), 900)?.let { return it }
-            device().executeShellCommand(
-                "input swipe ${w / 2} ${(h * 0.65).toInt()} ${w / 2} ${(h * 0.45).toInt()} 300",
-            )
-            Thread.sleep(500)
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            if (existsText(id)) return
+            if (System.currentTimeMillis() > deadline) {
+                throw AssertionError("text not found within ${timeoutMs}ms: ${s(id)}")
+            }
+            composeRule.mainClock.advanceTimeByFrame()
+            Thread.sleep(100)
         }
-        throw AssertionError("text not found after scrolling: $text")
     }
 
-    private fun clickTextUi(text: String, scroll: Boolean) {
-        val obj = if (scroll) scrollFindText(text) else waitTextObj(text, 15_000)
-        // Shell input tap: UiAutomator's own injection was inert on the CI emulator (observed
-        // 2026-12-09: buttons and tabs never responded), while `input tap` via shell lands.
-        val b = obj.visibleBounds
-        device().executeShellCommand("input tap ${b.centerX()} ${b.centerY()}")
-        Thread.sleep(700)
+    private fun advance(ms: Long) {
+        composeRule.mainClock.advanceTimeBy(ms)
     }
 
     private fun clickText(id: Int, scroll: Boolean = false) {
-        clickTextUi(s(id), scroll)
+        val node = composeRule.onNodeWithText(s(id))
+        if (scroll) {
+            node.performScrollTo()
+            advance(300)
+        } else {
+            waitText(id, 15_000)
+            advance(800)
+        }
+        node.assertIsDisplayed()
+        node.performClick()
+        advance(1_000)
     }
 
     private fun shot(name: String) {
@@ -158,63 +163,72 @@ class ManualWalkthroughInstrumentedTest {
     private fun pressBack() {
         device().pressBack()
         Thread.sleep(700)
+        advance(800)
     }
 
     /** Clicks the switch on the same visual row as the given title text (GuardToggle layout). */
     private fun toggleNearText(id: Int) {
-        val title = scrollFindText(s(id))
-        val cy = title.visibleBounds.centerY()
-        var switches = device().findObjects(By.clazz("android.widget.Switch"))
-        if (switches.isEmpty()) switches = device().findObjects(By.checkable(true))
-        val target = switches.minByOrNull { kotlin.math.abs(it.visibleBounds.centerY() - cy) }
-            ?: throw AssertionError("no switch near '${s(id)}'")
-        val tb = target.visibleBounds
-        device().executeShellCommand("input tap ${tb.centerX()} ${tb.centerY()}")
-        Thread.sleep(700)
+        val title = composeRule.onNodeWithText(s(id))
+        title.performScrollTo()
+        advance(300)
+        val cy = title.fetchSemanticsNode().boundsInRoot.center.y
+        val toggles = composeRule.onAllNodes(isToggleable()).fetchSemanticsNodes()
+        val index = toggles.indices.minByOrNull { kotlin.math.abs(toggles[it].boundsInRoot.center.y - cy) }
+            ?: throw AssertionError("no toggleable switch near '${s(id)}'")
+        composeRule.onAllNodes(isToggleable())[index].performClick()
+        advance(500)
     }
 
     @Test
     fun manualWalkthrough() {
+        // Freeze the frame clock: infinite animations (welcome pulse, dashboard breathing) and
+        // continuous polling otherwise keep Compose idle-sync from ever completing.
+        composeRule.mainClock.autoAdvance = false
         shot("00-launch")
         step("welcome") {
-            val welcome = device().wait(Until.findObject(By.text(s(R.string.welcome_title))), 20_000)
-            if (welcome != null) {
+            val deadline = System.currentTimeMillis() + 60_000
+            var onWelcome = false
+            while (System.currentTimeMillis() < deadline) {
+                if (existsText(R.string.welcome_title)) {
+                    onWelcome = true
+                    break
+                }
+                if (existsText(R.string.app_tagline) || existsText(R.string.action_skip)) break
+                composeRule.mainClock.advanceTimeByFrame()
+                Thread.sleep(200)
+            }
+            shot("00-first-frame")
+            if (onWelcome) {
                 waitText(R.string.welcome_subtitle, 10_000)
                 shot("01-welcome")
                 clickText(R.string.welcome_skip)
-            } else {
-                // Shared install state: onboarding may already be completed, leaving the intro
-                // tour (Step 1 of 5) as the start destination. Its Skip lands on Welcome.
-                val skip = device().wait(Until.findObject(By.text(s(R.string.action_skip))), 30_000)
-                if (skip != null) {
-                    shot("01-intro-tour")
-                    val b = skip.visibleBounds
-                    device().executeShellCommand("input tap ${b.centerX()} ${b.centerY()}")
-                    Thread.sleep(1_200)
-                    if (findTextObj(s(R.string.welcome_skip)) != null) {
-                        clickText(R.string.welcome_skip)
-                    }
-                } else {
-                    notes.add("welcome already passed in this install; onboarding walk skipped")
+            } else if (existsText(R.string.action_skip)) {
+                // Intro tour is the start destination (shared install state): Skip lands on Welcome.
+                shot("01-intro-tour")
+                composeRule.onNodeWithText(s(R.string.action_skip)).performClick()
+                advance(1_000)
+                if (existsText(R.string.welcome_skip)) {
+                    clickText(R.string.welcome_skip)
                 }
+            } else {
+                notes.add("welcome/intro already passed in this install")
             }
             waitText(R.string.app_tagline, 60_000)
             dismissPermissionDialogs()
             shot("02-dashboard")
         }
         step("dashboard guards section") {
-            scrollFindText(s(R.string.dashboard_section_guards))
+            composeRule.onNodeWithText(s(R.string.dashboard_section_guards)).performScrollTo()
+            advance(500)
+            composeRule.onNodeWithText(s(R.string.dashboard_section_guards)).assertIsDisplayed()
             shot("03-dashboard-guards")
         }
         step("pro screen") {
             clickText(R.string.pro_pill, scroll = true)
             waitText(R.string.pro_title)
             shot("04-pro")
-            val back = device().findObject(By.desc(s(R.string.nav_back)))
-                ?: throw AssertionError("back button not found")
-            val bb = back.visibleBounds
-            device().executeShellCommand("input tap ${bb.centerX()} ${bb.centerY()}")
-            Thread.sleep(700)
+            composeRule.onNodeWithContentDescription(s(R.string.nav_back)).performClick()
+            advance(1_000)
             waitText(R.string.tab_dashboard)
         }
         step("history tab") {
@@ -223,39 +237,44 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("map tab") {
             clickText(R.string.tab_map)
-            Thread.sleep(700)
+            advance(800)
             dismissPermissionDialogs()
             shot("06-map")
         }
         step("settings tab and rows present") {
             clickText(R.string.tab_settings)
-            scrollFindText(s(R.string.settings_alerts_and_notifications))
+            waitText(R.string.settings_alerts_and_notifications)
             listOf(
                 R.string.protection_title, R.string.health_title, R.string.panic_guide_row,
                 R.string.settings_storage, R.string.settings_retention, R.string.settings_about_shieldra,
                 R.string.settings_help, R.string.settings_privacy, R.string.compare_row,
                 R.string.settings_app_lock, R.string.settings_theme, R.string.settings_language,
                 R.string.settings_erase_data,
-            ).forEach { scrollFindText(s(it)) }
+            ).forEach {
+                composeRule.onNodeWithText(s(it)).performScrollTo()
+                advance(250)
+            }
             shot("07-settings-rows")
         }
         step("alert channels invalid chat id then save") {
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
-            scrollFindText(s(R.string.alert_channel_telegram))
+            composeRule.onNodeWithText(s(R.string.alert_channel_telegram)).assertIsDisplayed()
             shot("08-alert-channels")
-            val fields = device().findObjects(By.clazz("android.widget.EditText"))
+            val fields = composeRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
             assertTrue("expected token+chat fields, got ${fields.size}", fields.size >= 2)
-            fields[1].setText("@baduser")
+            composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("@baduser")
             waitText(R.string.alert_telegram_chat_id_invalid)
+            composeRule.onNodeWithText(s(R.string.alert_telegram_chat_id_invalid)).assertIsDisplayed()
             shot("09-chatid-invalid")
-            fields[1].setText("123456789")
-            fields[0].setText("123456789:AAEManualWalkthroughFakeToken0123456789")
+            composeRule.onAllNodes(hasSetTextAction())[1].performTextReplacement("123456789")
+            composeRule.onAllNodes(hasSetTextAction())[0]
+                .performTextInput("123456789:AAEManualWalkthroughFakeToken0123456789")
             toggleNearText(R.string.alert_channel_telegram)
             clickText(R.string.alert_channels_save, scroll = true)
             waitText(R.string.tab_settings)
             val savedSeen = try {
-                waitTextObj(s(R.string.alert_channels_saved), 4_000)
+                waitText(R.string.alert_channels_saved, 4_000)
                 true
             } catch (t: Throwable) {
                 false
@@ -265,8 +284,12 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("protection screen free tier wipe status") {
             clickText(R.string.protection_title, scroll = true)
-            scrollFindText(s(R.string.protection_plan_title))
-            clickText(R.string.protection_plan_free, scroll = true)
+            composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
+            advance(300)
+            composeRule.onNodeWithText(s(R.string.protection_plan_title)).assertIsDisplayed()
+            composeRule.onNodeWithText(s(R.string.protection_plan_free)).performScrollTo()
+            composeRule.onNodeWithText(s(R.string.protection_plan_free)).performClick()
+            advance(800)
             shot("11-protection-free")
             toggleNearText(R.string.protection_remote_enable)
             toggleNearText(R.string.protection_remote_wipe_enable)
@@ -281,7 +304,9 @@ class ManualWalkthroughInstrumentedTest {
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             // The card itself carries the note on the free plan.
-            scrollFindText(s(R.string.alert_telegram_needs_pro))
+            composeRule.onNodeWithText(s(R.string.alert_telegram_needs_pro)).performScrollTo()
+            advance(300)
+            composeRule.onNodeWithText(s(R.string.alert_telegram_needs_pro)).assertIsDisplayed()
             shot("13-free-telegram-card")
             clickText(R.string.alert_channels_save, scroll = true)
             waitText(R.string.tab_settings)
@@ -308,7 +333,7 @@ class ManualWalkthroughInstrumentedTest {
             step("info ${s(rowId)}") {
                 clickText(R.string.tab_settings)
                 clickText(rowId, scroll = true)
-                Thread.sleep(700)
+                advance(800)
                 dismissPermissionDialogs()
                 shot(shotName)
                 pressBack()
@@ -317,12 +342,11 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
-            val panic = scrollFindText(s(R.string.silent_panic))
-            val pb = panic.visibleBounds
-            device().executeShellCommand(
-                "input swipe ${pb.centerX()} ${pb.centerY()} ${pb.centerX()} ${pb.centerY()} 600",
-            )
-            Thread.sleep(700)
+            composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
+            advance(300)
+            composeRule.onNodeWithText(s(R.string.silent_panic))
+                .performSemanticsAction(SemanticsActions.OnLongClick)
+            advance(1_000)
             dismissPermissionDialogs()
             shot("23-panic-after")
             pressBack()
@@ -330,19 +354,19 @@ class ManualWalkthroughInstrumentedTest {
         step("language arabic then back to english") {
             clickText(R.string.tab_settings)
             clickText(R.string.settings_language, scroll = true)
-            Thread.sleep(700)
+            advance(800)
             shot("24-language-list")
-            val arabicLabel = try {
-                scrollFindText(s(R.string.language_arabic), 3)
+            val arabicLabel = if (existsText(R.string.language_arabic)) {
                 s(R.string.language_arabic)
-            } catch (t: Throwable) {
+            } else {
                 "العربية"
             }
-            clickTextUi(arabicLabel, scroll = true)
-            Thread.sleep(1_500)
+            composeRule.onAllNodesWithText(arabicLabel)[0].performClick()
+            advance(1_500)
             shot("25-arabic")
-            clickTextUi("English", scroll = true)
-            Thread.sleep(1_500)
+            composeRule.onAllNodesWithText("English")[0].performScrollTo()
+            composeRule.onAllNodesWithText("English")[0].performClick()
+            advance(1_500)
             shot("26-english-restored")
         }
 
