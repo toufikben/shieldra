@@ -329,6 +329,7 @@ jobs:
           script: |
             adb logcat -c
             ./gradlew connectedDebugAndroidTest --stacktrace
+            adb pull /sdcard/Android/data/com.shieldra.app/files/walkthrough ./walkthrough-shots || true
             adb logcat -d > logcat-instrumented.txt || true
 
       - name: Upload instrumented results
@@ -341,6 +342,7 @@ jobs:
             app/build/outputs/androidTest-results/**
             app/build/reports/androidTests/**
             logcat-instrumented.txt
+            walkthrough-shots/**
           if-no-files-found: warn
 
       - name: Publish the instrumented counts to the job summary
