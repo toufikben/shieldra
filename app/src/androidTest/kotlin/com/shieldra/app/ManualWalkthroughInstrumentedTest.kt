@@ -277,6 +277,10 @@ class ManualWalkthroughInstrumentedTest {
             waitText(R.string.alert_channels_title)
             composeRule.onNodeWithText(s(R.string.alert_channel_telegram)).assertIsDisplayed()
             shot("08-alert-channels")
+            // The fields exist only while the channel is switched on (08-alert-channels shows
+            // title+switch only), so the toggle comes before any field is touched.
+            toggleNearText(R.string.alert_channel_telegram)
+            advance(500)
             val fields = composeRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
             assertTrue("expected token+chat fields, got ${fields.size}", fields.size >= 2)
             composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("@baduser")
@@ -286,7 +290,6 @@ class ManualWalkthroughInstrumentedTest {
             composeRule.onAllNodes(hasSetTextAction())[1].performTextReplacement("123456789")
             composeRule.onAllNodes(hasSetTextAction())[0]
                 .performTextInput("123456789:AAEManualWalkthroughFakeToken0123456789")
-            toggleNearText(R.string.alert_channel_telegram)
             clickText(R.string.alert_channels_save, scroll = true)
             waitText(R.string.tab_settings)
             val savedSeen = try {
@@ -299,6 +302,7 @@ class ManualWalkthroughInstrumentedTest {
             shot("10-after-alert-save")
         }
         step("protection screen free tier wipe status") {
+            clickText(R.string.tab_settings)
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
             advance(300)
@@ -330,6 +334,7 @@ class ManualWalkthroughInstrumentedTest {
             shot("14-free-save-snackbar")
         }
         step("restore premium tier") {
+            clickText(R.string.tab_settings)
             clickText(R.string.protection_title, scroll = true)
             clickText(R.string.protection_plan_premium, scroll = true)
             clickText(R.string.action_cancel, scroll = true)
