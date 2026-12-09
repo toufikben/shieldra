@@ -278,7 +278,7 @@ object CountdownScheduler {
                 ),
             )
             .addAction(0, context.getString(com.shieldra.app.R.string.countdown_snooze), snooze)
-            .setVisibility(Notification.VISIBILITY_SECRET)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setAutoCancel(true)
             .build()
         manager.notify(WARNING_NOTIFICATION_ID, notice)
