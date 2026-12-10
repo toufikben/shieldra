@@ -87,7 +87,9 @@ class ManualWalkthroughInstrumentedTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     private fun existsText(id: Int): Boolean = try {
-        composeRule.onAllNodesWithText(s(id)).fetchSemanticsNodes().isNotEmpty()
+        // UiAutomator reads the accessibility tree without Compose idle-sync, which otherwise
+        // intermittently reports visible texts missing on this polling dashboard.
+        device().findObject(By.text(s(id))) != null
     } catch (t: Throwable) {
         false
     }
@@ -141,13 +143,32 @@ class ManualWalkthroughInstrumentedTest {
     private fun clickText(id: Int, scroll: Boolean = false) {
         val node = composeRule.onNodeWithText(s(id))
         if (scroll) {
-            node.performScrollTo()
+            // Semantics fetches intermittently return empty on this polling UI; retry twice.
+            var done = false
+            var last: Throwable? = null
+            repeat(3) {
+                try {
+                    node.performScrollTo()
+                    done = true
+                    return@repeat
+                } catch (t: Throwable) {
+                    last = t
+                    Thread.sleep(600)
+                }
+            }
+            if (!done) throw AssertionError("performScrollTo failed after retries for '${s(id)}': ${last?.message}")
             advance(300)
         } else {
             waitText(id, 15_000)
             advance(800)
         }
-        node.assertIsDisplayed()
+        try {
+            node.assertIsDisplayed()
+        } catch (t: Throwable) {
+            // One retry: a fetch landing mid-recomposition can miss a displayed node.
+            advance(600)
+            node.assertIsDisplayed()
+        }
         node.performClick()
         advance(1_000)
     }
@@ -341,6 +362,7 @@ class ManualWalkthroughInstrumentedTest {
         step("protection screen free tier wipe status") {
             clickText(R.string.tab_settings)
             scrollListToTop()
+            shot("11a-after-tab-settings")
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
             advance(300)
@@ -414,7 +436,12 @@ class ManualWalkthroughInstrumentedTest {
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
             scrollListToBottom()
-            composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
+            try {
+                composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
+            } catch (t: Throwable) {
+                Thread.sleep(700)
+                composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
+            }
             advance(300)
             composeRule.onNodeWithText(s(R.string.silent_panic))
                 .performSemanticsAction(SemanticsActions.OnLongClick)
