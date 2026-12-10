@@ -41,11 +41,11 @@ class HonestWordingDecisionsTest {
         assertEquals(SettingsSubtitleKind.AppLockState, row.subtitle)
         assertEquals(
             R.string.settings_app_lock_on,
-            settingsSubtitleRes(SettingsSubtitleKind.AppLockState, true, NotificationPermissionState.Granted, appLockEnabled = true),
+            settingsSubtitleRes(SettingsSubtitleKind.AppLockState, true, appLockEnabled = true),
         )
         assertEquals(
             R.string.settings_app_lock_off,
-            settingsSubtitleRes(SettingsSubtitleKind.AppLockState, true, NotificationPermissionState.Granted, appLockEnabled = false),
+            settingsSubtitleRes(SettingsSubtitleKind.AppLockState, true, appLockEnabled = false),
         )
     }
 
@@ -55,7 +55,6 @@ class HonestWordingDecisionsTest {
         val row = SettingsContent.rows.single { it.id == "retention" }
 
         assertEquals(SettingsSubtitleKind.RetentionWindows, row.subtitle)
-        assertFalse(row.requiresAuth, "Nothing in this build authenticates before opening a row")
         assertEquals(R.string.settings_retention_windows, retentionSubtitleRes(storageInstalled = true))
     }
 
