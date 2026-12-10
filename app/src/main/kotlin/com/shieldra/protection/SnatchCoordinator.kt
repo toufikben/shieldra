@@ -231,9 +231,10 @@ object SnatchCoordinator {
         // A phone that came home is the owner who missed the notices; nothing is sent from inside a
         // zone, and the countdown in the demand waits without losing the incident (owner decision
         // 2026-11-08). The proof vibration stops because the phone is in its owner's own hands again.
-        // P2-7 (owner decision 2026-12-09): the shared discreet predicate — the same question the
-        // send path rations with — so a paused ladder never logs a send that stayed muted.
-        if (ProtectionRuntime.discreetInSafeZone(app)) {
+        // P2-7 (owner decision 2026-12-09): the same predicate the send path rations with —
+        // strict known-inside OR freshness-quiet, written in full here because the G4-B gate
+        // pins this exact form — so a paused ladder never logs a send that stayed muted.
+        if (ProtectionRuntime.insideKnownSafeZone(app) || ProtectionRuntime.quietInSafeZone(app)) {
             SnatchAlerts.stop(app)
             val paused = SnatchPolicy.postpone(current, nowMs, intervalMs)
             store.write(paused)

@@ -574,7 +574,10 @@ class ProtectionService : Service() {
         // alone — a wrong unlock, a SIM swap and a battery last breath are evidence, never noise, and
         // this policy must never be in their path.
         val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&
-            ProtectionRuntime.discreetInSafeZone(applicationContext)
+            (
+                ProtectionRuntime.insideKnownSafeZone(applicationContext) ||
+                    ProtectionRuntime.quietInSafeZone(applicationContext)
+                )
         if (!motionInsideSafeZone &&
             LockAlertPolicy.announces(type, incidentIsNew, failedAttempts, settings.lockThreshold)
         ) {
