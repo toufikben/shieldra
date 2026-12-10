@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -104,6 +105,27 @@ class ManualWalkthroughInstrumentedTest {
     private fun advance(ms: Long) {
         // Real-time settle: transitions run on the default auto-advancing clock in this walk.
         Thread.sleep(ms)
+    }
+
+    /** Returns a scrolled settings list to its first row so top rows compose again. */
+    private fun scrollListToTop() {
+        try {
+            composeRule.onAllNodes(hasScrollToIndexAction())[0]
+                .performSemanticsAction(SemanticsActions.ScrollToIndex, 0)
+            advance(500)
+            return
+        } catch (t: Throwable) {
+            notes.add("scrollToIndex(0) unavailable: ${t.message}")
+        }
+        val metrics = ctx.resources.displayMetrics
+        repeat(6) {
+            device().executeShellCommand(
+                "input swipe ${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.35).toInt()} " +
+                    "${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.75).toInt()} 300",
+            )
+            Thread.sleep(300)
+        }
+        advance(500)
     }
 
     private fun clickText(id: Int, scroll: Boolean = false) {
@@ -291,18 +313,24 @@ class ManualWalkthroughInstrumentedTest {
             composeRule.onAllNodes(hasSetTextAction())[0]
                 .performTextInput("123456789:AAEManualWalkthroughFakeToken0123456789")
             clickText(R.string.alert_channels_save, scroll = true)
-            waitText(R.string.tab_settings)
-            val savedSeen = try {
-                waitText(R.string.alert_channels_saved, 4_000)
+            advance(1_200)
+            // The emulator has no screen-lock credential, so OwnerCheck refuses the save before
+            // it starts (fail-closed); the refusal snackbar is the honest outcome here. The
+            // saved path needs a credentialed device (real-device checklist). Leave via Cancel.
+            val refusedSeen = try {
+                waitText(R.string.owner_check_refused, 4_000)
                 true
             } catch (t: Throwable) {
                 false
             }
-            notes.add("saved snackbar seen=$savedSeen")
+            notes.add("owner-check refusal seen=$refusedSeen")
             shot("10-after-alert-save")
+            clickText(R.string.action_cancel, scroll = true)
+            waitText(R.string.tab_settings)
         }
         step("protection screen free tier wipe status") {
             clickText(R.string.tab_settings)
+            scrollListToTop()
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
             advance(300)
@@ -321,6 +349,8 @@ class ManualWalkthroughInstrumentedTest {
             waitText(R.string.tab_settings)
         }
         step("free tier telegram upgrade note on save") {
+            clickText(R.string.tab_settings)
+            scrollListToTop()
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             // The card itself carries the note on the free plan.
@@ -329,12 +359,23 @@ class ManualWalkthroughInstrumentedTest {
             composeRule.onNodeWithText(s(R.string.alert_telegram_needs_pro)).assertIsDisplayed()
             shot("13-free-telegram-card")
             clickText(R.string.alert_channels_save, scroll = true)
-            waitText(R.string.tab_settings)
-            waitText(R.string.alert_telegram_needs_pro, 6_000)
+            advance(1_200)
+            // Same owner gate as above: on this credential-less emulator the save is refused
+            // before the plan branch can answer, so the upgrade *snackbar* itself belongs to the
+            // credentialed-device checklist; the card above already carries the note.
+            val refusedSeen = try {
+                waitText(R.string.owner_check_refused, 4_000)
+                true
+            } catch (t: Throwable) {
+                false
+            }
+            notes.add("free-tier refusal seen=$refusedSeen")
             shot("14-free-save-snackbar")
+            clickText(R.string.action_cancel, scroll = true)
         }
         step("restore premium tier") {
             clickText(R.string.tab_settings)
+            scrollListToTop()
             clickText(R.string.protection_title, scroll = true)
             clickText(R.string.protection_plan_premium, scroll = true)
             clickText(R.string.action_cancel, scroll = true)
@@ -353,6 +394,7 @@ class ManualWalkthroughInstrumentedTest {
         for ((rowId, shotName) in infoRows) {
             step("info ${s(rowId)}") {
                 clickText(R.string.tab_settings)
+                scrollListToTop()
                 clickText(rowId, scroll = true)
                 advance(800)
                 dismissPermissionDialogs()
