@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -28,6 +26,7 @@ import com.shieldra.protection.ProtectionSettingsStore
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,22 +34,25 @@ import org.junit.runner.RunWith
 /**
  * Owner-ordered manual walkthrough (2026-12-09): the emulator on GitHub Actions is the device.
  *
- * One adaptive pass over the app as a person would drive it: intro tour / welcome skip, dashboard,
+ * One adaptive test per screen, driven as a person would: intro tour / welcome skip, dashboard,
  * every bottom tab, the Pro screen, every Settings row, the alert-channels validation and save,
  * the protection screen (plan switch + the live remote-wipe status line), the free-plan Telegram
  * upgrade note on save (P1-6), every info screen behind a Settings row, a panic long-press, and a
- * language round-trip. Each step is attempted even when an earlier one failed; failures are
- * collected and reported together at the end, and a PNG per screen lands in Pictures via
- * MediaStore (pulled by CI into the instrumented-results artifact) for the owner to see.
+ * language round-trip. A PNG per screen lands in Pictures via MediaStore (pulled by CI into the
+ * instrumented-results artifact) for the owner to see, and every step logs STEP OK/FAIL to logcat.
  *
- * Two environment findings shape the driving (observed 2026-12-09):
- *  1. Compose semantics queries cannot complete their idle-sync here: the dashboard polls
- *     device state forever, so sync never finishes (the frozen-clock variant burned the whole
- *     75-minute job timeout on blocked fetches). Unregistering the compose idling resource
- *     makes fetches/actions dispatch directly, and clicks/scrolls go through semantics actions.
+ * Split per screen with a per-test timeout (observed 2026-12-09/10): a single semantics fetch can
+ * park in Espresso idle-sync (the dashboard polls device state forever, so idle never settles),
+ * and one mega-test let that burn the whole 75-minute job. Per-screen tests bound the damage to
+ * the affected screen and still report every other screen.
+ *
+ * Two environment findings shape the driving:
+ *  1. Compose idle-sync cannot complete here (dashboard polling + infinite animations), so the
+ *     compose idling resource is unregistered in setup and fetches/actions dispatch directly.
  *  2. UiAutomator input injection (node clicks, coordinate taps, swipes, shell `input`) was
  *     inert on the CI emulator: buttons never responded to any of them. Semantics actions need
- *     no injection at all, which is why this walk uses them.
+ *     no injection at all, which is why this walk uses them. System-back and screenshots still
+ *     go through UiDevice, which does work for those.
  *
  * Deliberately NOT done here: an actual purchase (no Play billing on the emulator), sending a real
  * Telegram/email alert (fake credentials only), granting the device-admin role, and an actual
@@ -67,6 +69,26 @@ class ManualWalkthroughInstrumentedTest {
     private val failures = mutableListOf<String>()
     private val notes = mutableListOf<String>()
 
+    @Before
+    fun unregisterComposeIdling() {
+        // The dashboard polls device state forever, so Compose idle-sync never completes and
+        // every semantics fetch blocks until Espresso's sync timeout. Unregistering the compose
+        // idling resource makes fetches/actions dispatch directly.
+        try {
+            val registry = IdlingRegistry.getInstance()
+            val method = registry.javaClass.methods.firstOrNull { it.name.contains("RegisteredIdlingResources") }
+            val resources = method?.invoke(registry) as? Collection<*>
+            var removed = 0
+            resources?.filterNotNull()?.filter { it.javaClass.name.contains("ComposeIdling") }?.forEach {
+                registry.unregister(it as androidx.test.espresso.IdlingResource)
+                removed++
+            }
+            notes.add("unregistered compose idling resources: $removed")
+        } catch (t: Throwable) {
+            notes.add("idling unregister failed: ${t.message}")
+        }
+    }
+
     @After
     fun restoreTier() {
         runCatching { ProtectionSettingsStore(ctx).setTier(Tier.PREMIUM) }
@@ -82,6 +104,14 @@ class ManualWalkthroughInstrumentedTest {
             failures.add("$name: ${t.message}")
             Log.i("ShieldraWalkthrough", "STEP FAIL: $name: ${t.message}")
         }
+    }
+
+    private fun finishSteps() {
+        assertTrue(
+            "Manual walkthrough failures (${failures.size}):\n- " + failures.joinToString("\n- ") +
+                "\nNotes: " + notes.joinToString("; "),
+            failures.isEmpty(),
+        )
     }
 
     private fun device(): UiDevice =
@@ -111,8 +141,6 @@ class ManualWalkthroughInstrumentedTest {
 
     /** Returns a scrolled settings list to its first row so top rows compose again. */
     private fun scrollListToTop() {
-        // Shell swipes back toward the top; the semantics ScrollToIndex action is avoided here
-        // (its invocation hung the 2026-12-10 run until the job timeout).
         val metrics = ctx.resources.displayMetrics
         repeat(6) {
             device().executeShellCommand(
@@ -200,25 +228,36 @@ class ManualWalkthroughInstrumentedTest {
         advance(500)
     }
 
-    @Test(timeout = 600_000)
-    fun manualWalkthrough() {
-        // The dashboard polls device state forever, so Compose idle-sync never completes and
-        // every semantics fetch blocks until Espresso's sync timeout. Unregistering the compose
-        // idling resource makes fetches/actions dispatch directly (observed 2026-12-09: the
-        // frozen-clock variant burned the whole 75-minute job timeout on blocked fetches).
-        try {
-            val registry = IdlingRegistry.getInstance()
-            val method = registry.javaClass.methods.firstOrNull { it.name.contains("RegisteredIdlingResources") }
-            val resources = method?.invoke(registry) as? Collection<*>
-            var removed = 0
-            resources?.filterNotNull()?.filter { it.javaClass.name.contains("ComposeIdling") }?.forEach {
-                registry.unregister(it as androidx.test.espresso.IdlingResource)
-                removed++
+    /**
+     * Lands on the dashboard from any entry state: intro tour (Skip → Welcome → Skip for now),
+     * welcome (Skip for now), or dashboard directly (shared install state across tests).
+     */
+    private fun ensureOnDashboard() {
+        val deadline = System.currentTimeMillis() + 60_000
+        while (System.currentTimeMillis() < deadline) {
+            if (existsText(R.string.app_tagline)) return
+            if (existsText(R.string.welcome_skip)) {
+                clickText(R.string.welcome_skip)
+                continue
             }
-            notes.add("unregistered compose idling resources: $removed")
-        } catch (t: Throwable) {
-            notes.add("idling unregister failed: ${t.message}")
+            if (existsText(R.string.action_skip)) {
+                shot("01-intro-tour")
+                composeRule.onNodeWithText(s(R.string.action_skip)).performClick()
+                advance(1_000)
+                continue
+            }
+            Thread.sleep(200)
         }
+        throw AssertionError("dashboard not reached within 60s")
+    }
+
+    private fun goSettingsTop() {
+        clickText(R.string.tab_settings)
+        scrollListToTop()
+    }
+
+    @Test(timeout = 180_000)
+    fun welcomeAndDashboard() {
         shot("00-launch")
         step("welcome") {
             val deadline = System.currentTimeMillis() + 60_000
@@ -237,7 +276,6 @@ class ManualWalkthroughInstrumentedTest {
                 shot("01-welcome")
                 clickText(R.string.welcome_skip)
             } else if (existsText(R.string.action_skip)) {
-                // Intro tour is the start destination (shared install state): Skip lands on Welcome.
                 shot("01-intro-tour")
                 composeRule.onNodeWithText(s(R.string.action_skip)).performClick()
                 advance(1_000)
@@ -257,6 +295,12 @@ class ManualWalkthroughInstrumentedTest {
             composeRule.onNodeWithText(s(R.string.dashboard_section_guards)).assertIsDisplayed()
             shot("03-dashboard-guards")
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun proScreen() {
+        ensureOnDashboard()
         step("pro screen") {
             clickText(R.string.pro_pill, scroll = true)
             waitText(R.string.pro_title)
@@ -265,16 +309,34 @@ class ManualWalkthroughInstrumentedTest {
             advance(1_000)
             waitText(R.string.tab_dashboard)
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun historyTab() {
+        ensureOnDashboard()
         step("history tab") {
             clickText(R.string.tab_history)
             shot("05-history")
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun mapTab() {
+        ensureOnDashboard()
         step("map tab") {
             clickText(R.string.tab_map)
             advance(800)
             dismissPermissionDialogs()
             shot("06-map")
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun settingsRowsPresent() {
+        ensureOnDashboard()
         step("settings tab and rows present") {
             clickText(R.string.tab_settings)
             waitText(R.string.settings_alerts_and_notifications)
@@ -290,7 +352,14 @@ class ManualWalkthroughInstrumentedTest {
             }
             shot("07-settings-rows")
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 240_000)
+    fun alertChannelsValidationAndSave() {
+        ensureOnDashboard()
         step("alert channels invalid chat id then save") {
+            goSettingsTop()
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             composeRule.onNodeWithText(s(R.string.alert_channel_telegram)).assertIsDisplayed()
@@ -312,7 +381,9 @@ class ManualWalkthroughInstrumentedTest {
             advance(1_200)
             // The emulator has no screen-lock credential, so OwnerCheck refuses the save before
             // it starts (fail-closed); the refusal snackbar is the honest outcome here. The
-            // saved path needs a credentialed device (real-device checklist). Leave via Cancel.
+            // saved path needs a credentialed device (real-device checklist). Leave via Back:
+            // performScrollTo on the Cancel button below the fold parked the mega-test in
+            // Espresso idle-sync for its full 10-minute timeout (observed 2026-12-10).
             val refusedSeen = try {
                 waitText(R.string.owner_check_refused, 4_000)
                 true
@@ -321,12 +392,17 @@ class ManualWalkthroughInstrumentedTest {
             }
             notes.add("owner-check refusal seen=$refusedSeen")
             shot("10-after-alert-save")
-            clickText(R.string.action_cancel, scroll = true)
+            pressBack()
             waitText(R.string.tab_settings)
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 240_000)
+    fun protectionFreeTierWipeStatus() {
+        ensureOnDashboard()
         step("protection screen free tier wipe status") {
-            clickText(R.string.tab_settings)
-            scrollListToTop()
+            goSettingsTop()
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
             advance(300)
@@ -344,9 +420,28 @@ class ManualWalkthroughInstrumentedTest {
             clickText(R.string.action_cancel, scroll = true)
             waitText(R.string.tab_settings)
         }
+        step("restore premium tier") {
+            goSettingsTop()
+            clickText(R.string.protection_title, scroll = true)
+            clickText(R.string.protection_plan_premium, scroll = true)
+            // Leave the draft screen without saving: Back pops it like Cancel would.
+            pressBack()
+        }
+        finishSteps()
+    }
+
+    @Test(timeout = 240_000)
+    fun freeTierTelegramNote() {
+        ensureOnDashboard()
         step("free tier telegram upgrade note on save") {
-            clickText(R.string.tab_settings)
-            scrollListToTop()
+            // The free-plan switch lives on the protection screen.
+            goSettingsTop()
+            clickText(R.string.protection_title, scroll = true)
+            composeRule.onNodeWithText(s(R.string.protection_plan_free)).performScrollTo()
+            composeRule.onNodeWithText(s(R.string.protection_plan_free)).performClick()
+            advance(800)
+            pressBack()
+            goSettingsTop()
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             // The card itself carries the note on the free plan.
@@ -367,15 +462,20 @@ class ManualWalkthroughInstrumentedTest {
             }
             notes.add("free-tier refusal seen=$refusedSeen")
             shot("14-free-save-snackbar")
-            clickText(R.string.action_cancel, scroll = true)
+            pressBack()
         }
         step("restore premium tier") {
-            clickText(R.string.tab_settings)
-            scrollListToTop()
+            goSettingsTop()
             clickText(R.string.protection_title, scroll = true)
             clickText(R.string.protection_plan_premium, scroll = true)
-            clickText(R.string.action_cancel, scroll = true)
+            pressBack()
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 300_000)
+    fun infoScreens() {
+        ensureOnDashboard()
         // Info screens behind settings rows: open each, shoot, back.
         val infoRows = listOf(
             R.string.health_title to "15-health",
@@ -389,8 +489,7 @@ class ManualWalkthroughInstrumentedTest {
         )
         for ((rowId, shotName) in infoRows) {
             step("info ${s(rowId)}") {
-                clickText(R.string.tab_settings)
-                scrollListToTop()
+                goSettingsTop()
                 clickText(rowId, scroll = true)
                 advance(800)
                 dismissPermissionDialogs()
@@ -399,6 +498,12 @@ class ManualWalkthroughInstrumentedTest {
                 waitText(R.string.tab_settings)
             }
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun panicLongPress() {
+        ensureOnDashboard()
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
             composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
@@ -410,8 +515,14 @@ class ManualWalkthroughInstrumentedTest {
             shot("23-panic-after")
             pressBack()
         }
+        finishSteps()
+    }
+
+    @Test(timeout = 180_000)
+    fun languageRoundTrip() {
+        ensureOnDashboard()
         step("language arabic then back to english") {
-            clickText(R.string.tab_settings)
+            goSettingsTop()
             clickText(R.string.settings_language, scroll = true)
             advance(800)
             shot("24-language-list")
@@ -428,11 +539,6 @@ class ManualWalkthroughInstrumentedTest {
             advance(1_500)
             shot("26-english-restored")
         }
-
-        assertTrue(
-            "Manual walkthrough failures (${failures.size}):\n- " + failures.joinToString("\n- ") +
-                "\nNotes: " + notes.joinToString("; "),
-            failures.isEmpty(),
-        )
+        finishSteps()
     }
 }
