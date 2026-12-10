@@ -144,9 +144,58 @@ class ManualWalkthroughInstrumentedTest {
         try {
             composeRule.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(100)
             advance(500)
+            return
         } catch (t: Throwable) {
             notes.add("scrollToIndex(100) unavailable: ${t.message}")
         }
+        val metrics = ctx.resources.displayMetrics
+        repeat(4) {
+            device().executeShellCommand(
+                "input swipe ${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.75).toInt()} " +
+                    "${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.35).toInt()} 300",
+            )
+            Thread.sleep(400)
+        }
+        advance(500)
+    }
+
+    /** Navigates to Settings and verifies by content (tab clicks can silently no-op). */
+    private fun goToSettings() {
+        repeat(3) {
+            if (existsText(R.string.settings_alerts_and_notifications)) return
+            try {
+                clickText(R.string.tab_settings)
+            } catch (t: Throwable) {
+                notes.add("tab_settings click: ${t.message}")
+            }
+            advance(800)
+        }
+        if (!existsText(R.string.settings_alerts_and_notifications)) {
+            pressBack()
+            try {
+                clickText(R.string.tab_settings)
+            } catch (t: Throwable) {
+                notes.add("tab_settings retry click: ${t.message}")
+            }
+            advance(800)
+        }
+        if (!existsText(R.string.settings_alerts_and_notifications)) {
+            throw AssertionError("settings screen not reached")
+        }
+    }
+
+    /** Navigates to the dashboard and verifies by its tagline. */
+    private fun goToDashboard() {
+        repeat(3) {
+            if (existsText(R.string.app_tagline)) return
+            try {
+                clickText(R.string.tab_dashboard)
+            } catch (t: Throwable) {
+                notes.add("tab_dashboard click: ${t.message}")
+            }
+            advance(800)
+        }
+        if (!existsText(R.string.app_tagline)) throw AssertionError("dashboard not reached")
     }
 
     private fun clickText(id: Int, scroll: Boolean = false) {
@@ -391,11 +440,10 @@ class ManualWalkthroughInstrumentedTest {
             notes.add("owner-check refusal seen=$refusedSeen")
             shot("10-after-alert-save")
             pressBack()
-            waitText(R.string.tab_settings)
+            goToSettings()
         }
         step("protection screen free tier wipe status") {
-            clickText(R.string.tab_settings)
-            scrollListToTop()
+            goToSettings()
             shot("11a-after-tab-settings")
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
@@ -415,7 +463,7 @@ class ManualWalkthroughInstrumentedTest {
             waitText(R.string.tab_settings)
         }
         step("free tier telegram upgrade note on save") {
-            scrollListToTop()
+            goToSettings()
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             // The card itself carries the note on the free plan.
@@ -439,8 +487,7 @@ class ManualWalkthroughInstrumentedTest {
             pressBack()
         }
         step("restore premium tier") {
-            clickText(R.string.tab_settings)
-            scrollListToTop()
+            goToSettings()
             clickText(R.string.protection_title, scroll = true)
             clickText(R.string.protection_plan_premium, scroll = true)
             pressBack()
@@ -458,7 +505,7 @@ class ManualWalkthroughInstrumentedTest {
         )
         for ((rowId, shotName) in infoRows) {
             step("info ${s(rowId)}") {
-                clickText(R.string.tab_settings)
+                goToSettings()
                 clickText(rowId, scroll = true)
                 advance(800)
                 dismissPermissionDialogs()
@@ -468,7 +515,7 @@ class ManualWalkthroughInstrumentedTest {
             }
         }
         step("panic long press (emulator)") {
-            clickText(R.string.tab_dashboard)
+            goToDashboard()
             scrollListToBottom()
             try {
                 composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
