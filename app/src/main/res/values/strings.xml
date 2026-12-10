@@ -26,7 +26,8 @@
     <string name="intro_action_next">Next</string>
     <string name="intro_action_done">Start using Shieldra</string>
     <string name="intro_guards_title">Four guards that watch while you are away</string>
-    <string name="intro_guards_body" formatted="false">Protection is one switch. While it is on, four guards work without you. The lock guard counts 2 attempts of a wrong unlock and never reads your password. The motion guard notices the phone being lifted or carried. The SIM guard notices the card being swapped. The battery guard records the last 10% before the phone dies. For each guard you choose whether it only records or also sounds the siren. What is recorded stays on this phone.</string>
+    <string name="intro_page_of">%1$d of %2$d</string>
+    <string name="intro_guards_body" formatted="false">Protection is one switch. While it is on, four guards work without you. The lock guard counts 2 attempts of a wrong unlock and never reads your password. The motion guard notices the phone being lifted or carried. The SIM guard notices the card being swapped. The battery guard records the last 10% before the phone dies. For the motion guard you choose whether it only records or also sounds the siren. What is recorded stays on this phone.</string>
     <string name="intro_snatch_title">When the phone is taken from your hand</string>
     <string name="intro_snatch_body" formatted="false">A confirmed snatch locks the screen at once and sends nothing, then gives you 5 to 30 minutes — the cadence you chose — to prove the phone is yours by unlocking it with your own credential. If you do not, Shieldra starts sending evidence and location on its own. A safe zone is the opposite promise: at home or at work the loud guards stay quiet while recording continues, and leaving a zone never starts an alert.</string>
     <string name="intro_evidence_title">What is recorded, and where it goes</string>

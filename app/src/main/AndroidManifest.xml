@@ -5,17 +5,18 @@
       local event notification cannot be shown on Android 13+ without it, and it
       is requested from the notification setup screen (with the reason shown
       first) — never from the Panic press. A refusal never blocks recording a
-      Security Event. No other permission is declared: no camera, no location,
-      no phone state, and no network permission.
+      Security Event. Further amendments below declare more permissions, each for
+      one named job; nothing is declared ahead of the service that needs it.
 
       Amendment A-19 (with the service that needs them, never ahead of it): the
       two foreground-service permissions belong to
       com.shieldra.detection.MotionMonitoringService and to nothing else.
       A-17 approved `specialUse` as the type after the four candidate types were
       reviewed one by one, and A-18/Q-G5-b keeps monitoring from starting at all
-      when the ongoing notification would not be visible. Still no camera, no
-      location, no phone state, no network permission, and no boot permission
-      (A-10 — monitoring is started by the user, never by the device waking up).
+      when the ongoing notification would not be visible. Still no camera, location,
+      phone-state or boot permission *for monitoring* (A-10 — monitoring is started
+      by the user, never by the device waking up); the network and guard permissions
+      arrive with A-32/A-33 below, each for its own named job.
 
       Amendment A-32 (owner, 2026-10-03): alerts leave the phone through the owner's own Telegram
       bot and email account, so INTERNET is declared for that one purpose, and ACCESS_NETWORK_STATE
@@ -32,7 +33,9 @@
         WAKE_LOCK — hold the CPU awake for the seconds a capture and send take.
         READ_PHONE_STATE — read which SIM is present, to tell a swap from the owner's own SIM.
         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS — ask the owner to exempt the app so a thief's phone
-          cannot doze the guards; a theft can happen at any hour.
+          cannot doze the guards; a theft can happen at any hour. Play treats this as a
+          restricted permission: the store declaration must state this theft-protection
+          purpose (P2-25, owner decision 2026-12-09).
         SCHEDULE_EXACT_ALARM — fire the owner's periodic countdown on time. USE_EXACT_ALARM is
           deliberately not declared: Google Play reserves it for alarm-clock and calendar apps,
           and every scheduling call already degrades to an inexact alarm until the owner grants

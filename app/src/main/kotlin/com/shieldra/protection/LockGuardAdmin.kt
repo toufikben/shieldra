@@ -1,5 +1,6 @@
 package com.shieldra.protection
 
+import android.app.admin.DeviceAdminInfo
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -22,6 +23,13 @@ object LockGuardAdmin {
 
     fun isGranted(context: Context): Boolean = runCatching {
         val manager = context.applicationContext.getSystemService(DevicePolicyManager::class.java)
-        manager?.isAdminActive(component(context)) == true
+            ?: return@runCatching false
+        val admin = component(context)
+        // P2-4 (owner decision 2026-12-09): an administrator granted before the watch-login
+        // policy was declared keeps the role but not the sensor — isAdminActive alone would
+        // call that "granted" while the Lock Guard hears nothing. Same question the
+        // force-lock power asks in DeviceScreenLock.
+        manager.isAdminActive(admin) &&
+            manager.hasGrantedPolicy(admin, DeviceAdminInfo.USES_POLICY_WATCH_LOGIN)
     }.getOrDefault(false)
 }

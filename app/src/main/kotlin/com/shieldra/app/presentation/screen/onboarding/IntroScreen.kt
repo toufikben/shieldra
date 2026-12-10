@@ -142,7 +142,7 @@ private fun Dots(count: Int, current: Int) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics {
-            contentDescription = "$current of $count"
+            contentDescription = stringResource(R.string.intro_page_of, current + 1, count)
         },
     ) {
         repeat(count) { dot ->

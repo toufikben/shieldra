@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class StorageSchemaTest {
     @Test
     fun schemaIsVersionedAndHasNoDestructiveDefaultMigration() {
-        assertEquals(2, StorageSchema.VERSION)
+        assertEquals(3, StorageSchema.VERSION)
         assertTrue(StorageSchema.CREATE_STATEMENTS.any { it.contains("CREATE TABLE security_events") })
         assertTrue(StorageSchema.CREATE_STATEMENTS.any { it.contains("FOREIGN KEY (event_id)") })
         assertTrue(StorageSchema.CREATE_STATEMENTS.any { it.contains("key_version") })

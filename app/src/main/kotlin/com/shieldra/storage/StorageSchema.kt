@@ -7,7 +7,7 @@ package com.shieldra.storage
  * A Room migration must consume this contract only after G4 schema approval.
  */
 object StorageSchema {
-    const val VERSION: Int = 2
+    const val VERSION: Int = 3
 
     const val EVENTS_TABLE = "security_events"
     const val EVIDENCE_REFS_TABLE = "event_evidence_refs"
