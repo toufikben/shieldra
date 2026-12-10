@@ -138,11 +138,12 @@ fun IntroScreen(
 /** One dot per page, the current one filled: the owner can see how much is left before he commits. */
 @Composable
 private fun Dots(count: Int, current: Int) {
+    val pageOf = stringResource(R.string.intro_page_of, current + 1, count)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics {
-            contentDescription = stringResource(R.string.intro_page_of, current + 1, count)
+            contentDescription = pageOf
         },
     ) {
         repeat(count) { dot ->
