@@ -206,7 +206,20 @@ class ManualWalkthroughInstrumentedTest {
         }
     }
 
+    private fun dismissAnrDialogIfPresent() {
+        try {
+            if (device().findObject(By.text("System UI isn't responding")) != null) {
+                device().findObject(By.text("Wait"))?.click()
+                notes.add("dismissed System UI ANR dialog via Wait")
+                Thread.sleep(800)
+            }
+        } catch (t: Throwable) {
+            notes.add("ANR dismiss failed: ${t.message}")
+        }
+    }
+
     private fun dismissPermissionDialogs() {
+        dismissAnrDialogIfPresent()
         try {
             listOf("Don’t allow", "Don't allow", "DON’T ALLOW", "Deny").forEach { label ->
                 device().findObject(By.text(label))?.let { if (it.isEnabled) it.click() }
@@ -254,6 +267,7 @@ class ManualWalkthroughInstrumentedTest {
         } catch (t: Throwable) {
             notes.add("idling unregister failed: ${t.message}")
         }
+        dismissAnrDialogIfPresent()
         shot("00-launch")
         step("welcome") {
             val deadline = System.currentTimeMillis() + 60_000
