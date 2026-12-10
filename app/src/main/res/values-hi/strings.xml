@@ -43,6 +43,7 @@
     <string name="stat_guards">गार्ड</string>
     <string name="stat_events">घटनाएँ</string>
     <string name="map_title">डिवाइस का स्थान</string>
+    <string name="map_geofence_interval">मेरी स्थिति जांच का अंतराल (मिनट)</string>
     <string name="map_honest_scope">यह टैब ट्रैकिंग स्थिति, आपके सुरक्षित क्षेत्र और स्थिति बताने वाली अंतिम घटना की रिपोर्ट करता है। यह कोई सड़क मानचित्र नहीं बनाता: स्थिति घटना की अपनी स्क्रीन पर खुलती है।</string>
     <string name="map_tracking_on">लाइव ट्रैकिंग चालू है</string>
     <string name="map_tracking_off">लाइव ट्रैकिंग बंद है</string>

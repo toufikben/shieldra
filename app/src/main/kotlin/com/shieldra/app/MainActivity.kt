@@ -19,6 +19,7 @@ import com.shieldra.app.design.theme.ShieldraTheme
 import com.shieldra.app.navigation.OnboardingState
 import com.shieldra.app.navigation.PreferencesOnboardingCompletionRecord
 import com.shieldra.app.navigation.ShieldraNavHost
+import com.shieldra.notification.LocalEventNotifier
 import com.shieldra.app.presentation.screen.lock.AppLockScreen
 import com.shieldra.app.settings.AppLockPolicy
 import com.shieldra.app.settings.AppLockSession
@@ -42,6 +43,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AppSettings.load(this)
+        pendingEventId.value = intent?.getStringExtra(LocalEventNotifier.EXTRA_EVENT_ID)
         (application as ShieldraApp).proStore.start()
         // A new process puts the lock up first, including when Android restores the app after killing it;
         // a recreate inside the same process (rotation, language change) keeps it unlocked.
@@ -119,6 +121,12 @@ class MainActivity : FragmentActivity() {
         backgroundedAtMs = SystemClock.elapsedRealtime()
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingEventId.value = intent.getStringExtra(LocalEventNotifier.EXTRA_EVENT_ID)
+    }
+
     override fun onStart() {
         super.onStart()
         if (AppLockPolicy.shouldLockOnReturn(
@@ -130,5 +138,14 @@ class MainActivity : FragmentActivity() {
             locked.value = true
         }
         backgroundedAtMs = null
+    }
+
+    companion object {
+        /** P2-21: an event id tapped in from a notification, consumed once by the NavHost. */
+        val pendingEventId = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+        fun clearPendingEvent() {
+            pendingEventId.value = null
+        }
     }
 }

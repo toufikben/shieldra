@@ -153,6 +153,14 @@ fun ShieldraNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // P2-21 (owner decision 2026-12-09): a tapped event notification opens its own event.
+    val pendingEventId by com.shieldra.app.MainActivity.pendingEventId.collectAsState()
+    LaunchedEffect(pendingEventId) {
+        pendingEventId?.let { id ->
+            navController.navigate(ShieldraRoutes.eventDetail(id))
+            com.shieldra.app.MainActivity.clearPendingEvent()
+        }
+    }
     val showBottomBar = BottomBarPolicy.isVisible(currentRoute)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -803,6 +811,9 @@ fun ShieldraNavHost(
                 // never share an identity and one delete removes exactly one place.
                 val zoneList = remember(geofenceRefresh) { ProtectionRuntime.zones(context) }
                 val geofenceOn = remember(geofenceRefresh) { ProtectionRuntime.geofenceEnabled(context) }
+                val geofenceInterval = remember(geofenceRefresh) {
+                    ProtectionSettingsStore(context).load().geofenceIntervalMinutes
+                }
                 val zoneReadingFresh = remember(geofenceRefresh, protectionArmed) { ProtectionRuntime.zoneReadingFresh(context) }
                 val quietNow = remember(geofenceRefresh, protectionArmed) {
                     protectionArmed && ProtectionRuntime.quietInSafeZone(context)
@@ -820,6 +831,12 @@ fun ShieldraNavHost(
                     onOpenProtectionSetup = { navController.navigate(ShieldraRoutes.PROTECTION_SETUP) },
                     onOpenHealthCheck = { navController.navigate(ShieldraRoutes.HEALTH_CHECK) },
                     geofenceEnabled = geofenceOn,
+                    geofenceIntervalMinutes = geofenceInterval,
+                    onGeofenceIntervalChange = { minutes ->
+                        ProtectionRuntime.setGeofenceInterval(context, minutes)
+                        protectionSettings = protectionStore.load()
+                        geofenceRefresh++
+                    },
                     zoneReadingFresh = zoneReadingFresh,
                     quietNow = quietNow,
                     zones = zoneList,
@@ -930,7 +947,6 @@ fun ShieldraNavHost(
                 SettingsScreen(
                     rows = honestSettingsRows(
                         storageInstalled = storageInstalled,
-                        notificationState = remember(permissionRequests) { notifier.permissionState() },
                         // P1-6 (owner decision 2026-12-09): the row must not claim channels are live
                         // when the plan drops them. Telegram counts only when the gate lets it out.
                         alertChannelsActive = alertChannelsLive,
@@ -943,12 +959,8 @@ fun ShieldraNavHost(
                         retentionPolicy = installedStorage?.retentionPolicy
                             ?: com.shieldra.storage.EvidenceRetentionPolicy.default,
                     ),
-                    callbacks = SettingsCallbacks { id, _ ->
+                    callbacks = SettingsCallbacks { id ->
                         when (SettingsContent.targetOf(id)) {
-                            // The A-6 setup screen (first-run only now; Settings merges it into alerts).
-                            SettingsRowTarget.NotificationSetup ->
-                                navController.navigate(ShieldraRoutes.NOTIFICATION_SETUP)
-
                             // A-32: where alerts leave the phone (with the notification permission).
                             SettingsRowTarget.AlertChannels ->
                                 navController.navigate(ShieldraRoutes.ALERT_CHANNELS)
@@ -1260,8 +1272,12 @@ fun ShieldraNavHost(
                                     // shown, because "on" in the list must not mean "watching" to the
                                     // owner when the platform declined (owner report 2026-11-08).
                                     when (ProtectionRuntime.startMotionIfEnabled(context)) {
-                                        MotionMonitoringStartDecision.AskForNotificationPermission ->
+                                        // P2-22 (owner decision 2026-12-09): like the dashboard, take the
+                                        // owner to the one screen that asks instead of a dead-end message.
+                                        MotionMonitoringStartDecision.AskForNotificationPermission -> {
+                                            navController.navigate(ShieldraRoutes.NOTIFICATION_SETUP)
                                             scope.launch { snackbarHostState.showSnackbar(monitoringNeedsPermissionMessage) }
+                                        }
                                         is MotionMonitoringStartDecision.DoNotStartMonitoring ->
                                             scope.launch {
                                                 snackbarHostState.showSnackbar(
@@ -1449,7 +1465,7 @@ private fun ShieldraBottomBar(
     NavigationBar {
         BottomTab.entries.forEach { tab ->
             NavigationBarItem(
-                selected = currentRoute == tab.route,
+                selected = BottomBarPolicy.selectedTab(currentRoute) == tab,
                 onClick = {
                     // Owner finding 2026-11-30: tapping the tab you are already on must answer. Without
                     // this branch an owner three screens deep in Settings saw nothing and had to use
@@ -1490,6 +1506,13 @@ private fun BottomTab.labelRes(): Int = when (this) {
     BottomTab.Settings -> R.string.tab_settings
 }
 
+/** Whether the ongoing protection channel really exists on this phone, live (P2-5). */
+private fun liveProtectionChannel(context: Context): Boolean {
+    val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return false
+    val channel = manager.getNotificationChannel(com.shieldra.protection.ProtectionNotice.CHANNEL_ID) ?: return false
+    return channel.importance > android.app.NotificationManager.IMPORTANCE_NONE
+}
+
 /** Reads the real device state behind the health check and the dashboard's protection score. */
 private fun readHealthChecks(
     context: Context,
@@ -1510,7 +1533,7 @@ private fun readHealthChecks(
         },
         deviceAdmin = deviceAdmin,
         batteryExempt = com.shieldra.protection.BackgroundSurvival.isExempt(context),
-        channel = channel,
+        channel = channel && liveProtectionChannel(context),
         motionMonitoring = motionMonitoring,
         screenLock = OwnerCheck.canAskForTheOwner(context),
     )

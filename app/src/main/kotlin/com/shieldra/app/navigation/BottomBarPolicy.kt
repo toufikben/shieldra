@@ -23,6 +23,17 @@ object BottomBarPolicy {
      * True when [route] is inside the main area. A null route means the back stack is empty, which is
      * the first composition; the bar is shown then so it does not flicker in after the first frame.
      */
+    /** The tab a route belongs to, for the selected state (P2-20, owner decision 2026-12-09). */
+    fun selectedTab(route: String?): BottomTab = when {
+        route == null -> BottomTab.Dashboard
+        route == ShieldraRoutes.DASHBOARD ||
+            route == ShieldraRoutes.PRO ||
+            route == ShieldraRoutes.HEALTH_CHECK -> BottomTab.Dashboard
+        route == ShieldraRoutes.HISTORY || route.startsWith("main/event/") -> BottomTab.History
+        route.startsWith("main/settings") -> BottomTab.Settings
+        else -> BottomTab.Map
+    }
+
     fun isVisible(route: String?): Boolean {
         if (route == null) return true
         return route.startsWith(MAIN_AREA)

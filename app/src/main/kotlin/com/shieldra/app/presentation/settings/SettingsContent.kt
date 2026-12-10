@@ -6,7 +6,6 @@ import com.shieldra.app.presentation.model.SettingsIcon
 import com.shieldra.app.presentation.model.SettingsSection
 import com.shieldra.app.settings.AppLanguage
 import com.shieldra.app.settings.ThemeMode
-import com.shieldra.notification.NotificationPermissionState
 
 /**
  * What a row's subtitle line is allowed to report.
@@ -16,7 +15,6 @@ import com.shieldra.notification.NotificationPermissionState
  * Settings screen used to print (Batch E findings 4 and 5).
  */
 enum class SettingsSubtitleKind {
-    NotificationState,
     AlertChannelsState,
     ProtectionState,
     AppLockState,
@@ -34,7 +32,6 @@ data class SettingsRowSpec(
     @param:StringRes val titleRes: Int,
     val icon: SettingsIcon,
     val section: SettingsSection,
-    val requiresAuth: Boolean = false,
     val subtitle: SettingsSubtitleKind = SettingsSubtitleKind.None,
 )
 
@@ -46,7 +43,6 @@ data class SettingsRowSpec(
  * that implies a capability which does not exist.
  */
 enum class SettingsRowTarget {
-    NotificationSetup,
     AlertChannels,
     ProtectionSetup,
     Health,
@@ -79,9 +75,6 @@ enum class SettingsRowTarget {
  */
 object SettingsContent {
 
-    /** The one Settings row with a real destination in this build. */
-    const val NOTIFICATION_ROW_ID: String = "notifications"
-
     /** A-32: the owner's own Telegram bot and email account, the channels alerts leave through. */
     const val ALERT_CHANNELS_ROW_ID: String = "alert_channels"
 
@@ -91,9 +84,6 @@ object SettingsContent {
      * foreground service), so the row is a setting again, not a claim.
      */
     const val PROTECTION_ROW_ID: String = "protection"
-
-    /** The storage row shows a state word, never figures the app cannot read. */
-    val storageRowShowsFigures: Boolean = false
 
     enum class StorageRowState {
         /** Room is installed and real events are being persisted on this device. */
@@ -215,7 +205,6 @@ object SettingsContent {
     fun rowIds(): List<String> = rows.map { it.id }
 
     fun targetOf(id: String): SettingsRowTarget = when (id) {
-        NOTIFICATION_ROW_ID -> SettingsRowTarget.NotificationSetup
         ALERT_CHANNELS_ROW_ID -> SettingsRowTarget.AlertChannels
         PROTECTION_ROW_ID -> SettingsRowTarget.ProtectionSetup
         HEALTH_ROW_ID -> SettingsRowTarget.Health
@@ -271,21 +260,11 @@ internal fun storageRowSubtitleRes(state: SettingsContent.StorageRowState): Int 
 internal fun retentionSubtitleRes(storageInstalled: Boolean): Int =
     if (storageInstalled) R.string.settings_retention_windows else R.string.settings_retention_no_data
 
-/** The notification row carries the live A-6 permission state as its subtitle. */
-@StringRes
-internal fun notificationStateRes(state: NotificationPermissionState): Int = when (state) {
-    NotificationPermissionState.NotRequired -> R.string.notification_permission_not_required
-    NotificationPermissionState.NotRequested -> R.string.notification_permission_not_requested
-    NotificationPermissionState.Granted -> R.string.notification_permission_allowed
-    NotificationPermissionState.Denied -> R.string.notification_permission_denied
-}
-
 /** Subtitle wording for a row's declared kind, or null when it has nothing to say. */
 @StringRes
 internal fun settingsSubtitleRes(
     kind: SettingsSubtitleKind,
     storageInstalled: Boolean,
-    notificationState: NotificationPermissionState,
     alertChannelsActive: Boolean = false,
     protectionArmed: Boolean = false,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -311,7 +290,6 @@ internal fun settingsSubtitleRes(
     }
     SettingsSubtitleKind.MatchSystem -> R.string.settings_match_system
     SettingsSubtitleKind.RetentionWindows -> retentionSubtitleRes(storageInstalled)
-    SettingsSubtitleKind.NotificationState -> notificationStateRes(notificationState)
     SettingsSubtitleKind.AlertChannelsState ->
         if (alertChannelsActive) R.string.settings_alert_channels_on else R.string.settings_alert_channels_off
     SettingsSubtitleKind.ProtectionState ->

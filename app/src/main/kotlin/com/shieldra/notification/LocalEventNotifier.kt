@@ -170,7 +170,7 @@ class LocalEventNotifier(
                 .setVisibility(if (silent) Notification.VISIBILITY_SECRET else Notification.VISIBILITY_PRIVATE)
                 .apply {
                     if (!silent) setCategory(Notification.CATEGORY_ALARM)
-                    openAppIntent()?.let { setContentIntent(it) }
+                    openAppIntent(eventId)?.let { setContentIntent(it) }
                 }
                 .setAutoCancel(true)
                 .build()
@@ -186,13 +186,17 @@ class LocalEventNotifier(
     fun postRecordedAlert(eventId: String, statusLabel: String, title: String): LocalPostResult =
         postSecurityEvent(eventId = eventId, statusLabel = statusLabel, title = title)
 
-    private fun openAppIntent(): PendingIntent? {
+    private fun openAppIntent(eventId: String): PendingIntent? {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        launch.putExtra(EXTRA_EVENT_ID, eventId)
         return PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
     }
 
     companion object {
         const val DEFAULT_CHANNEL_ID: String = "shieldra_security_events"
         const val SILENT_CHANNEL_ID: String = "shieldra_silent_panic"
+
+        /** P2-21 (owner decision 2026-12-09): tapped notifications carry their event id. */
+        const val EXTRA_EVENT_ID: String = "com.shieldra.app.extra.EVENT_ID"
     }
 }

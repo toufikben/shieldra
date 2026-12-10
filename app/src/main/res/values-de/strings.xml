@@ -43,6 +43,7 @@
     <string name="stat_guards">Wachen</string>
     <string name="stat_events">Veranstaltungen</string>
     <string name="map_title">Gerätestandort</string>
+    <string name="map_geofence_interval">Abstand der Positionsprüfung (Minuten)</string>
     <string name="map_honest_scope">Auf dieser Registerkarte werden der Tracking-Status, Ihre sicheren Zonen und das letzte Ereignis angezeigt, das eine Position mit sich brachte. Es wird keine Straßenkarte gezeichnet: Die Position wird auf dem eigenen Bildschirm des Ereignisses geöffnet.</string>
     <string name="map_tracking_on">Live-Tracking ist aktiviert</string>
     <string name="map_tracking_off">Live-Tracking ist deaktiviert</string>

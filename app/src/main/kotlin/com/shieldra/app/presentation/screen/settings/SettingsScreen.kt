@@ -123,7 +123,7 @@ private fun SettingsGroup(
             .background(MaterialTheme.colorScheme.surface),
     ) {
         rows.forEachIndexed { idx, row ->
-            SettingsRow(row, onClick = { callbacks.onRowClick(row.id, row.requiresAuth) })
+            SettingsRow(row, onClick = { callbacks.onRowClick(row.id) })
             if (idx < rows.lastIndex) {
                 Spacer(
                     Modifier

@@ -43,6 +43,7 @@
     <string name="stat_guards">Gardes</string>
     <string name="stat_events">Événements</string>
     <string name="map_title">Emplacement de l\'appareil</string>
+    <string name="map_geofence_interval">Intervalle de vérification de la position (minutes)</string>
     <string name="map_honest_scope">Cet onglet rapporte l\'état du suivi, vos zones de sécurité et le dernier événement ayant porté une position. Il ne dessine aucun plan des rues : la position s\'ouvre sur l\'écran propre de l\'événement.</string>
     <string name="map_tracking_on">Le suivi en direct est activé</string>
     <string name="map_tracking_off">Le suivi en direct est désactivé</string>

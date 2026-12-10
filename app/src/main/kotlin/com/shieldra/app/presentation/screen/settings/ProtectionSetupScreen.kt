@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -159,7 +161,15 @@ fun ProtectionSetupScreen(
         draft = synced.draft
         openedWith = synced.openedWith
     }
-    var customMinutes by rememberSaveable { mutableStateOf("") }
+    var customMinutes by rememberSaveable {
+        mutableStateOf(
+            if (settings.countdownIntervalMs !in CountdownDeadline.PRESETS_MS) {
+                (settings.countdownIntervalMs / 60_000L).toString()
+            } else {
+                ""
+            },
+        )
+    }
     var customCountdownOpen by rememberSaveable { mutableStateOf(false) }
     // Owner report 2026-12-02: Save was lit on an untouched form, so a press re-stored an identical
     // record and the screen answered with silence — a button that cannot change anything, read as a
@@ -174,6 +184,13 @@ fun ProtectionSetupScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = spacing.l, vertical = spacing.l),
     ) {
+        // P2-19 (owner decision 2026-12-09): a way back that is not buried at the form's end.
+        IconButton(onClick = onBack) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.nav_back),
+            )
+        }
         // ===== Status + arm/disarm =====
         Text(
             text = stringResource(R.string.protection_title),
@@ -424,7 +441,14 @@ fun ProtectionSetupScreen(
         }
 
         // ===== Table mode (motion response) =====
-        SectionTitle(stringResource(R.string.protection_motion_title))
+        SectionTitle(
+            stringResource(R.string.protection_motion_title) +
+                if (!com.shieldra.billing.TierGate.allowsTableMode(draft.tier)) {
+                    " · " + stringResource(R.string.pro_pill)
+                } else {
+                    ""
+                },
+        )
         Text(
             text = stringResource(R.string.protection_motion_desc),
             style = MaterialTheme.typography.bodySmall,
@@ -436,17 +460,35 @@ fun ProtectionSetupScreen(
             ShieldraChip(
                 label = stringResource(R.string.protection_motion_silent),
                 selected = draft.motionResponse == ProtectionSettings.MotionResponse.SILENT,
-                onClick = { draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.SILENT) },
+                onClick = {
+                    if (com.shieldra.billing.TierGate.allowsTableMode(draft.tier)) {
+                        draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.SILENT)
+                    } else {
+                        onOpenPro()
+                    }
+                },
             )
             ShieldraChip(
                 label = stringResource(R.string.protection_motion_siren),
                 selected = draft.motionResponse == ProtectionSettings.MotionResponse.SIREN,
-                onClick = { draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.SIREN) },
+                onClick = {
+                    if (com.shieldra.billing.TierGate.allowsTableMode(draft.tier)) {
+                        draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.SIREN)
+                    } else {
+                        onOpenPro()
+                    }
+                },
             )
             ShieldraChip(
                 label = stringResource(R.string.protection_motion_grace),
                 selected = draft.motionResponse == ProtectionSettings.MotionResponse.GRACE_THEN_SIREN,
-                onClick = { draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.GRACE_THEN_SIREN) },
+                onClick = {
+                    if (com.shieldra.billing.TierGate.allowsTableMode(draft.tier)) {
+                        draft = draft.copy(motionResponse = ProtectionSettings.MotionResponse.GRACE_THEN_SIREN)
+                    } else {
+                        onOpenPro()
+                    }
+                },
             )
         }
         if (draft.motionResponse == ProtectionSettings.MotionResponse.GRACE_THEN_SIREN) {
@@ -458,7 +500,13 @@ fun ProtectionSetupScreen(
                 value = draft.motionGraceSeconds.toFloat(),
                 range = MotionResponsePlan.MIN_GRACE_SECONDS.toFloat()..MotionResponsePlan.MAX_GRACE_SECONDS.toFloat(),
                 steps = MotionResponsePlan.MAX_GRACE_SECONDS - MotionResponsePlan.MIN_GRACE_SECONDS - 1,
-            ) { draft = draft.copy(motionGraceSeconds = it.toInt()) }
+            ) { value ->
+                if (com.shieldra.billing.TierGate.allowsTableMode(draft.tier)) {
+                    draft = draft.copy(motionGraceSeconds = value.toInt())
+                } else {
+                    onOpenPro()
+                }
+            }
         }
 
         // ===== Escalation siren =====

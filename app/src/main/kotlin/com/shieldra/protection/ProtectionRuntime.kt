@@ -170,6 +170,17 @@ object ProtectionRuntime {
         }
     }
 
+    /** P2-16 (owner decision 2026-12-09): the sampling cadence the Map screen now lets the owner pick. */
+    fun setGeofenceInterval(context: Context, minutes: Int) {
+        val app = context.applicationContext
+        val store = ProtectionSettingsStore(app)
+        val updated = store.load().copy(geofenceIntervalMinutes = minutes.coerceIn(1, 60))
+        store.save(updated)
+        if (updated.geofenceEnabled) {
+            runCatching { GeofenceTicker.schedule(app, updated.geofenceIntervalMinutes) }
+        }
+    }
+
     /**
      * One safe-zone reading, for a switch the owner just flipped on the Map screen. Without it the
      * first reading would only come at the next alarm, so the quiet layer could stay off — or a stale

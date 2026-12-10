@@ -126,4 +126,16 @@ class BottomBarPersistenceTest {
             "the active tab has no branch that pops its own branch back to the top screen",
         )
     }
+
+    @Test
+    fun sub_screens_select_their_area_tab() {
+        // P2-20 (owner decision 2026-12-09): sub-screens highlight the tab they belong to.
+        assertEquals(BottomTab.Settings, BottomBarPolicy.selectedTab(ShieldraRoutes.ALERT_CHANNELS))
+        assertEquals(BottomTab.Settings, BottomBarPolicy.selectedTab(ShieldraRoutes.PROTECTION_SETUP))
+        assertEquals(BottomTab.History, BottomBarPolicy.selectedTab(ShieldraRoutes.eventDetail("abc")))
+        assertEquals(BottomTab.Dashboard, BottomBarPolicy.selectedTab(ShieldraRoutes.PRO))
+        assertEquals(BottomTab.Dashboard, BottomBarPolicy.selectedTab(ShieldraRoutes.HEALTH_CHECK))
+        assertEquals(BottomTab.Map, BottomBarPolicy.selectedTab(ShieldraRoutes.MAP))
+        assertEquals(BottomTab.Dashboard, BottomBarPolicy.selectedTab(null))
+    }
 }

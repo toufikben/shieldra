@@ -6,7 +6,6 @@ import com.shieldra.app.R
 import com.shieldra.app.presentation.model.SettingsRowUiModel
 import com.shieldra.app.settings.AppLanguage
 import com.shieldra.app.settings.ThemeMode
-import com.shieldra.notification.NotificationPermissionState
 import com.shieldra.storage.EvidenceRetentionPolicy
 
 /**
@@ -25,7 +24,6 @@ import com.shieldra.storage.EvidenceRetentionPolicy
 @Composable
 fun honestSettingsRows(
     storageInstalled: Boolean,
-    notificationState: NotificationPermissionState,
     alertChannelsActive: Boolean = false,
     protectionArmed: Boolean = false,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -45,12 +43,11 @@ fun honestSettingsRows(
                     retentionPolicy.evidenceRetentionDays.toInt(),
                 )
             else -> settingsSubtitleRes(
-                spec.subtitle, storageInstalled, notificationState, alertChannelsActive, protectionArmed,
+                spec.subtitle, storageInstalled, alertChannelsActive, protectionArmed,
                 themeMode, language, appLockEnabled,
             )?.let { stringResource(it) }
         },
         icon = spec.icon,
-        requiresAuth = spec.requiresAuth,
         section = spec.section,
     )
 }

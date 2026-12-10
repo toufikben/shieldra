@@ -23,7 +23,6 @@ class SettingsContentTest {
         val ids = SettingsContent.rowIds()
 
         assertTrue(SettingsContent.ALERT_CHANNELS_ROW_ID in ids)
-        assertFalse(SettingsContent.NOTIFICATION_ROW_ID in ids, "notifications are merged into the alerts row")
         assertFalse("delivery" in ids)
     }
 
@@ -58,13 +57,6 @@ class SettingsContentTest {
             SettingsContent.StorageRowState.InUse,
             SettingsContent.storageRowState(storageInstalled = true),
         )
-    }
-
-    @Test
-    fun the_storage_row_has_no_fabricated_event_or_byte_count() {
-        // An event count cannot be read through the existing storage API, so the
-        // row must not print figures at all.
-        assertFalse(SettingsContent.storageRowShowsFigures)
     }
 
     // F7.8 — the dashboard mode follows the real storage state.

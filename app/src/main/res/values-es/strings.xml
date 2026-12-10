@@ -43,6 +43,7 @@
     <string name="stat_guards">guardias</string>
     <string name="stat_events">Eventos</string>
     <string name="map_title">Ubicación del dispositivo</string>
+    <string name="map_geofence_interval">Intervalo de comprobación de posición (minutos)</string>
     <string name="map_honest_scope">Esta pestaña informa el estado de seguimiento, sus zonas seguras y el último evento que llevó una posición. No dibuja ningún callejero: la posición se abre en la propia pantalla del evento.</string>
     <string name="map_tracking_on">El seguimiento en vivo está activado</string>
     <string name="map_tracking_off">El seguimiento en vivo está desactivado</string>

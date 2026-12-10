@@ -97,8 +97,14 @@ class LocalShieldraStorage private constructor(
                 ShieldraDatabase::class.java,
                 databaseName,
             )
-                // Explicit forward migrations only; destructive fallback is
-                // prohibited for security data (decision §4.3).
+            // P2-24 (owner decision 2026-12-10): the Room database stays unencrypted at rest
+            // (metadata only: types, timestamps, states); evidence payloads are the encrypted
+            // part, via the Keystore cipher below. SQLCipher was considered and deferred as a
+            // separate storage project — accepting it blind would risk the migration path of
+            // every existing install for a threat (raw file extraction) the evidence cipher
+            // already covers where it matters most. Documented acceptance, revisit deliberately.
+            // Explicit forward migrations only; destructive fallback is
+            // prohibited for security data (decision §4.3).
                 .addMigrations(*ShieldraDatabaseMigrations.all.toTypedArray())
                 .build()
 

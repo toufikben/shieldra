@@ -30,6 +30,7 @@
     <string name="stat_guards">الحرّاس</string>
     <string name="stat_events">الأحداث</string>
     <string name="map_title">موقع الجهاز</string>
+    <string name="map_geofence_interval">فاصل التحقق من موقعي (بالدقائق)</string>
     <string name="map_honest_scope">تعرض هذه الصفحة حالة التتبّع ومناطقك الآمنة وآخر حدث حمل موقعاً. ولا ترسم خريطة شوارع: الموقع يُفتح في شاشة الحدث نفسه.</string>
     <string name="map_tracking_on">التتبّع المباشر مفعّل</string>
     <string name="map_tracking_off">التتبّع المباشر متوقّف</string>

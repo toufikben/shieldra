@@ -69,6 +69,8 @@ fun MapScreen(
     quietNow: Boolean,
     zones: List<SafeZone>,
     onToggleGeofence: (Boolean) -> Unit,
+    geofenceIntervalMinutes: Int = 3,
+    onGeofenceIntervalChange: (Int) -> Unit = {},
     onAddZone: (Int) -> Unit,
     onRemoveZone: (SafeZone) -> Unit,
     modifier: Modifier = Modifier,
@@ -185,6 +187,27 @@ fun MapScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (geofenceEnabled) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.map_geofence_interval),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                listOf(1, 3, 5, 10, 15, 30).chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { minutes ->
+                            ShieldraChip(
+                                label = minutes.toString(),
+                                selected = geofenceIntervalMinutes == minutes,
+                                onClick = { onGeofenceIntervalChange(minutes) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
             }
             if (armed && quietNow) {
                 Spacer(Modifier.height(6.dp))

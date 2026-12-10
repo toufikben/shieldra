@@ -16,6 +16,9 @@ object TierGate {
     fun allowsAudio(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsTelegram(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsCountdown(tier: Tier): Boolean = tier == Tier.PREMIUM
+
+    /** P2-12 (owner decision 2026-12-09): table mode is sold as Pro, so the gate is real, not copy. */
+    fun allowsTableMode(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsTracking(tier: Tier): Boolean = tier == Tier.PREMIUM
     fun allowsRemote(tier: Tier): Boolean = tier == Tier.PREMIUM
 

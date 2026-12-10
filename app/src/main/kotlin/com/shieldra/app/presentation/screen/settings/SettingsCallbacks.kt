@@ -4,5 +4,5 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 data class SettingsCallbacks(
-    val onRowClick: (String, requiresAuth: Boolean) -> Unit,
+    val onRowClick: (String) -> Unit,
 )

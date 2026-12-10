@@ -162,6 +162,5 @@ data class SettingsRowUiModel(
     val title: String,
     val subtitle: String? = null,
     val icon: SettingsIcon,
-    val requiresAuth: Boolean = false,
     val section: SettingsSection,
 )
