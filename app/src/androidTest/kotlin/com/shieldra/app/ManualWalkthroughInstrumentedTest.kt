@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -104,6 +106,36 @@ class ManualWalkthroughInstrumentedTest {
     private fun advance(ms: Long) {
         // Real-time settle: transitions run on the default auto-advancing clock in this walk.
         Thread.sleep(ms)
+    }
+
+    /** Returns a scrolled list to its first item so top rows compose again. */
+    private fun scrollListToTop() {
+        try {
+            composeRule.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
+            advance(500)
+            return
+        } catch (t: Throwable) {
+            notes.add("scrollToIndex(0) unavailable: ${t.message}")
+        }
+        val metrics = ctx.resources.displayMetrics
+        repeat(6) {
+            device().executeShellCommand(
+                "input swipe ${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.35).toInt()} " +
+                    "${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.75).toInt()} 300",
+            )
+            Thread.sleep(300)
+        }
+        advance(500)
+    }
+
+    /** Jumps a long list to its end so bottom items (e.g. the panic card) compose. */
+    private fun scrollListToBottom() {
+        try {
+            composeRule.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(100)
+            advance(500)
+        } catch (t: Throwable) {
+            notes.add("scrollToIndex(100) unavailable: ${t.message}")
+        }
     }
 
     private fun clickText(id: Int, scroll: Boolean = false) {
@@ -308,6 +340,7 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("protection screen free tier wipe status") {
             clickText(R.string.tab_settings)
+            scrollListToTop()
             clickText(R.string.protection_title, scroll = true)
             composeRule.onNodeWithText(s(R.string.protection_plan_title)).performScrollTo()
             advance(300)
@@ -326,6 +359,7 @@ class ManualWalkthroughInstrumentedTest {
             waitText(R.string.tab_settings)
         }
         step("free tier telegram upgrade note on save") {
+            scrollListToTop()
             clickText(R.string.settings_alerts_and_notifications, scroll = true)
             waitText(R.string.alert_channels_title)
             // The card itself carries the note on the free plan.
@@ -350,6 +384,7 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("restore premium tier") {
             clickText(R.string.tab_settings)
+            scrollListToTop()
             clickText(R.string.protection_title, scroll = true)
             clickText(R.string.protection_plan_premium, scroll = true)
             pressBack()
@@ -378,6 +413,7 @@ class ManualWalkthroughInstrumentedTest {
         }
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
+            scrollListToBottom()
             composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
             advance(300)
             composeRule.onNodeWithText(s(R.string.silent_panic))
