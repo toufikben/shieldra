@@ -29,15 +29,6 @@ data class MotionResponsePlan(
         const val MAX_GRACE_SECONDS = 30
         const val DEFAULT_GRACE_SECONDS = 5
 
-        fun of(response: ProtectionSettings.MotionResponse, tier: com.shieldra.billing.Tier): MotionResponsePlan {
-            // P2-12 (owner decision 2026-12-09): the free plan never gets the siren/grace plans
-            // table mode sells; its confirmed motions stay on the silent evidence plan.
-            if (!com.shieldra.billing.TierGate.allowsTableMode(tier)) {
-                return MotionResponsePlan(sirenNow = false, waitForOwnerUnlock = false, sirenAfterGrace = false)
-            }
-            return of(response)
-        }
-
         fun of(response: ProtectionSettings.MotionResponse): MotionResponsePlan = when (response) {
             ProtectionSettings.MotionResponse.SILENT -> MotionResponsePlan(
                 sirenNow = false,

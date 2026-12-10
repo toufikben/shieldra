@@ -91,7 +91,12 @@ object TableModeResponder {
             SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
         }
         val settings = ProtectionSettingsStore(app).load()
-        val plan = MotionResponsePlan.of(settings.motionResponse, settings.tier)
+        val plan = MotionResponsePlan.of(settings.motionResponse).let { chosen ->
+            // P2-12 (owner decision 2026-12-09): table mode is Pro; the free plan's confirmed
+            // motions stay on the silent evidence plan whatever was stored before a downgrade.
+            if (com.shieldra.billing.TierGate.allowsTableMode(settings.tier)) chosen
+            else MotionResponsePlan(sirenNow = false, waitForOwnerUnlock = false, sirenAfterGrace = false)
+        }
         if (plan.waitForOwnerUnlock) {
             scheduleAfterGrace(app, eventId, settings.motionGraceSeconds)
         } else {
@@ -140,7 +145,12 @@ object TableModeResponder {
         // the Protection screen saves straight to the store, so an owner who switched the response to
         // SILENT inside the window must not still get the siren he just turned off. `afterGrace` says
         // which half of the plan applies now; it never carries what the plan was.
-        val plan = MotionResponsePlan.of(settings.motionResponse, settings.tier)
+        val plan = MotionResponsePlan.of(settings.motionResponse).let { chosen ->
+            // P2-12 (owner decision 2026-12-09): table mode is Pro; the free plan's confirmed
+            // motions stay on the silent evidence plan whatever was stored before a downgrade.
+            if (com.shieldra.billing.TierGate.allowsTableMode(settings.tier)) chosen
+            else MotionResponsePlan(sirenNow = false, waitForOwnerUnlock = false, sirenAfterGrace = false)
+        }
         val siren = if (afterGrace) plan.sirenAfterGrace else plan.sirenNow
         // A Motion confirmed inside a fresh safe zone is the owner at home or at work, not a snatch:
         // the siren and the message are nuisance there (owner decision 2026-11-08). The response is
