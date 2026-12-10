@@ -118,7 +118,9 @@ class ManualWalkthroughInstrumentedTest {
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     private fun existsText(id: Int): Boolean = try {
-        composeRule.onAllNodesWithText(s(id)).fetchSemanticsNodes().isNotEmpty()
+        // UiAutomator reads the accessibility tree without Compose idle-sync, which otherwise
+        // blocks on the dashboard's perpetual polling and reports false for visible texts.
+        device().findObject(By.text(s(id))) != null
     } catch (t: Throwable) {
         false
     }
@@ -148,6 +150,19 @@ class ManualWalkthroughInstrumentedTest {
                     "${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.75).toInt()} 300",
             )
             Thread.sleep(300)
+        }
+        advance(500)
+    }
+
+    /** Scrolls content up a few screens so LazyColumn items below the fold compose. */
+    private fun scrollDownSwipes(times: Int = 3) {
+        val metrics = ctx.resources.displayMetrics
+        repeat(times) {
+            device().executeShellCommand(
+                "input swipe ${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.75).toInt()} " +
+                    "${metrics.widthPixels / 2} ${(metrics.heightPixels * 0.35).toInt()} 300",
+            )
+            Thread.sleep(400)
         }
         advance(500)
     }
@@ -290,6 +305,7 @@ class ManualWalkthroughInstrumentedTest {
             shot("02-dashboard")
         }
         step("dashboard guards section") {
+            scrollDownSwipes()
             composeRule.onNodeWithText(s(R.string.dashboard_section_guards)).performScrollTo()
             advance(500)
             composeRule.onNodeWithText(s(R.string.dashboard_section_guards)).assertIsDisplayed()
@@ -506,6 +522,7 @@ class ManualWalkthroughInstrumentedTest {
         ensureOnDashboard()
         step("panic long press (emulator)") {
             clickText(R.string.tab_dashboard)
+            scrollDownSwipes()
             composeRule.onNodeWithText(s(R.string.silent_panic)).performScrollTo()
             advance(300)
             composeRule.onNodeWithText(s(R.string.silent_panic))
@@ -534,8 +551,11 @@ class ManualWalkthroughInstrumentedTest {
             composeRule.onAllNodesWithText(arabicLabel)[0].performClick()
             advance(1_500)
             shot("25-arabic")
-            composeRule.onAllNodesWithText("English")[0].performScrollTo()
-            composeRule.onAllNodesWithText("English")[0].performClick()
+            // In the Arabic UI the English entry reads الإنجليزية (localized label).
+            val englishLabel = listOf("الإنجليزية", "English").firstOrNull {
+                device().findObject(By.text(it)) != null
+            } ?: "English"
+            composeRule.onAllNodesWithText(englishLabel)[0].performClick()
             advance(1_500)
             shot("26-english-restored")
         }
