@@ -332,6 +332,10 @@ class ProtectionService : Service() {
         }
     }
 
+    /** P2-9: set on this instance's first armed start, so a stale lost-phone notice orphaned by
+     *  process death is cleared once — not on every capture intent this instance later gets. */
+    private var lostNoticeStaleSweepDone = false
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
@@ -351,6 +355,10 @@ class ProtectionService : Service() {
                     Log.i(TAG, "start requested while protection is disarmed: standing down without capturing")
                     stopSelf(startId)
                     return START_NOT_STICKY
+                }
+                if (!lostNoticeStaleSweepDone) {
+                    lostNoticeStaleSweepDone = true
+                    runCatching { LostNotice.hide(applicationContext) }
                 }
                 val kindName = intent?.getStringExtra(EXTRA_KIND)
                 val eventId = intent?.getStringExtra(EXTRA_EVENT_ID)
@@ -566,10 +574,7 @@ class ProtectionService : Service() {
         // alone — a wrong unlock, a SIM swap and a battery last breath are evidence, never noise, and
         // this policy must never be in their path.
         val motionInsideSafeZone = type == SecurityEventType.MOTION_CONFIRMED_EVENT &&
-            (
-                ProtectionRuntime.insideKnownSafeZone(applicationContext) ||
-                    ProtectionRuntime.quietInSafeZone(applicationContext)
-                )
+            ProtectionRuntime.discreetInSafeZone(applicationContext)
         if (!motionInsideSafeZone &&
             LockAlertPolicy.announces(type, incidentIsNew, failedAttempts, settings.lockThreshold)
         ) {

@@ -326,5 +326,14 @@ object ProtectionRuntime {
         )
     }
 
+    /**
+     * The one discreet-in-safe-zone question (P2-7 unification, owner decision 2026-12-09):
+     * inside a known zone (strict, age-blind) OR quiet under a fresh reading. Shared by the
+     * snatch ladder's stop condition and the motion message rationing, so a paused ladder can
+     * never log a send that stayed muted by the other predicate.
+     */
+    fun discreetInSafeZone(context: Context): Boolean =
+        insideKnownSafeZone(context) || quietInSafeZone(context)
+
     private const val TAG: String = "ProtectionRuntime"
 }

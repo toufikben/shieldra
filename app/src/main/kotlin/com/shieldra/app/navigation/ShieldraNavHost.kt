@@ -661,44 +661,16 @@ fun ShieldraNavHost(
                                 panicInFlight = true
                                 scope.launch {
                                     try {
-                                        val activation = withContext(Dispatchers.IO) { coordinator.activate() }
-                                        // The event is already persisted at this point; a missing
-                                        // notification never undoes that (A-6). The post goes to the
-                                        // silent channel, so nobody holding the phone is told.
-                                        lastPostResult = when (activation) {
-                                            is PanicActivation.Recorded -> notifier.postSecurityEvent(
-                                                eventId = activation.event.id.value.toString(),
-                                                statusLabel = eventLabels.stateLabel(activation.event.state),
-                                                title = eventLabels.titleFor(activation.event.type),
-                                                silent = true,
-                                            )
-                                            is PanicActivation.BoundToActive -> notifier.postSecurityEvent(
-                                                eventId = activation.event.id.value.toString(),
-                                                statusLabel = eventLabels.stateLabel(activation.event.state),
-                                                title = eventLabels.titleFor(activation.event.type),
-                                                silent = true,
-                                            )
-                                            is PanicActivation.Rejected -> {
+                                        // P2-8 (owner decision 2026-12-09): one press, one implementation.
+                                        // PanicTrigger.press owns activate + silent post + reachOwner, so
+                                        // the dashboard and the shade action cannot drift apart again.
+                                        when (val outcome = withContext(Dispatchers.IO) { PanicTrigger.press(context) }) {
+                                            is PanicTrigger.Outcome.Recorded -> {
+                                                lastPostResult = outcome.post ?: LocalPostResult.NotAttempted
+                                                panicActivations += 1
+                                            }
+                                            is PanicTrigger.Outcome.Rejected ->
                                                 snackbarHostState.showSnackbar(panicRejectedMessage)
-                                                LocalPostResult.NotAttempted
-                                            }
-                                        }
-                                        if (activation !is PanicActivation.Rejected) {
-                                            panicActivations += 1
-                                            // A-32: every press reaches the owner's channels and asks
-                                            // for evidence, in the background, with nothing shown on
-                                            // this screen. Shared with the notice's panic action, so
-                                            // the same press cannot mean two things.
-                                            val pressedEvent = when (activation) {
-                                                is PanicActivation.Recorded -> activation.event
-                                                is PanicActivation.BoundToActive -> activation.event
-                                                is PanicActivation.Rejected -> null
-                                            }
-                                            pressedEvent?.let {
-                                                withContext(Dispatchers.IO) {
-                                                    PanicTrigger.reachOwner(context, it.id.value.toString())
-                                                }
-                                            }
                                         }
                                     } finally {
                                         panicInFlight = false

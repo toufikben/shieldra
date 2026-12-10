@@ -20,7 +20,11 @@ object LostNotice {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, context.getString(com.shieldra.app.R.string.lost_channel), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL_ID, context.getString(com.shieldra.app.R.string.lost_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                    // Public on purpose (P2-10): an honest finder must read the contact on the
+                    // lock screen. Explicit so an OEM default can never silently hide it.
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                },
             )
         }
         val text = buildString {

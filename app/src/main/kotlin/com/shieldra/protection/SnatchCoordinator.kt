@@ -231,7 +231,9 @@ object SnatchCoordinator {
         // A phone that came home is the owner who missed the notices; nothing is sent from inside a
         // zone, and the countdown in the demand waits without losing the incident (owner decision
         // 2026-11-08). The proof vibration stops because the phone is in its owner's own hands again.
-        if (ProtectionRuntime.quietInSafeZone(app)) {
+        // P2-7 (owner decision 2026-12-09): the shared discreet predicate — the same question the
+        // send path rations with — so a paused ladder never logs a send that stayed muted.
+        if (ProtectionRuntime.discreetInSafeZone(app)) {
             SnatchAlerts.stop(app)
             val paused = SnatchPolicy.postpone(current, nowMs, intervalMs)
             store.write(paused)
@@ -624,12 +626,13 @@ class SnatchReceiver : BroadcastReceiver() {
             val fireAt = atMs.coerceAtLeast(System.currentTimeMillis() + 5_000L)
             val operation = pending(app, action, request)
             try {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt, operation)
-                } else {
-                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt, operation)
-                }
+                // P2-6 (owner decision 2026-12-09): ask for exact first whenever the platform
+                // lets us try — the 20-second ownership check cannot be delivered by an
+                // inexact alarm inside Doze, so no permission pre-check may silently
+                // downgrade it before the platform has actually refused.
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt, operation)
             } catch (error: SecurityException) {
+                Log.w("SnatchReceiver", "exact alarm refused; the check may be deferred by Doze: ${error.message}")
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt, operation)
             }
         }

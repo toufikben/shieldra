@@ -24,8 +24,9 @@ import java.util.Locale
  * The channel is `shieldra_snatch_v2` (owner decision 2026-12-03): Android freezes a channel's sound
  * and visibility at creation, and v1 carried the device's alarm tone. The sound is now [Siren]'s job,
  * once and only when the owner asked for it, so the channel itself is silent and the notice never
- * rings on its own. The demand is the only notification that is allowed on the lock screen with its
- * real content; every other notice stays SECRET (see [ProtectionService]).
+ * rings on its own. The demand and the lost-phone notice are the two allowed on the lock screen
+ * with their real content (both exist to be read by whoever holds the phone); every other notice
+ * stays SECRET (see [ProtectionService]).
  */
 object SnatchDemand {
 

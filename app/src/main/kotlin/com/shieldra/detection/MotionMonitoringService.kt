@@ -193,6 +193,9 @@ class MotionMonitoringService : Service(), MotionMonitor {
      */
     private fun bringNotificationUp() {
         val manager = getSystemService(NotificationManager::class.java)
+        // P2-10 (owner decision 2026-12-09): channels are immutable once created, so the secret
+        // lock-screen level needs the v2 id (the countdown decision's pattern); v1 is deleted.
+        runCatching { manager.deleteNotificationChannel("shieldra_motion_monitoring") }
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(
@@ -203,6 +206,7 @@ class MotionMonitoringService : Service(), MotionMonitor {
                     description = getString(
                         com.shieldra.app.R.string.notification_channel_motion_monitoring_description,
                     )
+                    lockscreenVisibility = Notification.VISIBILITY_SECRET
                 },
             )
         }
@@ -211,6 +215,7 @@ class MotionMonitoringService : Service(), MotionMonitor {
             .setContentTitle(getString(com.shieldra.app.R.string.notification_motion_ongoing_title))
             .setContentText(getString(com.shieldra.app.R.string.notification_motion_ongoing_text))
             .setOngoing(true)
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .apply { openAppIntent()?.let { setContentIntent(it) } }
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -325,7 +330,7 @@ class MotionMonitoringService : Service(), MotionMonitor {
 
     private companion object {
         const val TAG: String = "MotionMonitoringService"
-        const val CHANNEL_ID: String = "shieldra_motion_monitoring"
+        const val CHANNEL_ID: String = "shieldra_motion_monitoring_v2"
         const val NOTIFICATION_ID: Int = 20_002
 
         /** Derived from the approved repetition window, never a new figure (see [lastDeliveryRealtimeMs]). */

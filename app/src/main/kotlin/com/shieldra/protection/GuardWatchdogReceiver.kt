@@ -9,6 +9,7 @@ import android.os.Build
 import android.util.Log
 import com.shieldra.delivery.AlertKind
 import com.shieldra.delivery.AlertRuntime
+import com.shieldra.runtime.MotionRuntime
 
 /**
  * The guard heartbeat patrol (audit development أ): one alarm, unrelated to the protection service,
@@ -41,6 +42,20 @@ class GuardWatchdogReceiver : BroadcastReceiver() {
             // silence is their own choice and there is nothing to report.
             Log.i(GuardWatchdog.TAG, "protection is disarmed: no silence to report")
             return
+        }
+        // P2-2 (owner decision 2026-12-09): the Motion service is START_NOT_STICKY, so only an
+        // external asker can bring it back after the system kills it. This patrol is already
+        // awake and already knows protection is armed; ask it to resume when its switch is on.
+        // A background start refusal is reported by the decision, never a crash.
+        if (store.load().motionEnabled) {
+            runCatching {
+                MotionRuntime.startMonitoring(
+                    app,
+                    (app as? com.shieldra.app.ShieldraApp)?.installedStorage != null,
+                )
+            }.onFailure {
+                Log.w(GuardWatchdog.TAG, "motion monitoring could not be revived: ${it.message}")
+            }
         }
         val now = System.currentTimeMillis()
         when (
@@ -114,20 +129,24 @@ object GuardWatchdog {
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
         val triggerAt = GuardWatchdogLogic.nextFireAt(System.currentTimeMillis())
         val operation = pending(app)
-        try {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+        // P2-3 (owner decision 2026-12-09): never let the patrol die silently. Exact first;
+        // on refusal, idle-capable inexact; on refusal again, a plain alarm; only then give
+        // up, loudly, so the log shows the patrol is gone instead of quiet cover.
+        val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+        val armedAlarm = try {
+            if (exactAllowed) {
                 alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
             } else {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
             }
+            true
         } catch (error: SecurityException) {
-            // No permission for exact alarms: an idle-capable inexact alarm still asks the question, later.
-            val inexact = runCatching {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
-            }
-            if (inexact.isFailure) {
-                Log.w(TAG, "the guard patrol has no alarm: ${inexact.exceptionOrNull()?.message}")
-            }
+            runCatching { alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation) }
+                .recoverCatching { alarms.set(AlarmManager.RTC_WAKEUP, triggerAt, operation) }
+                .isSuccess
+        }
+        if (!armedAlarm) {
+            Log.e(TAG, "the guard patrol has no alarm: every AlarmManager path was refused")
         }
     }
 
