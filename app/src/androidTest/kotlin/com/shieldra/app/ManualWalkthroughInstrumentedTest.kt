@@ -73,6 +73,7 @@ class ManualWalkthroughInstrumentedTest {
     }
 
     private fun step(name: String, block: () -> Unit) {
+        Log.i("ShieldraWalkthrough", "STEP START: $name")
         try {
             block()
             notes.add("$name OK")
@@ -110,13 +111,8 @@ class ManualWalkthroughInstrumentedTest {
 
     /** Returns a scrolled settings list to its first row so top rows compose again. */
     private fun scrollListToTop() {
-        try {
-            composeRule.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
-            advance(500)
-            return
-        } catch (t: Throwable) {
-            notes.add("scrollToIndex(0) unavailable: ${t.message}")
-        }
+        // Shell swipes back toward the top; the semantics ScrollToIndex action is avoided here
+        // (its invocation hung the 2026-12-10 run until the job timeout).
         val metrics = ctx.resources.displayMetrics
         repeat(6) {
             device().executeShellCommand(
@@ -204,7 +200,7 @@ class ManualWalkthroughInstrumentedTest {
         advance(500)
     }
 
-    @Test
+    @Test(timeout = 600_000)
     fun manualWalkthrough() {
         // The dashboard polls device state forever, so Compose idle-sync never completes and
         // every semantics fetch blocks until Espresso's sync timeout. Unregistering the compose
