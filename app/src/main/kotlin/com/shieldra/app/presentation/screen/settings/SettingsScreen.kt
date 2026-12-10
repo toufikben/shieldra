@@ -236,9 +236,8 @@ private fun SettingsDarkPreview() {
         SettingsScreen(
             rows = honestSettingsRows(
                 storageInstalled = false,
-                notificationState = NotificationPermissionState.NotRequested,
             ),
-            callbacks = SettingsCallbacks { _, _ -> },
+            callbacks = SettingsCallbacks { _ -> },
         )
     }
 }
@@ -250,9 +249,8 @@ private fun SettingsLightPreview() {
         SettingsScreen(
             rows = honestSettingsRows(
                 storageInstalled = false,
-                notificationState = NotificationPermissionState.NotRequested,
             ),
-            callbacks = SettingsCallbacks { _, _ -> },
+            callbacks = SettingsCallbacks { _ -> },
         )
     }
 }
