@@ -159,6 +159,25 @@ class ManualWalkthroughInstrumentedTest {
         advance(500)
     }
 
+    /** Leaves a form screen via its Cancel button (direct semantics click, no scroll): the
+     *  below-fold Cancel performScrollTo parked in idle-sync, and system Back/tab clicks were
+     *  inert from the alert-channels screen (observed 2026-12-10). */
+    private fun exitViaCancelOrBack() {
+        try {
+            composeRule.onNodeWithText(s(R.string.action_cancel)).performClick()
+        } catch (t: Throwable) {
+            notes.add("cancel click failed, falling back to Back: ${t.message}")
+            Thread.sleep(600)
+            try {
+                composeRule.onNodeWithText(s(R.string.action_cancel)).performClick()
+            } catch (t2: Throwable) {
+                pressBack()
+                return
+            }
+        }
+        advance(1_000)
+    }
+
     /** Navigates to Settings and verifies by content (tab clicks can silently no-op). */
     private fun goToSettings() {
         repeat(3) {
@@ -439,7 +458,7 @@ class ManualWalkthroughInstrumentedTest {
             }
             notes.add("owner-check refusal seen=$refusedSeen")
             shot("10-after-alert-save")
-            pressBack()
+            exitViaCancelOrBack()
             goToSettings()
         }
         step("protection screen free tier wipe status") {
@@ -459,7 +478,7 @@ class ManualWalkthroughInstrumentedTest {
             val notReady = existsText(R.string.protection_remote_wipe_not_ready)
             assertTrue("wipe status line missing ready=$ready notReady=$notReady", ready || notReady)
             shot("12-wipe-status")
-            pressBack()
+            exitViaCancelOrBack()
             waitText(R.string.tab_settings)
         }
         step("free tier telegram upgrade note on save") {
@@ -484,7 +503,7 @@ class ManualWalkthroughInstrumentedTest {
             }
             notes.add("free-tier refusal seen=$refusedSeen")
             shot("14-free-save-snackbar")
-            pressBack()
+            exitViaCancelOrBack()
         }
         step("restore premium tier") {
             goToSettings()
