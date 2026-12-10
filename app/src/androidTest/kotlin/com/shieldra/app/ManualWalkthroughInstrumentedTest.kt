@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.shieldra.billing.Tier
 import com.shieldra.protection.ProtectionSettingsStore
 import java.io.File
@@ -86,12 +87,20 @@ class ManualWalkthroughInstrumentedTest {
     private fun device(): UiDevice =
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
-    private fun existsText(id: Int): Boolean = try {
-        // UiAutomator reads the accessibility tree without Compose idle-sync, which otherwise
-        // intermittently reports visible texts missing on this polling dashboard.
-        device().findObject(By.text(s(id))) != null
-    } catch (t: Throwable) {
-        false
+    private fun existsText(id: Int): Boolean {
+        val text = s(id)
+        try {
+            // wait()-based find establishes the UiAutomator session reliably; a bare
+            // findObject can stay blind for a whole run (observed 2026-12-10).
+            if (device().wait(Until.findObject(By.text(text)), 300) != null) return true
+        } catch (t: Throwable) {
+            // fall through to the semantics probe below
+        }
+        return try {
+            composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        } catch (t: Throwable) {
+            false
+        }
     }
 
     private fun waitText(id: Int, timeoutMs: Long = 15_000) {
@@ -272,12 +281,17 @@ class ManualWalkthroughInstrumentedTest {
         step("welcome") {
             val deadline = System.currentTimeMillis() + 60_000
             var onWelcome = false
+            var onIntro = false
             while (System.currentTimeMillis() < deadline) {
                 if (existsText(R.string.welcome_title)) {
                     onWelcome = true
                     break
                 }
-                if (existsText(R.string.app_tagline) || existsText(R.string.action_skip)) break
+                if (existsText(R.string.app_tagline)) break
+                if (existsText(R.string.action_skip)) {
+                    onIntro = true
+                    break
+                }
                 Thread.sleep(200)
             }
             shot("00-first-frame")
@@ -285,11 +299,17 @@ class ManualWalkthroughInstrumentedTest {
                 waitText(R.string.welcome_subtitle, 10_000)
                 shot("01-welcome")
                 clickText(R.string.welcome_skip)
-            } else if (existsText(R.string.action_skip)) {
-                // Intro tour is the start destination (shared install state): Skip lands on Welcome.
+            } else if (onIntro) {
+                // Intro tour is the start destination (shared install state): Skip lands on
+                // Welcome. Retry the click until Welcome actually appears (fetch flake above
+                // can eat a click without an exception).
                 shot("01-intro-tour")
-                composeRule.onNodeWithText(s(R.string.action_skip)).performClick()
-                advance(1_000)
+                var tries = 0
+                while (tries < 3 && !existsText(R.string.welcome_title) && !existsText(R.string.app_tagline)) {
+                    composeRule.onNodeWithText(s(R.string.action_skip)).performClick()
+                    advance(1_200)
+                    tries++
+                }
                 if (existsText(R.string.welcome_skip)) {
                     clickText(R.string.welcome_skip)
                 }
