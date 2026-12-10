@@ -22,9 +22,10 @@ class StorageSchemaTest {
     @Test
     fun invalidSchemaVersionsAreRejected() {
         assertFailsWith<IllegalArgumentException> { requireSupportedSchemaVersion(0) }
-        assertFailsWith<IllegalArgumentException> { requireSupportedSchemaVersion(3) }
+        assertFailsWith<IllegalArgumentException> { requireSupportedSchemaVersion(StorageSchema.VERSION + 1) }
         requireSupportedSchemaVersion(1)
         requireSupportedSchemaVersion(2)
+        requireSupportedSchemaVersion(3)
     }
 }
 
