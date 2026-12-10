@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -110,8 +111,7 @@ class ManualWalkthroughInstrumentedTest {
     /** Returns a scrolled settings list to its first row so top rows compose again. */
     private fun scrollListToTop() {
         try {
-            composeRule.onAllNodes(hasScrollToIndexAction())[0]
-                .performSemanticsAction(SemanticsActions.ScrollToIndex, 0)
+            composeRule.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
             advance(500)
             return
         } catch (t: Throwable) {
