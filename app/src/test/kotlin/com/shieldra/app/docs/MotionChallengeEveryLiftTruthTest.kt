@@ -98,13 +98,20 @@ class MotionChallengeEveryLiftTruthTest {
         assertTrue(gateAt > 0, "the Motion alert gate is gone, so this finding must be re-measured")
         val gate = protection.substring(
             gateAt,
-            protection.indexOf("\n", protection.indexOf("quietInSafeZone", gateAt))
+            protection.indexOf("\n", protection.indexOf("discreetInSafeZone", gateAt))
                 .let { if (it < 0) protection.length else it },
         )
         assertTrue(
-            gate.contains("insideKnownSafeZone("),
+            gate.contains("discreetInSafeZone("),
             "a Motion inside a known safe zone can still send its message when the quiet reading is " +
                 "stale or the zone guard is switched off; the strict zone question must decide",
+        )
+        // P2-7 unification (owner decision 2026-12-09): the gate asks the one shared predicate,
+        // whose own body must still be the strict question OR-ed with the freshness rule.
+        val discreet = body(source("protection/ProtectionRuntime.kt"), "fun discreetInSafeZone(")
+        assertTrue(
+            discreet.contains("insideKnownSafeZone(") && discreet.contains("quietInSafeZone("),
+            "the shared discreet predicate no longer combines the strict and freshness questions",
         )
     }
 
