@@ -85,6 +85,9 @@ object SettingsContent {
      */
     const val PROTECTION_ROW_ID: String = "protection"
 
+    /** The storage row shows a state word, never figures the app cannot read. */
+    val storageRowShowsFigures: Boolean = false
+
     enum class StorageRowState {
         /** Room is installed and real events are being persisted on this device. */
         InUse,
