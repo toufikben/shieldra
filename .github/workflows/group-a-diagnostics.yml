@@ -55,7 +55,14 @@ jobs:
 
       - name: Run Group B and Group C tests and Android build
         shell: bash
-        run: ./gradlew clean test lint assembleDebug assembleDebugAndroidTest --stacktrace
+        run: |
+          ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew clean test lint assembleDebug assembleDebugAndroidTest --stacktrace; then ok=1; break; fi
+            echo "gradle attempt $attempt failed; retrying (plugin portal resolution flakes observed 2026-12-10)"
+            sleep 20
+          done
+          test "$ok" -eq 1
 
       - name: Run Group C boundary scan
         shell: bash
