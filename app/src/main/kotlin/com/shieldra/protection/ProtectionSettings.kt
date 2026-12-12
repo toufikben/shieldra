@@ -58,6 +58,13 @@ data class ProtectionSettings(
      * it, so a snatch in a meeting or a sleeping house does not wake everyone unless they chose that.
      */
     val snatchSoundEnabled: Boolean = false,
+    /**
+     * Owner decision 2026-12-12: how a confirmed Motion may open the snatch lock. The strict mode
+     * (default) opens it only on the measured signature, so ordinary movement — walking, a bus
+     * ride, lifting the phone from a table — records evidence without locking; the confirmed mode
+     * keeps the 2026-12-04 rule, locking on the confirmation itself.
+     */
+    val snatchLockMode: SnatchLockMode = SnatchLockMode.STRICT_SIGNATURE,
     val ownerContact: String = "",
     val lostMessage: String = "",
     /** The owner's plan; PREMIUM until real billing is wired, so nothing is locked during testing. */
@@ -65,6 +72,9 @@ data class ProtectionSettings(
 ) : java.io.Serializable {
     /** What table-mode does when the phone is lifted: a silent capture, a loud siren, or a grace first. */
     enum class MotionResponse { SILENT, SIREN, GRACE_THEN_SIREN }
+
+    /** How strict the snatch lock is about opening; see [snatchLockMode]. */
+    enum class SnatchLockMode { STRICT_SIGNATURE, CONFIRMED_MOTION }
 }
 
 class ProtectionSettingsStore(context: Context) {
@@ -117,6 +127,11 @@ class ProtectionSettingsStore(context: Context) {
         snatchLockEnabled = prefs.getBoolean(KEY_SNATCH_LOCK, true),
         snatchIntervalMinutes = prefs.getInt(KEY_SNATCH_INTERVAL, SnatchPolicy.DEFAULT_INTERVAL_MINUTES),
         snatchSoundEnabled = prefs.getBoolean(KEY_SNATCH_SOUND, false),
+        snatchLockMode = runCatching {
+            ProtectionSettings.SnatchLockMode.valueOf(
+                prefs.getString(KEY_SNATCH_LOCK_MODE, ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE.name).orEmpty(),
+            )
+        }.getOrDefault(ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE),
         ownerContact = prefs.getString(KEY_OWNER_CONTACT, "").orEmpty(),
         lostMessage = prefs.getString(KEY_LOST_MESSAGE, "").orEmpty(),
         tier = runCatching {
@@ -175,6 +190,7 @@ class ProtectionSettingsStore(context: Context) {
                 ),
             )
             .putBoolean(KEY_SNATCH_SOUND, settings.snatchSoundEnabled)
+            .putString(KEY_SNATCH_LOCK_MODE, settings.snatchLockMode.name)
             .putString(KEY_OWNER_CONTACT, settings.ownerContact.trim())
             .putString(KEY_LOST_MESSAGE, settings.lostMessage.trim())
             .apply()
@@ -301,6 +317,7 @@ class ProtectionSettingsStore(context: Context) {
         const val KEY_SNATCH_LOCK = "snatch_lock_enabled"
         const val KEY_SNATCH_INTERVAL = "snatch_interval_minutes"
         const val KEY_SNATCH_SOUND = "snatch_sound_enabled"
+        const val KEY_SNATCH_LOCK_MODE = "snatch_lock_mode"
         const val KEY_SAFE_ZONES = "safe_zones"
         const val KEY_LAST_CHECK = "last_check_epoch_ms"
         const val KEY_GUARD_SILENCE_REPORTED = "guard_silence_reported_at"

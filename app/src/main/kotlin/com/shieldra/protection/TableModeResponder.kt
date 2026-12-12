@@ -104,18 +104,44 @@ object TableModeResponder {
         }
     }
 
+    /**
+     * Strict snatch-lock mode (owner decision 2026-12-12): the measured gesture has already judged
+     * this confirmed movement. A match opens the challenge exactly like [onMotionConfirmed]; an
+     * ordinary movement — walking, a bus ride, lifting the phone from a table — takes the owner's
+     * response plan without ever opening it, so it records evidence without locking.
+     */
+    fun onMotionConfirmedAfterStrictGate(context: Context, eventId: String, signatureSnatch: Boolean) {
+        if (signatureSnatch) {
+            onMotionConfirmed(context, eventId)
+            return
+        }
+        val app = context.applicationContext
+        val settings = ProtectionSettingsStore(app).load()
+        val chosen = MotionResponsePlan.of(settings.motionResponse)
+        val plan = chosen.let { chosen ->
+            if (com.shieldra.billing.TierGate.allowsTableMode(settings.tier)) chosen
+            else MotionResponsePlan(sirenNow = false, waitForOwnerUnlock = false, sirenAfterGrace = false)
+        }
+        if (plan.waitForOwnerUnlock) {
+            scheduleAfterGrace(app, eventId, settings.motionGraceSeconds, challengeAllowed = false)
+        } else {
+            fire(app, eventId, afterGrace = false, challengeAllowed = false)
+        }
+    }
+
     @Synchronized
     private fun scheduleAfterGrace(
         context: Context,
         eventId: String,
         graceSeconds: Int,
+        challengeAllowed: Boolean = true,
     ) {
         cancel(context)
         registerUnlockCancel(context)
         val runnable = Runnable {
             pending = null
             unregisterUnlockCancel(context)
-            fire(context, eventId, afterGrace = true)
+            fire(context, eventId, afterGrace = true, challengeAllowed = challengeAllowed)
         }
         pending = runnable
         handler.postDelayed(
@@ -130,6 +156,7 @@ object TableModeResponder {
         context: Context,
         eventId: String,
         afterGrace: Boolean,
+        challengeAllowed: Boolean = true,
     ) {
         // P4-25: the grace window outlives the decision that opened it. The owner can switch the
         // Motion guard off (or protection off) while it waits, and `applySettings` does not cancel
@@ -172,18 +199,20 @@ object TableModeResponder {
         // Owner decision 2026-12-03: a refusal is not a fall-through. If the challenge wanted to open
         // and could not, the phone sends nothing at all; the alternative is the immediate alert the
         // proof window exists to prevent.
-        when (SnatchCoordinator.begin(context, eventId)) {
-            SnatchPolicy.BeginOutcome.OWNED -> return
-            SnatchPolicy.BeginOutcome.REFUSED -> {
-                Log.w(
-                    TAG,
-                    "the delayed snatch challenge was refused: nothing is sent instead of an " +
-                        "immediate alert",
-                )
-                return
-            }
+        if (challengeAllowed) {
+            when (SnatchCoordinator.begin(context, eventId)) {
+                SnatchPolicy.BeginOutcome.OWNED -> return
+                SnatchPolicy.BeginOutcome.REFUSED -> {
+                    Log.w(
+                        TAG,
+                        "the delayed snatch challenge was refused: nothing is sent instead of an " +
+                            "immediate alert",
+                    )
+                    return
+                }
 
-            SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+                SnatchPolicy.BeginOutcome.NOT_APPLICABLE -> Unit
+            }
         }
         if (siren && !quiet && !knownSafe) {
             // The bound lives inside Siren, not in a handler here: a posted stop dies with the

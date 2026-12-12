@@ -233,6 +233,11 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">Snatch lock</string>
+    <string name="protection_snatch_mode">Snatch lock mode</string>
+    <string name="protection_snatch_mode_strict">Strict (signature)</string>
+    <string name="protection_snatch_mode_standard">Standard (immediate)</string>
+    <string name="protection_snatch_mode_strict_desc">Locks only when the movement matches a grab from rest followed by sustained strong motion. Walking, a bus ride or lifting the phone from a table records evidence without locking. A real snatch may take a few seconds longer to lock.</string>
+    <string name="protection_snatch_mode_standard_desc">Locks at once on any confirmed movement outside a safe zone — including walking, a bus ride or lifting the phone from a table.</string>
     <string name="protection_snatch_lock_desc">On by default: a confirmed lift outside a safe zone locks the screen at once and sends nothing, then asks for your proof for 5 to 30 minutes — your evidence cadence — with vibration and a notice, plus the siren if you turn it on. No proof means the theft is taken as real and full evidence follows at that same cadence, until the phone enters a safe zone. Unlocking with your own credential, or the stop button here, ends it.</string>
     <string name="protection_snatch_interval">Evidence every</string>
     <string name="protection_snatch_interval_value">%1$d min</string>

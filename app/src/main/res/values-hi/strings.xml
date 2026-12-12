@@ -231,6 +231,11 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">ताला छीनो</string>
+    <string name="protection_snatch_mode">स्नैच लॉक मोड</string>
+    <string name="protection_snatch_mode_strict">कठोर (हस्ताक्षर)</string>
+    <string name="protection_snatch_mode_standard">मानक (तुरंत)</string>
+    <string name="protection_snatch_mode_strict_desc">केवल तब लॉक करता है जब गति स्थिर अवस्था से पकड़ और उसके बाद निरंतर तेज़ गति से मेल खाती है। चलना, बस की यात्रा या मेज़ से फोन उठाना लॉक किए बिना सबूत दर्ज करता है। असली झपट में लॉक होने में कुछ सेकंड अतिरिक्त लग सकते हैं।</string>
+    <string name="protection_snatch_mode_standard_desc">सुरक्षित क्षेत्र के बाहर किसी भी पुष्ट गति पर तुरंत लॉक करता है — चलना, बस यात्रा या मेज़ से फोन उठाना सहित।</string>
     <string name="protection_snatch_lock_desc">डिफ़ॉल्ट रूप से चालू: सुरक्षित क्षेत्र के बाहर पुष्टिकृत लिफ्ट तुरंत स्क्रीन लॉक करती है और कुछ नहीं भेजती, फिर 5 से 30 मिनट — आपका साक्ष्य अंतराल — कंपन और सूचना के साथ, और यदि आप इसे चालू करें तो सायरन भी आपका सबूत मांगती है। सबूत न मिलने का अर्थ है कि चोरी वास्तविक मानी जाती है और उसी अंतराल पर पूरा साक्ष्य आता रहता है, जब तक फ़ोन सुरक्षित क्षेत्र में न चला जाए। अपने क्रेडेंशियल से अनलॉक करना, या यहाँ स्टॉप बटन, इसे समाप्त कर देता है।</string>
     <string name="protection_snatch_interval">सबूत हर</string>
     <string name="protection_snatch_interval_value">%1$d मिनट</string>

@@ -231,6 +231,11 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">Verrouillage à l\'arraché</string>
+    <string name="protection_snatch_mode">Mode de verrouillage à l\'arraché</string>
+    <string name="protection_snatch_mode_strict">Strict (signature)</string>
+    <string name="protection_snatch_mode_standard">Standard (immédiat)</string>
+    <string name="protection_snatch_mode_strict_desc">Verrouille seulement si le mouvement correspond à une saisie au repos suivie d\'un mouvement fort et soutenu. Marcher, un trajet en autobus ou soulever le téléphone d\'une table enregistre les preuves sans verrouiller. Un vrai vol peut prendre quelques secondes de plus à verrouiller.</string>
+    <string name="protection_snatch_mode_standard_desc">Verrouille immédiatement à tout mouvement confirmé hors d\'une zone sûre — y compris marcher, un trajet en autobus ou soulever le téléphone d\'une table.</string>
     <string name="protection_snatch_lock_desc">Activé par défaut : un ascenseur confirmé à l\'extérieur d\'une zone de sécurité verrouille immédiatement l\'écran et n\'envoie rien, puis vous demande votre justificatif pendant 5 à 30 minutes — votre rythme de preuves — avec vibration et notification, plus la sirène si vous l\'activez. Aucune preuve signifie que le vol est pris pour réel et les preuves complètes suivent à ce même rythme, jusqu\'à ce que le téléphone entre dans une zone de sécurité. Le déverrouillage avec votre propre identifiant, ou le bouton d\'arrêt ici, y met fin.</string>
     <string name="protection_snatch_interval">Des preuves chaque</string>
     <string name="protection_snatch_interval_value">%1$d minutes</string>

@@ -19,6 +19,11 @@ import kotlin.test.assertTrue
  *    thief's hand.
  * 3. A known safe zone still sends nothing, even when the quiet rule (freshness and its own switch)
  *    would not call the reading quiet. The strict zone question is the one that decides.
+ *
+ * Owner decision 2026-12-12 adds the strict mode beside it: there the measured gesture judges the
+ * window before the challenge may open, an ordinary movement never opens it, and the same
+ * confirmation opens it at once in the standard mode. The checks below keep measuring the standard
+ * entry point exactly as before; the strict gate is asserted where the service keeps it.
  */
 class MotionChallengeEveryLiftTruthTest {
 
@@ -79,10 +84,15 @@ class MotionChallengeEveryLiftTruthTest {
             observe.contains("settleSignatureIfFixed("),
             "the response still waits for the signature's follow-up window before it can lock",
         )
-        assertFalse(
-            service.contains("pendingSignatureEventId"),
-            "the service still holds the response in a pending-signature slot instead of acting on " +
-                "the confirmation",
+        assertTrue(
+            service.contains("pendingStrictCheckEventId"),
+            "the strict-mode verdict slot is gone, so an undecided window can no longer be settled " +
+                "when its last possible verdict moment arrives (owner decision 2026-12-12)",
+        )
+        assertTrue(
+            service.contains("SnatchSignaturePolicy.classify("),
+            "the strict mode no longer judges the measured gesture before the challenge may open, " +
+                "so ordinary movement locks again (owner decision 2026-12-12)",
         )
     }
 

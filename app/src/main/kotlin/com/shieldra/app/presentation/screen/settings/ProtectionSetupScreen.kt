@@ -372,6 +372,52 @@ fun ProtectionSetupScreen(
             checked = draft.snatchLockEnabled,
         ) { draft = draft.copy(snatchLockEnabled = it) }
         if (draft.snatchLockEnabled) {
+            // Owner decision 2026-12-12: strict opens the lock only on the measured gesture;
+            // standard keeps the lock on the confirmation itself. The choice changes the lock
+            // only — recording and the response plan stay the same either way.
+            Text(
+                text = stringResource(R.string.protection_snatch_mode),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(spacing.xs))
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                ShieldraChip(
+                    label = stringResource(R.string.protection_snatch_mode_strict),
+                    selected = draft.snatchLockMode == ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE,
+                    onClick = {
+                        draft = draft.copy(
+                            snatchLockMode = ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE,
+                        )
+                    },
+                )
+                ShieldraChip(
+                    label = stringResource(R.string.protection_snatch_mode_standard),
+                    selected = draft.snatchLockMode == ProtectionSettings.SnatchLockMode.CONFIRMED_MOTION,
+                    onClick = {
+                        draft = draft.copy(
+                            snatchLockMode = ProtectionSettings.SnatchLockMode.CONFIRMED_MOTION,
+                        )
+                    },
+                )
+            }
+            Spacer(Modifier.height(spacing.xs))
+            Text(
+                text = stringResource(
+                    if (draft.snatchLockMode == ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE) {
+                        R.string.protection_snatch_mode_strict_desc
+                    } else {
+                        R.string.protection_snatch_mode_standard_desc
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(spacing.xs))
             Text(
                 text = stringResource(R.string.protection_snatch_interval),
                 style = MaterialTheme.typography.bodyMedium,

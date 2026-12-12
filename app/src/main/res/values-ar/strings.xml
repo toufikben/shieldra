@@ -213,6 +213,11 @@
     <string name="protection_escalation_threshold">الصفّارة بعد %1$d اقتحامات في عشر دقائق</string>
     <!-- A-46 (قرار المالك 2026-11-10): عاد القفل الحقيقي. الخيار مفعّل افتراضيًا مثل حارس الحركة، والشريحتان هما اختيارا الإيقاع الوحيدان (SnatchPolicy تضبط ما عداهما). سطر إعادة المنح يظهر فقط حين تسبق صلاحية المسؤول سياسة القفل. -->
     <string name="protection_snatch_lock">قفل الخطف</string>
+    <string name="protection_snatch_mode">وضع قفل الخطف</string>
+    <string name="protection_snatch_mode_strict">صارم (التوقيع)</string>
+    <string name="protection_snatch_mode_standard">عادي (فوري)</string>
+    <string name="protection_snatch_mode_strict_desc">يقفل فقط عندما تطابق الحركة خطفاً من سكون تعقبه حركة قوية متواصلة. المشي أو ركوب الحافلة أو رفع الهاتف من طاولة يسجّل الدليل دون قفل. قد يستغرق قفل الخطف الحقيقي ثوانٍ إضافية.</string>
+    <string name="protection_snatch_mode_standard_desc">يقفل فوراً عند أي حركة مؤكدة خارج المنطقة الآمنة — بما فيها المشي وركوب الحافلة ورفع الهاتف من طاولة.</string>
     <string name="protection_snatch_lock_desc">مفعّل افتراضيًا: الرفع المؤكَّد خارج المنطقة الآمنة يقفل الشاشة فورًا ولا يرسل شيئًا، ثم يطلب إثباتك 5 إلى 30 دقيقة — إيقاع الأدلة الذي اخترته — بالاهتزاز والإشعار، ومعها الصفّارة إن شغّلتها. عدم وصول الإثبات يعني أخذ السرقة بجدية، فتتوالى الأدلة الكاملة بالإيقاع نفسه حتى يدخل الهاتف منطقة آمنة. فتح القفل ببياناتك أو زر الإيقاف هنا ينهي الحادثة.</string>
     <string name="protection_snatch_interval">إرسال الأدلة كل</string>
     <string name="protection_snatch_interval_value">%1$d د</string>

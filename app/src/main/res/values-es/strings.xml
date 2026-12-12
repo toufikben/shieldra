@@ -231,6 +231,11 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">cerradura de arranque</string>
+    <string name="protection_snatch_mode">Modo de bloqueo por arranque</string>
+    <string name="protection_snatch_mode_strict">Estricto (firma)</string>
+    <string name="protection_snatch_mode_standard">Estándar (inmediato)</string>
+    <string name="protection_snatch_mode_strict_desc">Bloquea solo cuando el movimiento coincide con un agarre desde reposo seguido de movimiento fuerte sostenido. Caminar, un viaje en autobús o levantar el teléfono de una mesa registra evidencia sin bloquear. Un robo real puede tardar unos segundos más en bloquearse.</string>
+    <string name="protection_snatch_mode_standard_desc">Bloquea al instante ante cualquier movimiento confirmado fuera de una zona segura, incluso al caminar, en autobús o al levantar el teléfono de una mesa.</string>
     <string name="protection_snatch_lock_desc">Activado de forma predeterminada: un ascensor confirmado fuera de una zona segura bloquea la pantalla de inmediato y no envía nada; luego solicita tu prueba durante 5 a 30 minutos —tu ritmo de pruebas— con vibración y un aviso, además de la sirena si la activas. Ninguna prueba significa que el robo se toma como real y la evidencia completa llega con ese mismo ritmo, hasta que el teléfono entra en una zona segura. El desbloqueo con tu propia credencial, o el botón de detener aquí, lo finaliza.</string>
     <string name="protection_snatch_interval">evidencia cada</string>
     <string name="protection_snatch_interval_value">%1$d minutos</string>

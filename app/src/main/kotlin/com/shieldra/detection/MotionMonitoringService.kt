@@ -24,6 +24,10 @@ import com.shieldra.domain.GuardSignal
 import com.shieldra.domain.MotionConfirmation
 import com.shieldra.domain.MotionIncidentBinder
 import com.shieldra.notification.LocalEventNotifier
+import com.shieldra.protection.ApprovedSnatchSignatureCalibration
+import com.shieldra.protection.ProtectionSettings
+import com.shieldra.protection.ProtectionSettingsStore
+import com.shieldra.protection.SnatchSignaturePolicy
 import com.shieldra.protection.TableModeResponder
 import com.shieldra.runtime.BackgroundExecutionController
 import com.shieldra.runtime.ExecutionPhase
@@ -62,7 +66,8 @@ import java.time.Instant
  * Both are gone: every confirmed Motion is handed to [TableModeResponder] in the same sample, so the
  * screen closes at once and the proof window owns the event. What the accelerometer measured is still
  * recorded on the event; the calibration policy and its probe stay available for measurement, but no
- * longer decide whether the challenge opens.
+ * longer decide whether the challenge opens. Owner decision 2026-12-12 adds the strict mode back as
+ * the owner's choice: there the same window is judged first, and only a match opens the challenge.
  */
 class MotionMonitoringService : Service(), MotionMonitor {
 
@@ -73,6 +78,10 @@ class MotionMonitoringService : Service(), MotionMonitor {
 
     /** Samples still inside the repetition window, oldest first. Touched on the delivery thread only. */
     private val samples = mutableListOf<MotionSample>()
+
+    /** Strict-mode verdict still open for this event, if any. Touched on the delivery thread only. */
+    private var pendingStrictCheckEventId: String? = null
+    private var pendingStrictCheckFixedAtMs: Long = 0L
 
     private val wallClock = Clock { Instant.now(JavaClock.systemUTC()) }
 
@@ -244,6 +253,16 @@ class MotionMonitoringService : Service(), MotionMonitor {
             samples += sample
             val horizon = sample.elapsedMs - ApprovedGuardRules.motionRepetitionWindow.toMillis()
             samples.removeAll { it.elapsedMs < horizon }
+            val pendingEventId = pendingStrictCheckEventId
+            if (pendingEventId != null) {
+                if (sample.elapsedMs < pendingStrictCheckFixedAtMs) return
+                val snapshot = samples.toList()
+                pendingStrictCheckEventId = null
+                pendingStrictCheckFixedAtMs = 0L
+                samples.clear()
+                settleStrictCheck(pendingEventId, snapshot)
+                return
+            }
             val observation = guardPipeline.observe(samples.toList())
             // Only a movement the window actually found reaches the binder, so a resting device does
             // no storage work; the binder still owns the confirmation rule and the deduplication.
@@ -263,17 +282,73 @@ class MotionMonitoringService : Service(), MotionMonitor {
                 if (confirmedEventId != null) {
                     // A confirmed movement is consumed. Left in the window it would be re-confirmed on
                     // every following sample for up to ten seconds — hundreds of storage round trips a
-                    // second on this thread for one movement the binder had already recorded.
-                    samples.clear()
-                    // Owner correction 2026-12-04: the confirmation is the moment the response runs.
-                    // Nobody waits for a signature, and no confirmed lift is "ordinary" enough to
-                    // photograph and send at the second of the grab. The responder decides between
-                    // the challenge and the plan the owner switched on, and the challenge locks the
-                    // screen inside this call.
-                    TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)
+                    // second on this thread for one movement the binder had already recorded. The
+                    // strict mode is the one exception: it keeps the window until its verdict is
+                    // fixed, because the samples after the grab are the evidence it judges.
+                    // Owner decision 2026-12-12: in strict mode the measured gesture judges this
+                    // window first. A match and the standard mode both hand the event over at once;
+                    // an ordinary movement the window has already settled takes the response plan
+                    // with no challenge; one it cannot settle yet waits for the pending check above.
+                    val strictSettings = ProtectionSettingsStore(applicationContext).load()
+                    if (!strictSettings.snatchLockEnabled ||
+                        strictSettings.snatchLockMode != ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE
+                    ) {
+                        samples.clear()
+                        TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)
+                    } else {
+                        val snapshot = samples.toList()
+                        val verdict = SnatchSignaturePolicy.classify(
+                            snapshot,
+                            ApprovedMotionCalibration.motionCalibration,
+                            ApprovedSnatchSignatureCalibration.signature,
+                        )
+                        if (verdict is SnatchSignaturePolicy.Verdict.Snatch) {
+                            samples.clear()
+                            TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)
+                        } else {
+                            val settledAtMs = SnatchSignaturePolicy.verdictFixedAtMs(
+                                snapshot,
+                                ApprovedMotionCalibration.motionCalibration,
+                                ApprovedSnatchSignatureCalibration.signature,
+                                snapshot.last().elapsedMs,
+                            )
+                            if (settledAtMs <= snapshot.last().elapsedMs) {
+                                samples.clear()
+                                TableModeResponder.onMotionConfirmedAfterStrictGate(
+                                    applicationContext,
+                                    confirmedEventId,
+                                    false,
+                                )
+                            } else {
+                                pendingStrictCheckEventId = confirmedEventId
+                                pendingStrictCheckFixedAtMs = settledAtMs
+                            }
+                        }
+                    }
                 }
                 report(confirmation)
             }
+        }
+    }
+
+    /**
+     * Settles a strict check once its last possible verdict moment has been reached: the measured
+     * gesture over the kept window decides, and a settings change made while it was open is honoured
+     * — leaving strict mode (or switching the lock off) settles exactly like a fresh confirmation.
+     */
+    private fun settleStrictCheck(confirmedEventId: String, snapshot: List<MotionSample>) {
+        val settings = ProtectionSettingsStore(applicationContext).load()
+        if (!settings.snatchLockEnabled ||
+            settings.snatchLockMode != ProtectionSettings.SnatchLockMode.STRICT_SIGNATURE ||
+            SnatchSignaturePolicy.classify(
+                snapshot,
+                ApprovedMotionCalibration.motionCalibration,
+                ApprovedSnatchSignatureCalibration.signature,
+            ) is SnatchSignaturePolicy.Verdict.Snatch
+        ) {
+            TableModeResponder.onMotionConfirmed(applicationContext, confirmedEventId)
+        } else {
+            TableModeResponder.onMotionConfirmedAfterStrictGate(applicationContext, confirmedEventId, false)
         }
     }
 
@@ -324,6 +399,8 @@ class MotionMonitoringService : Service(), MotionMonitor {
     private fun bringDown() {
         execution?.stop()
         synchronized(samples) {
+            pendingStrictCheckEventId = null
+            pendingStrictCheckFixedAtMs = 0L
             samples.clear()
         }
     }

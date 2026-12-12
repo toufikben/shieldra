@@ -231,6 +231,11 @@
       Android does not hand an existing administrator a new policy.
     -->
     <string name="protection_snatch_lock">Schnappverschluss</string>
+    <string name="protection_snatch_mode">Modus der Schnappsperre</string>
+    <string name="protection_snatch_mode_strict">Strikt (Signatur)</string>
+    <string name="protection_snatch_mode_standard">Standard (sofort)</string>
+    <string name="protection_snatch_mode_strict_desc">Sperrt nur, wenn die Bewegung einem Griff aus der Ruhe mit anhaltender starker Bewegung danach entspricht. Gehen, eine Busfahrt oder das Aufheben des Telefons vom Tisch zeichnen Beweise auf, ohne zu sperren. Eine echte Schnapperei kann wenige Sekunden länger dauern.</string>
+    <string name="protection_snatch_mode_standard_desc">Sperrt sofort bei jeder bestätigten Bewegung außerhalb einer sicheren Zone — auch beim Gehen, bei einer Busfahrt oder beim Aufheben des Telefons vom Tisch.</string>
     <string name="protection_snatch_lock_desc">Standardmäßig aktiviert: Bei einem bestätigten Aufzug außerhalb einer sicheren Zone wird der Bildschirm sofort gesperrt und es wird nichts gesendet; danach werden Sie 5 bis 30 Minuten lang – Ihr Beweisrhythmus – mit Vibration und einem Hinweis sowie der Sirene, wenn Sie sie einschalten um Ihren Nachweis gebeten. Kein Beweis bedeutet, dass der Diebstahl als echt angesehen wird und im selben Rhythmus vollständige Beweise folgen, bis das Telefon eine sichere Zone betritt. Das Entsperren mit Ihren eigenen Zugangsdaten oder hier mit der Stopp-Taste beendet den Vorgang.</string>
     <string name="protection_snatch_interval">Beweise alle</string>
     <string name="protection_snatch_interval_value">%1$d Min</string>
