@@ -160,6 +160,9 @@ fun GuardTile(
         }
 
         Spacer(Modifier.height(spacing.m))
+        // Pins the status rule to the card's bottom edge when the grid stretches this tile to its
+        // row's tallest card, so paired cards share one height with their rules aligned.
+        Spacer(Modifier.weight(1f))
 
         Box(
             modifier = Modifier
@@ -272,6 +275,7 @@ fun PeriodicSignalTile(
         )
 
         Spacer(Modifier.height(spacing.m))
+        Spacer(Modifier.weight(1f))
 
         // The guard tile's own accent rule, drawn at the fraction of the cycle still to run, so the
         // countdown is visible as a position and not only as a sentence.
@@ -322,7 +326,7 @@ private fun GuardTilePreview() {
         GuardTile(
             guard = DemoData.guards().first(),
             onClick = {},
-            modifier = Modifier.padding(16.dp).width(180.dp),
+            modifier = Modifier.padding(16.dp).width(180.dp).height(190.dp),
         )
     }
 }

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -478,20 +480,25 @@ private fun GuardsGrid(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.m)) {
         var index = 0
         while (index < totalCells) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
+            // IntrinsicSize.Max makes each row as tall as its tallest card; fillMaxHeight then
+            // stretches its pair to match, so the two cards in a row are always the same height.
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(spacing.m),
+            ) {
                 for (slot in 0 until 2) {
                     val cell = index + slot
                     when {
-                        cell >= totalCells -> Spacer(Modifier.weight(1f))
+                        cell >= totalCells -> Spacer(Modifier.weight(1f).fillMaxHeight())
                         cell < guards.size -> {
                             val guard = guards[cell]
                             GuardTile(
                                 guard = guard,
                                 onClick = { onGuardClick(guard.kind.name) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
-                        else -> trailing?.invoke(Modifier.weight(1f))
+                        else -> trailing?.invoke(Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             }
